@@ -23,7 +23,8 @@ namespace GameplayPrototype
         {
             new GearStat { id = "training_blade", power = 5 },
             new GearStat { id = "basic_armor", def = 10, maxHp = 40 },
-            new GearStat { id = "basic_charm", power = 5, maxHp = 20 }
+            new GearStat { id = "basic_charm", power = 5, maxHp = 20 },
+            new GearStat { id = "trop_warden_charm", power = 6, maxHp = 30 }
         };
 
         public static readonly GearStat[] Gems =

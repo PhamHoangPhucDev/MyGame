@@ -75,7 +75,10 @@ namespace GameplayPrototype
             if (!string.IsNullOrEmpty(def.regionId))
             {
                 var explore = ExploreLayout.Parse(Resources.Load<TextAsset>(def.layoutRes)?.text);
-                if (explore.secrets.Count > 0) ExploreRegion.Install(def.regionId, explore, root.transform);
+                if (explore.secrets.Count > 0 || explore.boss.present) ExploreRegion.Install(def.regionId, explore, root.transform);
+                // The region boss walks the same spawn path as the layout mobs, so it respawns like the Camp chief.
+                if (explore.boss.present)
+                    map._mobs.Add(new Mob { name = explore.boss.mob, x = explore.boss.px.x, y = explore.boss.px.y, lv = explore.boss.lv, boss = true, leash = 96f });
             }
             var cam = UnityEngine.Object.FindFirstObjectByType<CameraFollow>();
             if (cam != null) cam.SetBounds(new Vector2(0f, -map.H / Ppu), new Vector2(map.W / Ppu, 0f));
@@ -361,6 +364,10 @@ namespace GameplayPrototype
         {
             var health = go.GetComponent<Health>();
             if (health == null) return;
+            var tint = ExploreRegion.MobTint(_def.id, mob.name, mob.boss);
+            var sr = go.GetComponent<SpriteRenderer>();
+            if (sr != null && tint != Color.white) sr.color = tint;
+            if (mob.boss && ExploreRegion.Live != null) health.Died += _ => { if (ExploreRegion.Live != null) ExploreRegion.Live.BossDefeated(); };
             int exp = mob.boss ? 25 : 6 + mob.lv * 2;
             health.Died += _ =>
             {

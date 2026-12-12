@@ -40,6 +40,8 @@ namespace GameplayPrototype
         }
 
         /// <summary>True only on the first boss kill of a region.</summary>
+        public static bool IsBossGearClaimed(string regionId) => WorldFlags.Get(GearFlag(regionId)) == 1;
+
         public static bool TryClaimBossGear(string regionId)
         {
             if (WorldFlags.Get(GearFlag(regionId)) == 1) return false;

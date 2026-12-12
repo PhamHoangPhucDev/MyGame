@@ -9,6 +9,9 @@ namespace GameplayPrototype
         {
             OutdoorMapPaths();
             ParseExplore();
+            BossGearRow();
+            BossRosterRow();
+            MobTints();
             string[] flags = { "explore.secret.trop_t1", "explore.secret.trop_t2", "explore.done.trop_test", "explore.done.trop_empty", "explore.bossgear.trop_test",
                 "title.trop_test", WorldFoundation.FieldChestFlag("trop_tc"), WorldFoundation.FieldChestFlag("trop_tc2") };
             string stockKey = WorldCatalog.SavePrefix + "home.stock.trop_idol";
@@ -27,6 +30,8 @@ namespace GameplayPrototype
                 CompletionGrantsOnce();
                 ClearFlags(flags);
                 ChestCountsSecret();
+                ClearFlags(flags);
+                BossDropsCharmOnce();
             }
             finally
             {
@@ -57,6 +62,56 @@ namespace GameplayPrototype
                 Check(chest.Status == "OPENED" && WorldFlags.Get(WorldFoundation.FieldChestFlag("trop_tc")) == 1, "room in bag opens chest");
             }
             finally { Object.DestroyImmediate(go); }
+        }
+
+        static void BossGearRow()
+        {
+            Check(Gear.SlotOf("trop_warden_charm") == "accessory", "gear slot");
+            var g = System.Array.Find(Gear.Equipment, e => e.id == "trop_warden_charm");
+            Check(g.power == 6 && g.maxHp == 30, "gear stats");
+            Check(WorldContent.StackLimit("trop_warden_charm") == 1, "charm stacks to one");
+        }
+
+        static void BossRosterRow()
+        {
+            var roster = Resources.Load<R2CMonsterRoster>("R2C/R2CMonsterRoster");
+            var def = System.Array.Find(roster.monsters, m => m != null && m.label == R2CTropicalBossSetup.Label);
+            Check(def != null && def.controller != null && def.bossBar, "boss row");
+            Check(def.telegraph != null && def.telegraph.Length == 6 && def.crack != null && def.slamDamage > 0, "boss slam art");
+            var goblin = System.Array.Find(roster.monsters, m => m != null && m.label != null && m.label.StartsWith("Goblin Lv"));
+            Check(goblin != null, "goblin row kept");
+        }
+
+        static void MobTints()
+        {
+            Check(ExploreRegion.MobTint("Tropical", "Dryad", false) != Color.white, "tropical dryad tinted");
+            Check(ExploreRegion.MobTint("Tropical", "Satyr", false) != Color.white, "tropical satyr tinted");
+            Check(ExploreRegion.MobTint("Camp", "Dryad", false) == Color.white, "camp untouched");
+            Check(ExploreRegion.MobTint("Tropical", "Vine Warden", true) == Color.white, "boss keeps its art");
+        }
+
+        static void BossDropsCharmOnce()
+        {
+            const string charm = "trop_warden_charm";
+            int had = WorldSave.GetQty(charm);
+            if (had > 0) WorldSave.RemoveItem(charm, had);
+            var data = new ExploreLayoutData();
+            data.boss = new ExploreBossSpec { mob = "Vine Warden", lv = 6, gearId = charm, present = true };
+            var root = new GameObject("ExploreTest4");
+            try
+            {
+                var region = ExploreRegion.Install("trop_test", data, root.transform);
+                Check(region.BossDefeated() && WorldSave.GetQty(charm) == 1, "first kill drops charm");
+                WorldSave.RemoveItem(charm, 1);
+                Check(!region.BossDefeated() && WorldSave.GetQty(charm) == 0, "second kill drops nothing");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                int now = WorldSave.GetQty(charm);
+                if (now > had) WorldSave.RemoveItem(charm, now - had);
+                else if (now < had) WorldSave.AddItem(charm, had - now);
+            }
         }
 
         static void ChestCountsSecret()

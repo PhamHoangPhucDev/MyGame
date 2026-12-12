@@ -100,6 +100,7 @@ namespace GameplayPrototype
             new ItemDef { id = "fiber", displayName = "Fiber", kind = ItemKind.Resource, stack = 99 },
             new ItemDef { id = "basic_armor", displayName = "Basic Armor", kind = ItemKind.Equipment, stack = 1, equipSlot = "armor" },
             new ItemDef { id = "basic_charm", displayName = "Basic Charm", kind = ItemKind.Equipment, stack = 1, equipSlot = "accessory" },
+            new ItemDef { id = "trop_warden_charm", displayName = "Warden Charm", kind = ItemKind.Equipment, stack = 1, equipSlot = "accessory" },
             new ItemDef { id = "gem_ruby", displayName = "Ruby", kind = ItemKind.Gem, stack = 3, buy = 10 },
             new ItemDef { id = "gem_sapphire", displayName = "Sapphire", kind = ItemKind.Gem, stack = 3, buy = 10 },
             new ItemDef { id = "gem_emerald", displayName = "Emerald", kind = ItemKind.Gem, stack = 3, buy = 15 },

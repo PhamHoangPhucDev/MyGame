@@ -69,6 +69,34 @@ namespace GameplayPrototype
             return word + " " + found + "/" + total;
         }
 
+        /// <summary>Gives the boss gear the first time the region boss falls; false when already given or the bag has no room.</summary>
+        public bool BossDefeated()
+        {
+            var boss = Data.boss;
+            if (!boss.present || string.IsNullOrEmpty(boss.gearId)) return false;
+            if (ExploreLedger.IsBossGearClaimed(RegionId)) return false;
+            int cap = WorldContent.StackLimit(boss.gearId);
+            if (cap <= 0 || WorldSave.GetQty(boss.gearId) >= cap)
+            {
+                WorldNavigator.Instance?.Flash("INVENTORY FULL");
+                return false;
+            }
+            if (!ExploreLedger.TryClaimBossGear(RegionId)) return false;
+            WorldSave.AddItem(boss.gearId, 1);
+            if (Application.isPlaying) RewardBanner.Show(boss.gearId, 1);
+            return true;
+        }
+
+        /// <summary>Tropical palette for the reused forest mobs; bosses and other maps keep their own colours.</summary>
+        public static Color MobTint(string mapId, string mob, bool boss)
+        {
+            if (boss || mapId != "Tropical" || string.IsNullOrEmpty(mob)) return Color.white;
+            if (mob.StartsWith("Dryad Rider", StringComparison.Ordinal)) return new Color(0.86f, 1f, 0.78f, 1f);
+            if (mob.StartsWith("Dryad", StringComparison.Ordinal)) return new Color(0.74f, 1f, 0.86f, 1f);
+            if (mob.StartsWith("Satyr", StringComparison.Ordinal)) return new Color(1f, 0.88f, 0.7f, 1f);
+            return Color.white;
+        }
+
         void OnDestroy()
         {
             if (Live == this) Live = null;

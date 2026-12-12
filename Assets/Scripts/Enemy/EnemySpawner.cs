@@ -328,6 +328,13 @@ namespace GameplayPrototype
         public GameObject SpawnCampMob(string mob, Vector2 pos, int level, bool boss, float leashPx)
         {
             bool archer = mob.IndexOf("Archer", System.StringComparison.Ordinal) >= 0;
+            if (boss)
+            {
+                // A region boss with its own roster row (not the goblin family) keeps its own art and slam.
+                var own = FindDef(mob);
+                if (own != null && own.label != null && !own.label.StartsWith("Goblin", System.StringComparison.Ordinal))
+                    return SpawnCampBoss(own, pos, level, leashPx);
+            }
             bool chief = boss || mob.IndexOf("Chief", System.StringComparison.Ordinal) >= 0;
             var def = FindDef(chief ? "Goblin" : mob);
             if (def == null) return null;
@@ -357,6 +364,26 @@ namespace GameplayPrototype
             else
                 enemy.SetPatrol(Mathf.Max(0.8f, leashPx / 16f));
             RegisterEnemy(go, def.rider, elite: false, boss: chief, countTowardWave: true, bucket: true);
+            return go;
+        }
+
+        GameObject SpawnCampBoss(R2CMonsterDef def, Vector2 pos, int level, float leashPx)
+        {
+            float mul = Mathf.Max(1f, level / 3f);
+            var kind = def.rider ? EnemyKind.Gobrider : EnemyKind.Goblin;
+            var go = CreateEnemy(pos, kind, def.label, Mathf.RoundToInt(def.hp * mul), def.speed, def.aggro,
+                def.meleeRange, Mathf.RoundToInt(def.damage * mul), def.cooldown, null, Color.white, def.colliderSize);
+            var enemy = go.GetComponent<EnemyController>();
+            enemy.SetHitDelay(0.1f);
+            go.GetComponent<EnemyVisual>().UseAnimator(def.controller, true);
+            if (def.telegraph != null && def.telegraph.Length >= 6)
+            {
+                enemy.SetHitDelay(1.2f);
+                go.AddComponent<CyclopsSlam>().Configure(def);
+            }
+            go.AddComponent<R2CBossMark>();
+            enemy.SetPatrol(Mathf.Max(0.8f, leashPx / 16f));
+            RegisterEnemy(go, def.rider, elite: false, boss: true, countTowardWave: true, bucket: true);
             return go;
         }
 

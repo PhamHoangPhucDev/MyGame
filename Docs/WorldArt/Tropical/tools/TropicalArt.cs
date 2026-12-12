@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
@@ -586,5 +587,407 @@ public static class TropicalArt
         dst.SetPlatformTextureSettings(src.GetDefaultPlatformTextureSettings());
         dst.SaveAndReimport();
         return "ok " + (UnityEngine.Resources.Load<UnityEngine.Sprite>("World/HomeDistrict/Garden/DC_TropIdol") != null);
+    }
+    // ---- Vine Warden mini boss (candidate) -------------------------------------------------
+    static void Oval(Img img, int cx, int cy, int rx, int ry, Func<int, int, Color32> paint)
+    {
+        for (int y = -ry; y <= ry; y++)
+        for (int x = -rx; x <= rx; x++)
+            if ((x * x) / (double)(rx * rx) + (y * y) / (double)(ry * ry) <= 1.0) img.Set(cx + x, cy + y, paint(x, y));
+    }
+
+    static void Box(Img img, int x0, int y0, int x1, int y1, Func<int, int, Color32> paint)
+    {
+        for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) img.Set(x, y, paint(x, y));
+    }
+
+    static Img Ink(Img src, Color32 ink)
+    {
+        var o = new Img(src.w, src.h);
+        o.Blit(src, 0, 0);
+        for (int y = 0; y < o.h; y++)
+        for (int x = 0; x < o.w; x++)
+        {
+            if (src.Get(x, y).a != 0) continue;
+            if (src.Get(x - 1, y).a != 0 || src.Get(x + 1, y).a != 0 || src.Get(x, y - 1).a != 0 || src.Get(x, y + 1).a != 0) o.Set(x, y, ink);
+        }
+        return o;
+    }
+
+    // Warden palette
+    static readonly Color32 WE = C(150, 236, 170), WGlow = C(214, 255, 220);
+    static readonly Color32 SH = C(206, 196, 172), SL = C(168, 160, 142), SM = C(132, 126, 114), SD = C(96, 92, 88), SX = C(70, 66, 66);
+    static readonly Color32 MossL = C(132, 190, 96), Moss = C(88, 150, 80), MossD = C(58, 112, 66);
+    static readonly Color32 VineL = C(104, 168, 86), Vine = C(62, 124, 70), VineD = C(38, 88, 56);
+    static readonly Color32 WInk = C(40, 30, 28);
+
+    /// <summary>One pose of the Vine Warden. Fist and shoulder points are in the 64x64 cell, feet at y=60.</summary>
+    sealed class Pose
+    {
+        public int view;            // 0 down, 1 up, 2 side (faces left)
+        public int bob;             // body drop in px
+        public int liftA, liftB;    // leg lifts (A = left / front, B = right / back)
+        public int strideA, strideB;// side view leg x shift
+        public int[] fistA = { 13, 49 }, fistB = { 51, 49 }; // A = left / near arm, B = right / far arm
+        public bool fistsFront;     // fists drawn over the torso (slam)
+        public int eyes = 0;        // -1 none, 0 normal, 1 blazing
+        public bool mouthOpen;
+        public float flash;         // 0..1 white hit flash
+        public int lean;            // whole body x shift
+        public int droop;           // crown droop for death
+        public int split;           // torso split for death
+        public bool rubble;         // last death frame
+    }
+
+    static Color32 Boulder(int x, int y, int cx, int cy, int rx, int ry)
+    {
+        double nx = (x - cx) / (double)rx, ny = (y - cy) / (double)ry;
+        double l = -0.6 * nx - 0.8 * ny;
+        return l > 0.55 ? SH : l > 0.05 ? SL : l > -0.5 ? SM : SD;
+    }
+
+    static void Rock(Img img, int cx, int cy, int rx, int ry) => Oval(img, cx, cy, rx, ry, (x, y) => Boulder(cx + x, cy + y, cx, cy, rx, ry));
+
+    static void VineLine(Img img, int x0, int y0, int x1, int y1)
+    {
+        int n = Math.Max(1, Math.Max(Math.Abs(x1 - x0), Math.Abs(y1 - y0)));
+        bool steep = Math.Abs(y1 - y0) >= Math.Abs(x1 - x0);
+        for (int k = 0; k <= n; k++)
+        {
+            int x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n;
+            for (int w = -2; w <= 2; w++)
+            {
+                Color32 c = w == -2 || w == 2 ? VineD : w == 0 && (k % 4 < 2) ? VineL : Vine;
+                if (steep) img.Set(x + w, y, c); else img.Set(x, y + w, c);
+            }
+        }
+    }
+
+    static Img Darken(Img src, float f)
+    {
+        var o = new Img(src.w, src.h);
+        for (int k = 0; k < src.p.Length; k++)
+        {
+            var c = src.p[k];
+            if (c.a == 0) continue;
+            o.p[k] = new Color32((byte)(c.r * f), (byte)(c.g * f), (byte)(c.b * f), c.a);
+        }
+        return o;
+    }
+
+    static void Arm(Img img, int sx, int sy, int[] fist)
+    {
+        VineLine(img, sx, sy + 3, fist[0], fist[1] - 3);
+        Rock(img, fist[0], fist[1], 6, 5);
+        Rock(img, sx, sy, 6, 6);
+    }
+
+    static void Crown(Img img, int cx, int baseY, int droop, int tilt)
+    {
+        foreach (int dx in new[] { 0, -1, 1, -2, 2 })
+        {
+            for (int k = 0; k < 12; k++)
+            {
+                int bend = Math.Abs(dx) == 2 ? k / 3 : 0;
+                int x = cx + dx * k * 2 / 3 + tilt * k / 4 + (droop > 0 ? dx * k * droop / 12 : 0);
+                int y = baseY - k + bend + (droop > 0 ? k * droop / 6 : 0);
+                int wdt = k < 3 ? 1 : k < 9 ? 2 : 1;
+                for (int w = -wdt; w <= wdt; w++) img.Set(x + w, y, w == -wdt ? F3 : w == wdt ? F0 : F2);
+            }
+        }
+        img.Set(cx + tilt, baseY - 13 + droop, P1); img.Set(cx - 1 + tilt, baseY - 12 + droop, P0); img.Set(cx + 1 + tilt, baseY - 12 + droop, P0);
+    }
+
+    static void Legs(Img img, Pose p)
+    {
+        if (p.view == 2)
+        {
+            Box(img, 33 + p.strideB, 50, 40 + p.strideB, 59 - p.liftB, (x, y) => y >= 58 - p.liftB ? SX : SD);
+            Box(img, 24 + p.strideA, 50, 31 + p.strideA, 59 - p.liftA, (x, y) => y >= 58 - p.liftA ? SX : x < 27 + p.strideA ? SL : SM);
+            return;
+        }
+        Box(img, 21, 50, 29, 59 - p.liftA, (x, y) => y >= 58 - p.liftA ? SX : x < 24 ? SL : x < 27 ? SM : SD);
+        Box(img, 35, 50, 43, 59 - p.liftB, (x, y) => y >= 58 - p.liftB ? SX : x < 38 ? SM : SD);
+    }
+
+    static void Face(Img body, Pose p, int b)
+    {
+        Color32 eye = p.eyes > 0 ? WGlow : WE;
+        if (p.view == 0)
+        {
+            Box(body, 21, 30 + b, 43, 30 + b, (x, y) => SH);
+            Box(body, 21, 31 + b, 43, 31 + b, (x, y) => SX);
+            foreach (int ex in new[] { 23, 36 })
+            {
+                Box(body, ex, 32 + b, ex + 5, 36 + b, (x, y) => SX);
+                if (p.eyes >= 0) { Box(body, ex + 1, 33 + b, ex + 4, 35 + b, (x, y) => eye); body.Set(ex + 1, 33 + b, WGlow); }
+            }
+            Box(body, 31, 35 + b, 33, 40 + b, (x, y) => x == 31 ? SL : x == 32 ? SM : SD);
+            Box(body, 22, 42 + b, 42, 47 + b, (x, y) => (y == 42 + b || y == 47 + b || x == 22 || x == 42) ? SX : p.mouthOpen && y > 43 + b && y < 46 + b ? C(26, 52, 36) : (x % 3 == 1 ? SX : SH));
+        }
+        else if (p.view == 2)
+        {
+            Box(body, 19, 30 + b, 33, 30 + b, (x, y) => SH);
+            Box(body, 19, 31 + b, 33, 31 + b, (x, y) => SX);
+            Box(body, 20, 32 + b, 25, 36 + b, (x, y) => SX);
+            if (p.eyes >= 0) { Box(body, 21, 33 + b, 24, 35 + b, (x, y) => eye); body.Set(21, 33 + b, WGlow); }
+            Box(body, 16, 35 + b, 19, 40 + b, (x, y) => x == 16 ? SM : SL);
+            Box(body, 17, 42 + b, 30, 47 + b, (x, y) => (y == 42 + b || y == 47 + b || x == 30) ? SX : p.mouthOpen && y > 43 + b && y < 46 + b ? C(26, 52, 36) : (x % 3 == 1 ? SX : SH));
+        }
+        else
+        {
+            // back: a vine climbing the spine
+            for (int y = 30 + b; y < 50 + b; y++) { body.Set(31, y, VineD); body.Set(32, y, (y % 4 < 2) ? VineL : Vine); body.Set(33, y, VineD); }
+            for (int k = 0; k < 6; k++) { body.Set(28 - k / 2, 36 + b + k, Vine); body.Set(36 + k / 2, 40 + b + k, Vine); }
+        }
+    }
+
+    static Img WardenBody(Pose p)
+    {
+        var body = new Img(64, 64);
+        int b = p.bob;
+        if (p.rubble)
+        {
+            Rock(body, 22, 54, 9, 6); Rock(body, 40, 55, 10, 5); Rock(body, 31, 49, 9, 6); Rock(body, 14, 57, 4, 3); Rock(body, 50, 57, 4, 3);
+            Oval(body, 31, 45, 8, 2, (x, y) => y < 0 ? MossL : Moss);
+            Crown(body, 31, 47, 6, 0);
+            return Ink(body, WInk);
+        }
+        bool side = p.view == 2;
+        int tx = side ? 30 : 32, rx = side ? 13 : 16;
+        var back = new Img(64, 64);
+        // far limbs
+        if (side)
+        {
+            Arm(back, 38, 30 + b, p.fistB);
+        }
+        Legs(body, p);
+        if (!side && !p.fistsFront) { Arm(body, 14, 30 + b, p.fistA); Arm(body, 50, 30 + b, p.fistB); }
+        if (p.view == 1 && p.fistsFront) { Arm(body, 14, 30 + b, p.fistA); Arm(body, 50, 30 + b, p.fistB); }
+        // torso, split for death
+        if (p.split > 0)
+        {
+            Oval(body, tx - p.split, 38 + b, rx, 15, (x, y) => x > 0 ? new Color32(0, 0, 0, 0) : Boulder(tx + x, 38 + b + y, tx, 38 + b, rx, 15));
+            Oval(body, tx + p.split, 38 + b + p.split / 2, rx, 15, (x, y) => x <= 0 ? new Color32(0, 0, 0, 0) : Boulder(tx + x, 38 + b + y, tx, 38 + b, rx, 15));
+            for (int k = 0; k < body.p.Length; k++) if (body.p[k].a == 0 && false) { }
+        }
+        else Rock(body, tx, 38 + b, rx, 15);
+        // cracks
+        foreach (var c in side ? new[] { new[] { 36, 33, 39, 38 }, new[] { 34, 46, 37, 49 } } : new[] { new[] { 19, 40, 22, 44 }, new[] { 44, 34, 46, 39 }, new[] { 41, 47, 44, 49 } })
+            for (int k = 0; k <= 4; k++) body.Set(c[0] + (c[2] - c[0]) * k / 4, c[1] + b + (c[3] - c[1]) * k / 4, SX);
+        // moss cap and drips
+        Oval(body, tx, 25 + b, rx - 1, p.view == 1 ? 6 : 4, (x, y) => y < -1 ? MossL : y < 2 ? Moss : MossD);
+        foreach (var dr in p.view == 1 ? new[] { new[] { 20, 6 }, new[] { 25, 4 }, new[] { 38, 5 }, new[] { 44, 7 } } : side ? new[] { new[] { 22, 3 }, new[] { 37, 5 } } : new[] { new[] { 20, 4 }, new[] { 27, 2 }, new[] { 39, 3 }, new[] { 44, 5 } })
+            for (int k = 0; k < dr[1]; k++) { body.Set(dr[0], 28 + b + k, k == dr[1] - 1 ? MossD : Moss); body.Set(dr[0] + 1, 28 + b + k, MossD); }
+        Face(body, p, b);
+        // belt
+        for (int x = 14; x < 50; x++) if (body.Get(x, 50 + b).a != 0 && body.Get(x, 49 + b).a != 0) { body.Set(x, 50 + b, (x % 5 == 0) ? VineL : Vine); body.Set(x, 51 + b, VineD); }
+        if (side) Arm(body, 35, 32 + b, p.fistA);
+        else if (p.fistsFront && p.view == 0) { Arm(body, 14, 30 + b, p.fistA); Arm(body, 50, 30 + b, p.fistB); }
+        Crown(body, tx, 22 + b, p.droop, side ? -1 : 0);
+        var all = new Img(64, 64);
+        all.Blit(Darken(back, 0.72f), 0, 0);
+        all.Blit(body, 0, 0);
+        var inked = Ink(all, WInk);
+        if (p.flash > 0)
+            for (int k = 0; k < inked.p.Length; k++)
+            {
+                var c = inked.p[k];
+                if (c.a == 0) continue;
+                inked.p[k] = new Color32((byte)(c.r + (255 - c.r) * p.flash), (byte)(c.g + (255 - c.g) * p.flash), (byte)(c.b + (255 - c.b) * p.flash), c.a);
+            }
+        if (p.lean != 0) { var sh = new Img(64, 64); sh.Blit(inked, p.lean, 0); inked = sh; }
+        return inked;
+    }
+
+    static Img WardenCell(Pose p)
+    {
+        var cell = new Img(64, 64);
+        Oval(cell, 32, 60, p.rubble ? 20 : 17, 3, (x, y) => new Color32(20, 40, 24, 90));
+        cell.Blit(WardenBody(p), 0, 0);
+        return cell;
+    }
+
+    /// <summary>Candidate preview poses (kept for the approval sheet).</summary>
+    static Img Warden(bool attack)
+    {
+        var p = new Pose { view = 0 };
+        if (attack) { p.fistA = new[] { 16, 8 }; p.fistB = new[] { 48, 8 }; p.eyes = 1; p.mouthOpen = true; }
+        return WardenCell(p);
+    }
+
+    static readonly string[] Views = { "Down", "Up", "Side" };
+
+    /// <summary>Frames of one animation in one view, in the R2C order.</summary>
+    static List<Pose> WardenFrames(string anim, int v)
+    {
+        var list = new List<Pose>();
+        bool side = v == 2;
+        Func<Pose> P = () => side ? new Pose { view = 2, fistA = new[] { 32, 49 }, fistB = new[] { 42, 47 } } : new Pose { view = v };
+        switch (anim)
+        {
+            case "Idle":
+                foreach (int bob in new[] { 0, 1, 1, 0 }) { var p = P(); p.bob = bob; p.fistA[1] += bob; p.fistB[1] += bob; list.Add(p); }
+                break;
+            case "Walk":
+                for (int f = 0; f < 4; f++)
+                {
+                    var p = P();
+                    p.bob = f % 2;
+                    int sw = f == 0 ? 2 : f == 2 ? -2 : 0;
+                    if (side) { p.strideA = f == 0 ? -3 : f == 2 ? 3 : 0; p.strideB = -p.strideA; p.liftA = f == 1 ? 2 : 0; p.liftB = f == 3 ? 2 : 0; p.fistA[0] -= sw; p.fistB[0] += sw; }
+                    else { p.liftA = f == 0 ? 2 : 0; p.liftB = f == 2 ? 2 : 0; p.fistA[1] += sw; p.fistB[1] -= sw; }
+                    list.Add(p);
+                }
+                break;
+            case "Attack":
+                for (int f = 0; f < 4; f++)
+                {
+                    var p = P();
+                    p.eyes = 1;
+                    p.mouthOpen = f >= 1;
+                    if (side)
+                    {
+                        int[][] a = { new[] { 26, 20 }, new[] { 28, 6 }, new[] { 10, 56 }, new[] { 22, 44 } };
+                        int[][] bb = { new[] { 42, 22 }, new[] { 36, 6 }, new[] { 14, 54 }, new[] { 40, 42 } };
+                        p.fistA = a[f]; p.fistB = bb[f];
+                        if (f == 2) p.bob = 2;
+                    }
+                    else if (v == 0)
+                    {
+                        int[][] a = { new[] { 10, 22 }, new[] { 16, 8 }, new[] { 24, 58 }, new[] { 12, 40 } };
+                        int[][] bb = { new[] { 54, 22 }, new[] { 48, 8 }, new[] { 40, 58 }, new[] { 52, 40 } };
+                        p.fistA = a[f]; p.fistB = bb[f];
+                        if (f == 2) { p.bob = 2; p.fistsFront = true; }
+                    }
+                    else
+                    {
+                        int[][] a = { new[] { 10, 22 }, new[] { 16, 8 }, new[] { 24, 16 }, new[] { 12, 40 } };
+                        int[][] bb = { new[] { 54, 22 }, new[] { 48, 8 }, new[] { 40, 16 }, new[] { 52, 40 } };
+                        p.fistA = a[f]; p.fistB = bb[f];
+                        if (f == 2) { p.bob = 2; p.fistsFront = false; }
+                    }
+                    list.Add(p);
+                }
+                break;
+            case "Hurt":
+                { var p = P(); p.flash = 0.65f; p.lean = side ? 2 : 0; p.bob = -1; p.eyes = 1; list.Add(p); }
+                { var p = P(); p.lean = side ? 1 : 0; list.Add(p); }
+                break;
+            case "Death":
+                { var p = P(); p.flash = 0.45f; p.eyes = 1; list.Add(p); }
+                { var p = P(); p.bob = 3; p.eyes = -1; p.droop = 2; p.fistA[1] = 55; p.fistB[1] = 55; list.Add(p); }
+                { var p = P(); p.bob = 7; p.eyes = -1; p.droop = 4; p.split = 2; p.fistA[1] = 57; p.fistB[1] = 57; list.Add(p); }
+                list.Add(new Pose { view = v, rubble = true });
+                break;
+        }
+        return list;
+    }
+
+    static readonly (string anim, int fps, bool loop)[] WardenAnims = { ("Idle", 5, true), ("Walk", 6, true), ("Attack", 8, false), ("Hurt", 10, false), ("Death", 6, false) };
+
+    static Img Telegraph()
+    {
+        var img = new Img(768, 128);
+        Color32 rim = C(56, 168, 92), fill = new Color32(92, 210, 120, 90), hit = new Color32(160, 255, 170, 150), fade = new Color32(150, 230, 160, 60);
+        int R = 42;
+        for (int cIdx = 0; cIdx < 6; cIdx++)
+        {
+            int cx = cIdx * 128 + 64, cy = 64;
+            int inner = cIdx < 4 ? new[] { 8, 18, 30, 42 }[cIdx] : R;
+            Color32 f = cIdx == 4 ? hit : cIdx == 5 ? fade : fill;
+            for (int y = -R; y <= R; y++)
+            for (int x = -R; x <= R; x++)
+            {
+                double d = Math.Sqrt(x * x + y * y);
+                if (d <= inner) img.Set(cx + x, cy + y, f);
+                if (cIdx < 5 && d > R - 1.5 && d <= R) img.Set(cx + x, cy + y, rim);
+            }
+            if (cIdx < 4)
+                for (int a = 0; a < 360; a += 30)
+                {
+                    double r = a * Math.PI / 180;
+                    int lx = cx + (int)Math.Round(Math.Cos(r) * (R + 2)), ly = cy + (int)Math.Round(Math.Sin(r) * (R + 2));
+                    img.Set(lx, ly, F3); img.Set(lx + 1, ly, F2); img.Set(lx, ly + 1, F1);
+                }
+        }
+        return img;
+    }
+
+    static Img RootCrack()
+    {
+        var img = new Img(96, 48);
+        var rnd = new System.Random(7);
+        for (int arm = 0; arm < 9; arm++)
+        {
+            double a = arm * Math.PI * 2 / 9 + rnd.NextDouble() * 0.4;
+            double x = 48, y = 24;
+            int len = 14 + rnd.Next(18);
+            for (int k = 0; k < len; k++)
+            {
+                x += Math.Cos(a) * 1.4; y += Math.Sin(a) * 0.7;
+                a += (rnd.NextDouble() - 0.5) * 0.5;
+                img.Set((int)x, (int)y, C(44, 34, 30));
+                if (k < len / 2) img.Set((int)x, (int)y + 1, C(70, 54, 44));
+                if (k % 7 == 5) { img.Set((int)x, (int)y - 1, VineL); img.Set((int)x + 1, (int)y - 1, Vine); }
+            }
+        }
+        Oval(img, 48, 24, 6, 3, (x, y) => C(44, 34, 30));
+        return img;
+    }
+
+    public static string BossSheet()
+    {
+        string dir = "Assets/Art/Rebuild/R2C/Monsters/VineWarden/";
+        Directory.CreateDirectory(dir);
+        var sheet = new Img(256, 64 * 15);
+        int row = 0;
+        foreach (var (anim, fps, loop) in WardenAnims)
+            for (int v = 0; v < 3; v++, row++)
+            {
+                var frames = WardenFrames(anim, v);
+                for (int c = 0; c < frames.Count; c++) sheet.Blit(WardenCell(frames[c]), c * 64, row * 64);
+            }
+        sheet.Save(Path.GetFullPath(dir + "VineWarden_Sheet.png"), 1);
+        Telegraph().Save(Path.GetFullPath(dir + "VineWarden_Telegraph.png"), 1);
+        RootCrack().Save(Path.GetFullPath(dir + "VineWarden_Crack.png"), 1);
+        // preview on grass, 3x
+        var prev = new Img(256, 64 * 15);
+        for (int y = 0; y < prev.h; y++) for (int x = 0; x < prev.w; x++) prev.p[y * prev.w + x] = Grass(x, y);
+        BlendBlit(prev, sheet, 0, 0);
+        prev.Save(Path.GetFullPath("Docs/WorldArt/Tropical/boss_sheet_preview.png"), 3);
+        return "ok rows=" + row;
+    }
+
+    static void BlendBlit(Img dst, Img src, int ox, int oy)
+    {
+        for (int y = 0; y < src.h; y++)
+        for (int x = 0; x < src.w; x++)
+        {
+            var c = src.p[y * src.w + x];
+            if (c.a == 0) continue;
+            var b = dst.Get(ox + x, oy + y);
+            float a = c.a / 255f;
+            dst.Set(ox + x, oy + y, new Color32((byte)(c.r * a + b.r * (1 - a)), (byte)(c.g * a + b.g * (1 - a)), (byte)(c.b * a + b.b * (1 - a)), 255));
+        }
+    }
+
+    public static string BossCandidate()
+    {
+        string mon = "Assets/Art/Rebuild/R2C/Monsters/";
+        var dryad = Load(mon + "Dryad_Dryad_Sheet.png");
+        var cyc = Load(mon + "Cyclops/Cyclops_Sheet.png");
+        var sheet = new Img(48 + 64 + 64 + 96 + 50, 110);
+        for (int y = 0; y < sheet.h; y++) for (int x = 0; x < sheet.w; x++) sheet.p[y * sheet.w + x] = Grass(x, y);
+        int foot = 100;
+        var d = new Img(48, 48); for (int y = 0; y < 48; y++) for (int x = 0; x < 48; x++) d.p[y * 48 + x] = dryad.Get(x, y);
+        var c = new Img(96, 96); for (int y = 0; y < 96; y++) for (int x = 0; x < 96; x++) c.p[y * 96 + x] = cyc.Get(x, y);
+        BlendBlit(sheet, d, 10, foot - 45);
+        BlendBlit(sheet, Warden(false), 68, foot - 60);
+        BlendBlit(sheet, Warden(true), 142, foot - 60);
+        BlendBlit(sheet, c, 214, foot - 90);
+        Directory.CreateDirectory("Docs/WorldArt/Tropical");
+        sheet.Save(Path.GetFullPath("Docs/WorldArt/Tropical/boss_candidate_v1.png"), 4);
+        return "ok";
     }
 }

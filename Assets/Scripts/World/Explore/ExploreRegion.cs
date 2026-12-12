@@ -96,6 +96,10 @@ namespace GameplayPrototype
             if (mapId == "Frozen")
                 return mob.StartsWith("Gobrider", StringComparison.Ordinal) || mob.StartsWith("Elite Gobrider", StringComparison.Ordinal)
                     ? new Color(0.86f, 0.94f, 1f, 1f) : new Color(0.80f, 0.90f, 1f, 1f);
+            bool rider = mob.StartsWith("Gobrider", StringComparison.Ordinal) || mob.StartsWith("Elite Gobrider", StringComparison.Ordinal);
+            if (mapId == "Volcanic") return rider ? new Color(1f, 0.82f, 0.74f, 1f) : new Color(1f, 0.74f, 0.62f, 1f);
+            if (mapId == "Aquatic") return rider ? new Color(0.78f, 0.96f, 0.96f, 1f) : new Color(0.68f, 0.92f, 0.94f, 1f);
+            if (mapId == "Sky") return rider ? new Color(1f, 0.94f, 0.82f, 1f) : new Color(1f, 0.9f, 0.96f, 1f);
             if (mapId != "Tropical") return Color.white;
             if (mob.StartsWith("Dryad Rider", StringComparison.Ordinal)) return new Color(0.86f, 1f, 0.78f, 1f);
             if (mob.StartsWith("Dryad", StringComparison.Ordinal)) return new Color(0.74f, 1f, 0.86f, 1f);

@@ -26,6 +26,24 @@ namespace GameplayPrototype
                 mapId = "Frozen", regionId = "region_frozen", prefix = "frost_", artRoot = "World/OutdoorMaps/Frozen/",
                 decorId = "frost_statue", decorVi = "TƯỢNG BĂNG", decorEn = "FROST STATUE", title = "FROST EXPLORER",
                 lockVi = "CẦN HẠ THẦN GIỮ RỪNG", lockEn = "DEFEAT THE VINE WARDEN"
+            },
+            new ExploreRegionDef
+            {
+                mapId = "Volcanic", regionId = "region_volcanic", prefix = "volc_", artRoot = "World/OutdoorMaps/Volcanic/",
+                decorId = "volc_statue", decorVi = "TƯỢNG DUNG NHAM", decorEn = "MAGMA STATUE", title = "EMBER EXPLORER",
+                lockVi = "CẦN HẠ KHỔNG LỒ BĂNG", lockEn = "DEFEAT THE FROST COLOSSUS"
+            },
+            new ExploreRegionDef
+            {
+                mapId = "Aquatic", regionId = "region_aquatic", prefix = "aqua_", artRoot = "World/OutdoorMaps/Aquatic/",
+                decorId = "aqua_statue", decorVi = "TƯỢNG SAN HÔ", decorEn = "CORAL STATUE", title = "TIDE EXPLORER",
+                lockVi = "CẦN HẠ TITAN DUNG NHAM", lockEn = "DEFEAT THE MAGMA TITAN"
+            },
+            new ExploreRegionDef
+            {
+                mapId = "Sky", regionId = "region_sky", prefix = "sky_", artRoot = "World/OutdoorMaps/Sky/",
+                decorId = "sky_statue", decorVi = "TƯỢNG MÂY", decorEn = "CLOUD STATUE", title = "SKY EXPLORER",
+                lockVi = "CẦN HẠ TITAN SAN HÔ", lockEn = "DEFEAT THE CORAL TITAN"
             }
         };
 

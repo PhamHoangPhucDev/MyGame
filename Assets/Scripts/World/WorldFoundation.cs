@@ -200,11 +200,11 @@ namespace GameplayPrototype
 
         public static readonly RegionRecord[] FieldRegions =
         {
-            new RegionRecord { id = "region_volcanic", name = "VOLCANIC FIELD", biomeId = "biome_lava", unlock = "always" },
+            new RegionRecord { id = "region_volcanic", name = "VOLCANIC FIELD", biomeId = "biome_lava", unlock = UnlockBossDown + "region_frozen" },
             new RegionRecord { id = "region_frozen", name = "FROZEN FIELD", biomeId = "biome_frozen", unlock = UnlockVineWarden },
             new RegionRecord { id = "region_tropical", name = "TROPICAL FIELD", biomeId = "biome_tropical", unlock = UnlockGoblinCamp },
-            new RegionRecord { id = "region_aquatic", name = "AQUATIC FIELD", biomeId = "biome_water", unlock = "always" },
-            new RegionRecord { id = "region_sky", name = "SKY FIELD", biomeId = "biome_sky", unlock = "always" }
+            new RegionRecord { id = "region_aquatic", name = "AQUATIC FIELD", biomeId = "biome_water", unlock = UnlockBossDown + "region_volcanic" },
+            new RegionRecord { id = "region_sky", name = "SKY FIELD", biomeId = "biome_sky", unlock = UnlockBossDown + "region_aquatic" }
         };
 
         public static readonly FieldMapRecord[] FieldMaps =
@@ -396,6 +396,8 @@ namespace GameplayPrototype
         public const int GoblinCampDungeon = 0;
         public const string UnlockGoblinCamp = "goblin_camp_clear";
         public const string UnlockVineWarden = "tropical_boss_down";
+        /// <summary>Prefix of an unlock that opens once the named region's boss falls, e.g. "boss_down:region_frozen".</summary>
+        public const string UnlockBossDown = "boss_down:";
 
         /// <summary>"always" is open; "goblin_camp_clear" needs Goblin Camp stage 5; unknown regions stay shut.</summary>
         public static bool FieldUnlocked(string regionId)
@@ -404,6 +406,8 @@ namespace GameplayPrototype
             if (string.IsNullOrEmpty(region.id)) return false;
             if (region.unlock == UnlockGoblinCamp) return DungeonProgress.StageCleared(GoblinCampDungeon, 5);
             if (region.unlock == UnlockVineWarden) return ExploreLedger.IsBossDown("region_tropical");
+            if (region.unlock != null && region.unlock.StartsWith(UnlockBossDown, System.StringComparison.Ordinal))
+                return ExploreLedger.IsBossDown(region.unlock.Substring(UnlockBossDown.Length));
             return region.unlock == "always";
         }
 

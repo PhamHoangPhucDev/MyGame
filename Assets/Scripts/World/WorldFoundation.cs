@@ -97,6 +97,8 @@ namespace GameplayPrototype
         public Vector2 hazardHalf;
         public bool ward;
         public Vector2 wardLocal;
+        /// <summary>OutdoorMaps id when the field is built from a layout file instead of the graybox.</summary>
+        public string layoutMap;
     }
 
     public struct FieldSpawnRecord
@@ -209,7 +211,7 @@ namespace GameplayPrototype
         {
             new FieldMapRecord { regionId = "region_volcanic", zoneId = "zone_field_volcanic", name = "Volcanic Field", biomeId = "biome_lava", origin = new Vector2(220f, 0f), spawnLocal = new Vector2(0f, -10f), boundsHalf = new Vector2(18f, 14f), hazardBiome = "biome_lava", hazardCenter = new Vector2(0f, 3f), hazardHalf = new Vector2(2.6f, 1.2f) },
             new FieldMapRecord { regionId = "region_frozen", zoneId = "zone_field_frozen", name = "Frozen Field", biomeId = "biome_frozen", origin = new Vector2(220f, 80f), spawnLocal = new Vector2(0f, -10f), boundsHalf = new Vector2(18f, 14f) },
-            new FieldMapRecord { regionId = "region_tropical", zoneId = "zone_field_tropical", name = "Tropical Field", biomeId = "biome_tropical", origin = new Vector2(220f, 160f), spawnLocal = new Vector2(0f, -10f), boundsHalf = new Vector2(18f, 14f), ward = true, wardLocal = new Vector2(-9f, 8f) },
+            new FieldMapRecord { regionId = "region_tropical", zoneId = "zone_field_tropical", name = "Tropical Field", biomeId = "biome_tropical", origin = new Vector2(220f, 160f), spawnLocal = new Vector2(0f, -10f), boundsHalf = new Vector2(18f, 14f), ward = true, wardLocal = new Vector2(-9f, 8f), layoutMap = "Tropical" },
             new FieldMapRecord { regionId = "region_aquatic", zoneId = "zone_field_aquatic", name = "Aquatic Field", biomeId = "biome_water", origin = new Vector2(220f, 240f), spawnLocal = new Vector2(0f, -10f), boundsHalf = new Vector2(18f, 14f), hazardBiome = "biome_water", hazardCenter = new Vector2(0f, 3f), hazardHalf = new Vector2(2.6f, 1.2f) },
             new FieldMapRecord { regionId = "region_sky", zoneId = "zone_field_sky", name = "Sky Field", biomeId = "biome_sky", origin = new Vector2(220f, 320f), spawnLocal = new Vector2(0f, -10f), boundsHalf = new Vector2(18f, 14f) }
         };

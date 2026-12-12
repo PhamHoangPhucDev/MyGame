@@ -516,7 +516,7 @@ namespace GameplayPrototype
 
         void PlaceExtras()
         {
-            Place("Tent_Ruined", _secret.x, _secret.y, -2);
+            if (_def.id == "Camp") Place("Tent_Ruined", _secret.x, _secret.y, -2);
             for (int i = 0; i < _fires.Count; i++)
             {
                 Place("FireRing_Big", _fires[i].x, _fires[i].y, -1);

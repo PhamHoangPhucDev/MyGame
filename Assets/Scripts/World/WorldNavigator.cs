@@ -190,13 +190,17 @@ namespace GameplayPrototype
             if (_board != null) _board.SetActive(false);
         }
 
-        public void EnterOutdoorCamp()
+        public void EnterOutdoorCamp() => EnterOutdoorMap("Camp", WorldZone.Training, "", "Goblin Forest Camp");
+
+        /// <summary>Opens a layout-built outdoor map (CampMap) the same way for the camp and for layout fields.</summary>
+        void EnterOutdoorMap(string mapId, WorldZone zone, string fieldId, string title)
         {
             Build();
             CloseBag();
             CloseDungeonBoard();
             WorldServices.Instance?.HidePanel();
-            Current = WorldZone.Training;
+            Current = zone;
+            FieldId = fieldId;
             if (_hub != null) _hub.SetActive(false);
             if (_training != null) _training.SetActive(false);
             if (_resource != null) _resource.SetActive(false);
@@ -207,12 +211,12 @@ namespace GameplayPrototype
             if (_root != null) _root.SetActive(false);
             if (_worldHud != null) _worldHud.SetActive(false);
             LevelFlow.Instance?.BeginOutdoor();
-            CampMap.Show(Hero());
+            CampMap.Show(Hero(), mapId);
             var spawner = LevelFlow.Instance != null ? LevelFlow.Instance.Spawner : null;
             CampMap.SpawnFoes(spawner);
             CampMap.BeginTraining();
             Pets.Appear();
-            Flash("Goblin Forest Camp");
+            Flash(title);
         }
 
         public void EnterFromMenu()
@@ -249,6 +253,11 @@ namespace GameplayPrototype
             if (string.IsNullOrEmpty(map.zoneId))
             {
                 Show(WorldZone.Hub);
+                return;
+            }
+            if (!string.IsNullOrEmpty(map.layoutMap))
+            {
+                EnterOutdoorMap(map.layoutMap, WorldZone.Field, map.zoneId, map.name);
                 return;
             }
             FieldId = map.zoneId;

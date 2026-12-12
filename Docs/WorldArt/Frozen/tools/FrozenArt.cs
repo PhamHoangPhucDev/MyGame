@@ -535,4 +535,98 @@ public static class FrozenArt
         UnityEditor.AssetDatabase.ImportAsset("Assets/Resources/World/OutdoorMaps/Frozen_ArtKit_Manifest.txt");
         return "wrote " + n + " sprites + manifest";
     }
+
+    // ---------- secrets ----------
+    static Img IceRubble()
+    {
+        var img = new Img(48, 18);
+        int[,] shards = { { 8, 12, 6, 4 }, { 20, 13, 8, 5 }, { 33, 12, 7, 4 }, { 42, 14, 4, 3 }, { 14, 15, 4, 2 }, { 27, 16, 5, 2 } };
+        for (int i = 0; i < shards.GetLength(0); i++)
+        {
+            int cx = shards[i, 0], cy = shards[i, 1], rx = shards[i, 2], ry = shards[i, 3];
+            for (int y = -ry; y <= ry; y++)
+            for (int x = -rx; x <= rx; x++)
+            {
+                // angular chunks: diamond-ish instead of round
+                double q = Math.Abs(x) / (double)rx + Math.Abs(y) / (double)ry * 0.8;
+                if (q > 1) continue;
+                img.Set(cx + x, cy + y, q > 0.78 ? I0 : y < 0 ? (x < 0 ? I3 : I2) : I1);
+            }
+        }
+        for (int x = 2; x < 46; x++) if (H(x, 3, 26) > 0.5) img.Set(x, 17, N1);
+        for (int x = 4; x < 44; x++) if (H(x, 4, 27) > 0.82) img.Set(x, 4 + (int)(H(x, 5, 27) * 5), Spark);
+        return img;
+    }
+
+    public static string SecretsArt()
+    {
+        Write(IceWall(true, 2), "Frozen/Props/Rock_Cracked.png", "Shared/Props/Crate.png");
+        Write(IceRubble(), "Frozen/Props/Rock_Rubble.png", "Shared/Props/Crate.png");
+        Write(Sparkle(), "Frozen/Props/Sparkle.png", "Shared/Props/Crate.png");
+        return "ok";
+    }
+
+    /// <summary>Frost statue home decor: an ice crystal spire on a snowy stone plinth, with an outline like the other garden decor.</summary>
+    static Img Statue()
+    {
+        var img = new Img(18, 30);
+        // plinth
+        for (int y = 24; y < 30; y++) for (int x = 1; x < 17; x++)
+            img.Set(x, y, y == 24 ? N3 : y == 25 ? N2 : y == 29 ? K0 : (x < 3 || x > 14) ? K1 : K2);
+        for (int x = 2; x < 16; x++) if (H(x, 7, 50) > 0.5) img.Set(x, 26, N1);
+        // central spire: tall diamond prism, lit on the left facet
+        for (int y = 1; y < 24; y++)
+        {
+            int half = y < 6 ? (y + 1) / 2 : y > 19 ? 3 + (23 - y) / 2 : 4;
+            for (int x = -half; x <= half; x++)
+            {
+                Color32 c = x < -half / 2 ? I3 : x < 0 ? I2 : x == 0 ? I2 : x < half ? I1 : I0;
+                if (x == 0 && y > 3) c = I3;
+                img.Set(9 + x, y, c);
+            }
+        }
+        // two side shards leaning out
+        int[,] side = { { 4, 12, -1 }, { 14, 11, 1 } };
+        for (int i = 0; i < 2; i++)
+        {
+            int sx = side[i, 0], sy = side[i, 1], d = side[i, 2];
+            for (int k = 0; k < 11; k++)
+            {
+                int x = sx + d * (k < 4 ? 0 : (k - 4) / 3) - d * 0, y = sy + k;
+                int w = k < 2 ? 1 : 2;
+                for (int j = 0; j < w; j++) img.Set(x + j * d * -1, y, j == 0 ? (d < 0 ? I3 : I1) : I0);
+            }
+        }
+        // glints
+        img.Set(7, 6, Spark); img.Set(8, 9, Spark); img.Set(6, 14, Spark); img.Set(9, 0, Spark);
+        var o = new Img(20, 31);
+        o.Blit(img, 1, 0);
+        Color32 ink = C(34, 46, 70);
+        var mark = new List<int>();
+        for (int y = 0; y < o.h; y++)
+        for (int x = 0; x < o.w; x++)
+        {
+            if (o.Get(x, y).a != 0) continue;
+            if (o.Get(x - 1, y).a != 0 || o.Get(x + 1, y).a != 0 || o.Get(x, y - 1).a != 0 || o.Get(x, y + 1).a != 0) mark.Add(y * o.w + x);
+        }
+        foreach (int i in mark) o.p[i] = ink;
+        return o;
+    }
+
+    public static string StatueArt()
+    {
+        string asset = "Assets/Resources/World/HomeDistrict/Garden/DC_FrostStatue.png";
+        Statue().Save(Path.GetFullPath(asset), 1);
+        Statue().Save(Out + "statue_x8.png", 8);
+        UnityEditor.AssetDatabase.ImportAsset(asset, UnityEditor.ImportAssetOptions.ForceSynchronousImport);
+        var src = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath("Assets/Resources/World/HomeDistrict/Garden/DC_TropIdol.png");
+        var dst = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(asset);
+        if (src == null || dst == null) throw new Exception("importer missing DC_FrostStatue");
+        var st = new UnityEditor.TextureImporterSettings();
+        src.ReadTextureSettings(st);
+        dst.SetTextureSettings(st);
+        dst.SetPlatformTextureSettings(src.GetDefaultPlatformTextureSettings());
+        dst.SaveAndReimport();
+        return "ok " + (Resources.Load<Sprite>("World/HomeDistrict/Garden/DC_FrostStatue") != null);
+    }
 }

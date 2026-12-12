@@ -6,7 +6,7 @@ import fs from "node:fs";
 const W = 1600, H = 1120;
 const OUT = new URL("../../../../Assets/Resources/World/OutdoorMaps/Frozen_Layout.txt", import.meta.url);
 // Task 4 builds the walkable map; Task 5 switches the secrets and chests on.
-const WITH_SECRETS = false;
+const WITH_SECRETS = true;
 
 function hash(x, y, s) {
   let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 2147483647)) >>> 0;

@@ -12,6 +12,9 @@ namespace GameplayPrototype
             FrozenRow();
             LockTextPerRegion();
             FrozenMapPaths();
+            ParseFrozen();
+            SecretArtResolves();
+            StatueDecorExists();
             string[] flags = { "explore.secret.frost_t1", "explore.done.frost_test", "title.frost_test" };
             string idolKey = WorldCatalog.SavePrefix + "home.stock.trop_idol";
             string statueKey = WorldCatalog.SavePrefix + "home.stock.frost_statue";
@@ -128,6 +131,24 @@ namespace GameplayPrototype
             Check(WorldFoundation.FindField("zone_field_frozen").layoutMap == "Frozen", "field points at layout");
         }
 
+        static void ParseFrozen()
+        {
+            var d = ExploreLayout.Parse(Resources.Load<TextAsset>(OutdoorMaps.Find("Frozen").layoutRes).text);
+            Check(d.secrets.Count == 10 && d.chests.Count == 10, "10 + 10");
+            for (int i = 0; i < 10; i++) Check(d.secrets[i].id.StartsWith("frost_s") && d.chests[i].id.StartsWith("frost_c"), "frost ids");
+        }
+
+        static void SecretArtResolves()
+        {
+            foreach (var rel in new[] { "Trees/Bush_Leaf", "Props/Rock_Cracked", "Props/Rock_Rubble", "Trees/Tree_TealDark_Canopy", "Cliff/Waterfall", "Cliff/Cave_Mouth" })
+                Check(ExploreRegions.Sprite("region_frozen", rel) != null, "frozen art " + rel);
+        }
+
+        static void StatueDecorExists()
+        {
+            Check(HomeDecor.IndexOf("frost_statue") >= 0, "statue def");
+        }
+
         static void LockTextPerRegion()
         {
             bool en = Loc.Current == Lang.EN;
@@ -142,8 +163,10 @@ namespace GameplayPrototype
             var one = new List<SecretSpec> { new SecretSpec { id = "frost_t1", kind = SecretKind.Bush } };
             ExploreLedger.MarkFound("frost_t1");
             int idol = HomeDecor.Stock("trop_idol");
+            int statue = HomeDecor.Stock("frost_statue");
             Check(ExploreRewards.GrantCompletion("frost_test", one) && !ExploreRewards.GrantCompletion("frost_test", one), "frozen grant once");
             Check(HomeDecor.Stock("trop_idol") == idol, "no jungle idol for frozen");
+            Check(HomeDecor.Stock("frost_statue") == statue + 1, "frost statue granted");
             Check(WorldFlags.GetText("title.frost_test") == "FROST EXPLORER", "frozen title");
         }
 

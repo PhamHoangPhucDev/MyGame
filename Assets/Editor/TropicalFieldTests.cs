@@ -14,9 +14,43 @@ namespace GameplayPrototype
             {
                 ClearFlags(flags);
                 LedgerRules();
+                ClearFlags(flags);
+                SecretRevealOnce();
             }
             finally { ClearFlags(flags); }
             return "PASS";
+        }
+
+        static void SecretRevealOnce()
+        {
+            Check(OutdoorMaps.Find("Tropical").regionId == "region_tropical" && OutdoorMaps.Find("Camp").regionId == "", "region ids");
+            var data = new ExploreLayoutData();
+            data.secrets.AddRange(TwoSecrets());
+            var root = new GameObject("ExploreTest");
+            try
+            {
+                var region = ExploreRegion.Install("trop_test", data, root.transform);
+                Check(ExploreRegion.Live == region && region.Total == 2 && region.Found == 0, "installed");
+                int changed = 0;
+                region.Changed += () => changed++;
+                var secrets = root.GetComponentsInChildren<ExploreSecret>();
+                Check(secrets.Length == 2 && !secrets[0].Revealed, "two closed secrets");
+                secrets[0].Reveal();
+                secrets[0].Reveal();
+                Check(secrets[0].Revealed && region.Found == 1 && changed == 1, "reveal counts once");
+                var solid = secrets[1].GetComponent<Collider2D>();
+                Check(solid != null && solid.enabled, "crack blocks the way");
+                secrets[1].Reveal();
+                Check(!solid.enabled && region.Found == 2 && changed == 2, "crack opens");
+                Object.DestroyImmediate(root);
+                root = new GameObject("ExploreTest2");
+                var again = ExploreRegion.Install("trop_test", data, root.transform);
+                var reopened = root.GetComponentsInChildren<ExploreSecret>();
+                Check(again.Found == 2 && reopened[0].Revealed && reopened[1].Revealed, "found secrets start open");
+                Check(!reopened[1].GetComponent<Collider2D>().enabled, "opened crack stays open");
+            }
+            finally { Object.DestroyImmediate(root); }
+            Check(ExploreRegion.Live == null, "live cleared on destroy");
         }
 
         static void ClearFlags(string[] ids)

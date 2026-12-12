@@ -484,4 +484,31 @@ public static class TropicalArt
         UnityEditor.AssetDatabase.ImportAsset("Assets/Resources/World/OutdoorMaps/Tropical_ArtKit_Manifest.txt");
         return "wrote " + n + " sprites + manifest";
     }
+    static Img Rubble()
+    {
+        var img = new Img(48, 18);
+        int[,] rocks = { { 8, 12, 6, 4 }, { 20, 13, 8, 5 }, { 33, 12, 7, 4 }, { 42, 14, 4, 3 }, { 14, 15, 4, 2 }, { 27, 16, 5, 2 } };
+        for (int i = 0; i < rocks.GetLength(0); i++)
+        {
+            int cx = rocks[i, 0], cy = rocks[i, 1], rx = rocks[i, 2], ry = rocks[i, 3];
+            for (int y = -ry; y <= ry; y++)
+            for (int x = -rx; x <= rx; x++)
+            {
+                double q = (x * x) / (double)(rx * rx) + (y * y) / (double)(ry * ry);
+                if (q > 1) continue;
+                img.Set(cx + x, cy + y, q > 0.7 ? R0 : y < 0 ? R2 : R1);
+            }
+        }
+        for (int x = 2; x < 46; x++) if (H(x, 3, 26) > 0.55) img.Set(x, 17, S2);
+        for (int x = 4; x < 44; x++) if (H(x, 4, 27) > 0.8) img.Set(x, 4 + (int)(H(x, 5, 27) * 5), R3);
+        return img;
+    }
+
+    public static string SecretsArt()
+    {
+        Write(CrackedRock(), "Tropical/Props/Rock_Cracked.png", "Shared/Props/Crate.png");
+        Write(Rubble(), "Tropical/Props/Rock_Rubble.png", "Shared/Props/Crate.png");
+        Write(Sparkle(), "Tropical/Props/Sparkle.png", "Shared/Props/Crate.png");
+        return "ok";
+    }
 }

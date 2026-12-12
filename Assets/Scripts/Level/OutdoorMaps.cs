@@ -7,6 +7,8 @@ namespace GameplayPrototype
         public string layoutRes;
         public string manifestRes;
         public string artRoot;
+        /// <summary>Exploration region id (WorldFoundation), empty for maps without secrets.</summary>
+        public string regionId;
     }
 
     public static class OutdoorMaps
@@ -25,7 +27,8 @@ namespace GameplayPrototype
                     id = id,
                     layoutRes = Root + id + "_Layout",
                     manifestRes = Root + id + "_ArtKit_Manifest",
-                    artRoot = Root
+                    artRoot = Root,
+                    regionId = id == "Tropical" ? "region_tropical" : ""
                 };
             }
             return default;

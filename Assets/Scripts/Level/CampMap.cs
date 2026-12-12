@@ -72,6 +72,11 @@ namespace GameplayPrototype
             map.Build(true);
             _live = map;
             if (def.id == "Camp") HideOldCamp();
+            if (!string.IsNullOrEmpty(def.regionId))
+            {
+                var explore = ExploreLayout.Parse(Resources.Load<TextAsset>(def.layoutRes)?.text);
+                if (explore.secrets.Count > 0) ExploreRegion.Install(def.regionId, explore, root.transform);
+            }
             var cam = UnityEngine.Object.FindFirstObjectByType<CameraFollow>();
             if (cam != null) cam.SetBounds(new Vector2(0f, -map.H / Ppu), new Vector2(map.W / Ppu, 0f));
             if (hero != null)

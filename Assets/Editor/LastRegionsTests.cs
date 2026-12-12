@@ -18,6 +18,10 @@ namespace GameplayPrototype
         {
             RowsExist();
             TintsPerRegion();
+            MapsLoad();
+            ArtResolves();
+            GearRows();
+            RosterRows();
             var keys = new System.Collections.Generic.List<string>();
             foreach (var r in new[] { "region_frozen", "region_volcanic", "region_aquatic", "region_sky" })
             {
@@ -29,6 +33,9 @@ namespace GameplayPrototype
             {
                 Clear(keys);
                 ChainLocks();
+                Clear(keys);
+                for (int i = 0; i < Regions.GetLength(0); i++) BossDropsOnce(i);
+                for (int i = 0; i < Regions.GetLength(0); i++) CompletionPerRegion(i);
             }
             finally
             {
@@ -55,6 +62,123 @@ namespace GameplayPrototype
             {
                 Check(ExploreRegion.MobTint(Regions[i, 0], "Goblin", false) != Color.white, "tint " + Regions[i, 0]);
                 Check(ExploreRegion.MobTint(Regions[i, 0], "Goblin", true) == Color.white, "boss untinted " + Regions[i, 0]);
+            }
+        }
+
+        // gear id, slot, power, def, maxHp, boss label, decor id, title
+        static readonly (string gear, string slot, int power, int def, int hp, string boss, string decor, string title)[] Drops =
+        {
+            ("volc_boss_blade", "weapon", 10, 0, 0, "Magma Titan", "volc_statue", "EMBER EXPLORER"),
+            ("aqua_boss_pearl", "accessory", 8, 0, 40, "Coral Titan", "aqua_statue", "TIDE EXPLORER"),
+            ("sky_boss_plate", "armor", 0, 16, 70, "Storm Titan", "sky_statue", "SKY EXPLORER"),
+        };
+
+        static void MapsLoad()
+        {
+            for (int i = 0; i < Regions.GetLength(0); i++)
+            {
+                string map = Regions[i, 0];
+                var o = OutdoorMaps.Find(map);
+                Check(o.regionId == Regions[i, 1], "outdoor map " + map);
+                var text = Resources.Load<TextAsset>(o.layoutRes);
+                Check(text != null && Resources.Load<TextAsset>(o.manifestRes) != null, "layout + manifest " + map);
+                var d = ExploreLayout.Parse(text.text);
+                Check(d.secrets.Count == 10 && d.chests.Count == 10, "10 + 10 " + map);
+                for (int k = 0; k < 10; k++) Check(d.secrets[k].id.StartsWith(Regions[i, 2] + "s") && d.chests[k].id.StartsWith(Regions[i, 2] + "c"), "ids " + map);
+                Check(d.boss.present && d.boss.mob == Drops[i].boss && d.boss.gearId == Drops[i].gear, "boss " + map);
+                string zone = "zone_field_" + Regions[i, 1].Substring("region_".Length);
+                Check(WorldFoundation.FindField(zone).layoutMap == map, "field points at layout " + map);
+            }
+        }
+
+        static void ArtResolves()
+        {
+            for (int i = 0; i < Regions.GetLength(0); i++)
+            {
+                foreach (var rel in new[] { "Trees/Bush_Leaf", "Props/Rock_Cracked", "Props/Rock_Rubble", "Trees/Tree_TealDark_Canopy", "Cliff/Waterfall", "Cliff/Cave_Mouth" })
+                {
+                    Check(ExploreRegions.Sprite(Regions[i, 1], rel) != null, "art " + Regions[i, 0] + " " + rel);
+                    Check(ExploreRegions.Res(ExploreRegions.ForRegion(Regions[i, 1]), rel).StartsWith("World/OutdoorMaps/" + Regions[i, 0] + "/"), "own art " + Regions[i, 0] + " " + rel);
+                }
+                Check(HomeDecor.IndexOf(Drops[i].decor) >= 0 && ExploreRegions.ForRegion(Regions[i, 1]).decorId == Drops[i].decor, "decor " + Regions[i, 0]);
+            }
+        }
+
+        static void GearRows()
+        {
+            foreach (var g in Drops)
+            {
+                Check(Gear.SlotOf(g.gear) == g.slot, "slot " + g.gear);
+                var st = System.Array.Find(Gear.Equipment, e => e.id == g.gear);
+                Check(st.power == g.power && st.def == g.def && st.maxHp == g.hp, "stats " + g.gear);
+                Check(WorldContent.StackLimit(g.gear) == 1, "stack " + g.gear);
+            }
+        }
+
+        static void RosterRows()
+        {
+            var roster = Resources.Load<R2CMonsterRoster>("R2C/R2CMonsterRoster");
+            foreach (var g in Drops)
+            {
+                var def = System.Array.Find(roster.monsters, m => m != null && m.label == g.boss);
+                Check(def != null && def.controller != null && def.bossBar && def.telegraph != null && def.telegraph.Length >= 6 && def.crack != null, "roster " + g.boss);
+            }
+            foreach (var old in new[] { "Vine Warden", "Frost Colossus", "Goblin Lv.3" })
+                Check(System.Array.Exists(roster.monsters, m => m != null && m.label == old), "kept " + old);
+        }
+
+        static void BossDropsOnce(int i)
+        {
+            string gear = Drops[i].gear, fake = Regions[i, 2] + "test";
+            string[] flags = { WorldCatalog.SavePrefix + "flag.explore.bossgear." + fake, WorldCatalog.SavePrefix + "flag.explore.bossdown." + fake };
+            int had = WorldSave.GetQty(gear);
+            if (had > 0) WorldSave.RemoveItem(gear, had);
+            var data = new ExploreLayoutData();
+            data.boss = new ExploreBossSpec { mob = Drops[i].boss, lv = 12, gearId = gear, present = true };
+            var root = new GameObject("RegionBossTest");
+            try
+            {
+                foreach (var k in flags) PlayerPrefs.DeleteKey(k);
+                var region = ExploreRegion.Install(fake, data, root.transform);
+                Check(region.BossDefeated() && WorldSave.GetQty(gear) == 1, "first kill drops " + gear);
+                WorldSave.RemoveItem(gear, 1);
+                Check(!region.BossDefeated() && WorldSave.GetQty(gear) == 0, "second kill drops nothing " + gear);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                foreach (var k in flags) PlayerPrefs.DeleteKey(k);
+                int now = WorldSave.GetQty(gear);
+                if (now > had) WorldSave.RemoveItem(gear, now - had);
+                else if (now < had) WorldSave.AddItem(gear, had - now);
+                PlayerPrefs.Save();
+            }
+        }
+
+        static void CompletionPerRegion(int i)
+        {
+            string fake = Regions[i, 2] + "test", secret = Regions[i, 2] + "t1";
+            string stockKey = WorldCatalog.SavePrefix + "home.stock." + Drops[i].decor;
+            string[] flags = { WorldCatalog.SavePrefix + "flag.explore.secret." + secret, WorldCatalog.SavePrefix + "flag.explore.done." + fake };
+            string titleKey = WorldCatalog.SavePrefix + "flag.title." + fake;
+            bool hadStock = PlayerPrefs.HasKey(stockKey);
+            int stock = PlayerPrefs.GetInt(stockKey, 0);
+            try
+            {
+                foreach (var k in flags) PlayerPrefs.DeleteKey(k);
+                var one = new System.Collections.Generic.List<SecretSpec> { new SecretSpec { id = secret, kind = SecretKind.Bush } };
+                ExploreLedger.MarkFound(secret);
+                int before = HomeDecor.Stock(Drops[i].decor);
+                Check(ExploreRewards.GrantCompletion(fake, one) && !ExploreRewards.GrantCompletion(fake, one), "grant once " + fake);
+                Check(HomeDecor.Stock(Drops[i].decor) == before + 1, "statue granted " + fake);
+                Check(WorldFlags.GetText("title." + fake) == Drops[i].title, "title " + fake);
+            }
+            finally
+            {
+                foreach (var k in flags) PlayerPrefs.DeleteKey(k);
+                PlayerPrefs.DeleteKey(titleKey);
+                if (hadStock) PlayerPrefs.SetInt(stockKey, stock); else PlayerPrefs.DeleteKey(stockKey);
+                PlayerPrefs.Save();
             }
         }
 

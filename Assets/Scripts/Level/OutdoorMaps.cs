@@ -14,7 +14,7 @@ namespace GameplayPrototype
     public static class OutdoorMaps
     {
         const string Root = "World/OutdoorMaps/";
-        static readonly string[] Ids = { "Camp", "Tropical", "Frozen" };
+        static readonly string[] Ids = { "Camp", "Tropical", "Frozen", "Volcanic", "Aquatic", "Sky" };
 
         /// <summary>Paths for a known map id; an unknown id returns an empty def.</summary>
         public static OutdoorMapDef Find(string id)

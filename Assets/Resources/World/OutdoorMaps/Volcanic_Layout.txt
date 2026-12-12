@@ -1,0 +1,6122 @@
+{
+ "map": "Volcanic Field",
+ "units": "pixels at PPU 16; origin top-left, y grows downward (Unity: worldY = -y/16)",
+ "size": [
+  1600,
+  1120
+ ],
+ "terrain": {
+  "clears": [
+   {
+    "x": 820,
+    "y": 960,
+    "rx": 120,
+    "ry": 70,
+    "isl": 1
+   }
+  ],
+  "patches": [
+   {
+    "x": 940,
+    "y": 600,
+    "rx": 84,
+    "ry": 52
+   },
+   {
+    "x": 300,
+    "y": 320,
+    "rx": 80,
+    "ry": 50
+   },
+   {
+    "x": 870,
+    "y": 300,
+    "rx": 96,
+    "ry": 56
+   },
+   {
+    "x": 1330,
+    "y": 760,
+    "rx": 84,
+    "ry": 52
+   },
+   {
+    "x": 1400,
+    "y": 390,
+    "rx": 80,
+    "ry": 50
+   }
+  ],
+  "paths": [
+   {
+    "p": [
+     [
+      800,
+      1100
+     ],
+     [
+      820,
+      960
+     ],
+     [
+      900,
+      840
+     ],
+     [
+      960,
+      720
+     ],
+     [
+      940,
+      600
+     ],
+     [
+      880,
+      480
+     ],
+     [
+      860,
+      360
+     ],
+     [
+      880,
+      260
+     ]
+    ],
+    "w": 40
+   },
+   {
+    "p": [
+     [
+      940,
+      600
+     ],
+     [
+      800,
+      580
+     ],
+     [
+      660,
+      540
+     ],
+     [
+      520,
+      470
+     ],
+     [
+      380,
+      400
+     ],
+     [
+      300,
+      320
+     ]
+    ],
+    "w": 34
+   },
+   {
+    "p": [
+     [
+      900,
+      840
+     ],
+     [
+      1060,
+      860
+     ],
+     [
+      1200,
+      820
+     ],
+     [
+      1330,
+      760
+     ]
+    ],
+    "w": 34
+   },
+   {
+    "p": [
+     [
+      1330,
+      760
+     ],
+     [
+      1380,
+      640
+     ],
+     [
+      1410,
+      500
+     ],
+     [
+      1410,
+      390
+     ]
+    ],
+    "w": 30
+   }
+  ],
+  "stream": [
+   [
+    1180,
+    96
+   ],
+   [
+    1170,
+    220
+   ],
+   [
+    1190,
+    340
+   ],
+   [
+    1180,
+    440
+   ]
+  ],
+  "ponds": [
+   {
+    "x": 1180,
+    "y": 530,
+    "rx": 130,
+    "ry": 70
+   }
+  ],
+  "waterfallX": 1180,
+  "cliffRimY": "24-38(noise)",
+  "cliffBaseY": "70-93(noise)",
+  "bridges": []
+ },
+ "portal": [
+  800,
+  1088
+ ],
+ "rest": [
+  846,
+  1040
+ ],
+ "fires": [],
+ "items": [
+  {
+   "sprite": "Portal_Frame",
+   "x": 800,
+   "y": 1088,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Signpost",
+   "x": 846,
+   "y": 1010,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 20,
+   "y": 125,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 41,
+   "y": 126,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 83,
+   "y": 112,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 121,
+   "y": 126,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 164,
+   "y": 127,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 192,
+   "y": 119,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 231,
+   "y": 113,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 279,
+   "y": 115,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 314,
+   "y": 118,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 358,
+   "y": 113,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 385,
+   "y": 127,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 437,
+   "y": 120,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 474,
+   "y": 116,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 499,
+   "y": 124,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 615,
+   "y": 119,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 697,
+   "y": 121,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 725,
+   "y": 127,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 773,
+   "y": 116,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 803,
+   "y": 125,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 847,
+   "y": 127,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 883,
+   "y": 125,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 912,
+   "y": 116,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 951,
+   "y": 123,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 996,
+   "y": 117,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1031,
+   "y": 122,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1085,
+   "y": 125,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1114,
+   "y": 116,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 1139,
+   "y": 121,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1234,
+   "y": 114,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1269,
+   "y": 118,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 1307,
+   "y": 126,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1418,
+   "y": 127,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 1461,
+   "y": 122,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 15,
+   "y": 151,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 50,
+   "y": 162,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 90,
+   "y": 145,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 120,
+   "y": 155,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 167,
+   "y": 151,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 210,
+   "y": 160,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 230,
+   "y": 155,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 269,
+   "y": 162,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 317,
+   "y": 151,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 349,
+   "y": 162,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 394,
+   "y": 148,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 422,
+   "y": 155,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 463,
+   "y": 146,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 509,
+   "y": 160,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 581,
+   "y": 153,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 615,
+   "y": 157,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 658,
+   "y": 151,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 698,
+   "y": 149,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 724,
+   "y": 156,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 773,
+   "y": 162,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 802,
+   "y": 153,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 837,
+   "y": 159,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 889,
+   "y": 160,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 918,
+   "y": 158,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 952,
+   "y": 147,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1004,
+   "y": 153,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1034,
+   "y": 162,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1078,
+   "y": 148,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1107,
+   "y": 158,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 1218,
+   "y": 158,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1272,
+   "y": 146,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1303,
+   "y": 160,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1386,
+   "y": 155,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1425,
+   "y": 155,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 1574,
+   "y": 159,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 47,
+   "y": 181,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 76,
+   "y": 181,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 114,
+   "y": 187,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 169,
+   "y": 194,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 198,
+   "y": 180,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 228,
+   "y": 190,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 266,
+   "y": 190,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 321,
+   "y": 184,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 358,
+   "y": 181,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 382,
+   "y": 185,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 433,
+   "y": 184,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 462,
+   "y": 188,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 507,
+   "y": 179,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 549,
+   "y": 188,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 572,
+   "y": 194,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 622,
+   "y": 185,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 666,
+   "y": 185,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 696,
+   "y": 195,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 730,
+   "y": 180,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 774,
+   "y": 191,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 814,
+   "y": 183,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 855,
+   "y": 193,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 875,
+   "y": 187,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 928,
+   "y": 187,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 961,
+   "y": 181,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 993,
+   "y": 192,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1036,
+   "y": 194,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1064,
+   "y": 186,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1106,
+   "y": 193,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1222,
+   "y": 182,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1259,
+   "y": 196,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1309,
+   "y": 186,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1349,
+   "y": 185,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1376,
+   "y": 194,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Leaf",
+   "x": 1417,
+   "y": 194,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 47,
+   "y": 220,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 90,
+   "y": 213,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 201,
+   "y": 231,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 237,
+   "y": 227,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 281,
+   "y": 226,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 320,
+   "y": 221,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 356,
+   "y": 228,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 386,
+   "y": 227,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 424,
+   "y": 216,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 462,
+   "y": 230,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 509,
+   "y": 218,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 548,
+   "y": 217,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 578,
+   "y": 228,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 612,
+   "y": 223,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 646,
+   "y": 218,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 702,
+   "y": 221,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 728,
+   "y": 216,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 763,
+   "y": 223,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 801,
+   "y": 229,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 846,
+   "y": 214,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Leaf",
+   "x": 918,
+   "y": 227,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 970,
+   "y": 219,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 996,
+   "y": 215,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1043,
+   "y": 230,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1084,
+   "y": 221,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1115,
+   "y": 221,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1229,
+   "y": 216,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1261,
+   "y": 227,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1295,
+   "y": 222,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1340,
+   "y": 225,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1373,
+   "y": 228,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1418,
+   "y": 222,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 19,
+   "y": 257,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 51,
+   "y": 252,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 95,
+   "y": 252,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 232,
+   "y": 253,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 320,
+   "y": 257,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 345,
+   "y": 256,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 389,
+   "y": 248,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 418,
+   "y": 258,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 466,
+   "y": 264,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 498,
+   "y": 257,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 532,
+   "y": 250,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 570,
+   "y": 257,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 611,
+   "y": 252,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 664,
+   "y": 253,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 692,
+   "y": 248,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 723,
+   "y": 260,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 998,
+   "y": 255,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1043,
+   "y": 250,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1083,
+   "y": 257,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1106,
+   "y": 262,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1235,
+   "y": 252,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1260,
+   "y": 265,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1306,
+   "y": 263,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1332,
+   "y": 257,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1367,
+   "y": 261,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1424,
+   "y": 256,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1559,
+   "y": 254,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 45,
+   "y": 293,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 86,
+   "y": 295,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 120,
+   "y": 291,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 398,
+   "y": 287,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 433,
+   "y": 282,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 472,
+   "y": 288,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 506,
+   "y": 295,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 545,
+   "y": 283,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 579,
+   "y": 285,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 616,
+   "y": 282,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 665,
+   "y": 291,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 698,
+   "y": 285,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 727,
+   "y": 294,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1001,
+   "y": 286,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1030,
+   "y": 295,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1071,
+   "y": 295,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1117,
+   "y": 290,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 1218,
+   "y": 293,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1256,
+   "y": 282,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1308,
+   "y": 283,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1333,
+   "y": 297,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1371,
+   "y": 294,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1418,
+   "y": 282,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1538,
+   "y": 290,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1571,
+   "y": 295,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 17,
+   "y": 330,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 45,
+   "y": 332,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 87,
+   "y": 322,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 117,
+   "y": 327,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 153,
+   "y": 332,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 192,
+   "y": 329,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 395,
+   "y": 330,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 426,
+   "y": 332,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 471,
+   "y": 327,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 502,
+   "y": 328,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 538,
+   "y": 332,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 578,
+   "y": 332,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 610,
+   "y": 325,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 656,
+   "y": 330,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 694,
+   "y": 330,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 723,
+   "y": 329,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 768,
+   "y": 325,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1007,
+   "y": 322,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1032,
+   "y": 327,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1081,
+   "y": 332,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1113,
+   "y": 316,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1265,
+   "y": 318,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1297,
+   "y": 330,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1346,
+   "y": 319,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1373,
+   "y": 325,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1485,
+   "y": 326,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1540,
+   "y": 326,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1568,
+   "y": 329,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 40,
+   "y": 366,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 78,
+   "y": 363,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 122,
+   "y": 361,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 167,
+   "y": 355,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 196,
+   "y": 363,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 398,
+   "y": 352,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 420,
+   "y": 367,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 458,
+   "y": 364,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 507,
+   "y": 353,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 552,
+   "y": 356,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 585,
+   "y": 351,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 625,
+   "y": 358,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 659,
+   "y": 362,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 703,
+   "y": 355,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 727,
+   "y": 350,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 766,
+   "y": 361,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Leaf",
+   "x": 802,
+   "y": 365,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 996,
+   "y": 366,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1035,
+   "y": 357,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1077,
+   "y": 350,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1113,
+   "y": 355,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1141,
+   "y": 362,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Leaf",
+   "x": 1227,
+   "y": 367,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1263,
+   "y": 363,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1502,
+   "y": 362,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1528,
+   "y": 366,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1570,
+   "y": 349,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 56,
+   "y": 391,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 83,
+   "y": 396,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 117,
+   "y": 392,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 165,
+   "y": 398,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 190,
+   "y": 396,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 247,
+   "y": 400,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 267,
+   "y": 393,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 470,
+   "y": 385,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 500,
+   "y": 395,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 553,
+   "y": 387,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 581,
+   "y": 384,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 618,
+   "y": 390,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 645,
+   "y": 389,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 686,
+   "y": 400,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 742,
+   "y": 392,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 773,
+   "y": 386,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 806,
+   "y": 398,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 913,
+   "y": 387,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Leaf",
+   "x": 961,
+   "y": 401,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1034,
+   "y": 396,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1077,
+   "y": 389,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1118,
+   "y": 389,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 1226,
+   "y": 396,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1264,
+   "y": 384,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1529,
+   "y": 397,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1562,
+   "y": 399,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 18,
+   "y": 423,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 49,
+   "y": 435,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 90,
+   "y": 424,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 130,
+   "y": 433,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 157,
+   "y": 429,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 195,
+   "y": 417,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 246,
+   "y": 420,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 279,
+   "y": 422,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 320,
+   "y": 423,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 362,
+   "y": 428,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 542,
+   "y": 434,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 571,
+   "y": 433,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 685,
+   "y": 427,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 725,
+   "y": 426,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 768,
+   "y": 419,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 807,
+   "y": 428,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1039,
+   "y": 418,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1079,
+   "y": 420,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1104,
+   "y": 426,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 1141,
+   "y": 431,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 1223,
+   "y": 432,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1258,
+   "y": 420,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Leaf",
+   "x": 1313,
+   "y": 428,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 1489,
+   "y": 427,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1539,
+   "y": 426,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1563,
+   "y": 431,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 16,
+   "y": 467,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 40,
+   "y": 463,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 97,
+   "y": 467,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 132,
+   "y": 455,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 153,
+   "y": 454,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 191,
+   "y": 462,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 246,
+   "y": 457,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 277,
+   "y": 469,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 323,
+   "y": 455,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 348,
+   "y": 468,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 388,
+   "y": 460,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 427,
+   "y": 467,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 659,
+   "y": 468,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 686,
+   "y": 458,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 741,
+   "y": 460,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 765,
+   "y": 465,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 803,
+   "y": 462,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 917,
+   "y": 466,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1031,
+   "y": 468,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1075,
+   "y": 459,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1295,
+   "y": 462,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1340,
+   "y": 466,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 1377,
+   "y": 461,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1482,
+   "y": 460,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1536,
+   "y": 461,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1574,
+   "y": 459,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 49,
+   "y": 491,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 75,
+   "y": 497,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 127,
+   "y": 489,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 160,
+   "y": 500,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 192,
+   "y": 493,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 237,
+   "y": 487,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 285,
+   "y": 500,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 325,
+   "y": 495,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 349,
+   "y": 490,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 395,
+   "y": 486,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 439,
+   "y": 499,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 694,
+   "y": 503,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 732,
+   "y": 490,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 780,
+   "y": 497,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 813,
+   "y": 490,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Leaf",
+   "x": 846,
+   "y": 501,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 969,
+   "y": 487,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1005,
+   "y": 492,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1031,
+   "y": 490,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1345,
+   "y": 498,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1374,
+   "y": 499,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1453,
+   "y": 500,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1500,
+   "y": 498,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1527,
+   "y": 501,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1574,
+   "y": 489,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 14,
+   "y": 523,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 46,
+   "y": 536,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 87,
+   "y": 537,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 128,
+   "y": 520,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 155,
+   "y": 526,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 203,
+   "y": 523,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 249,
+   "y": 536,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 275,
+   "y": 532,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 312,
+   "y": 520,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 344,
+   "y": 533,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 382,
+   "y": 536,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 427,
+   "y": 535,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 457,
+   "y": 527,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 501,
+   "y": 520,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 552,
+   "y": 536,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 576,
+   "y": 533,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Leaf",
+   "x": 742,
+   "y": 528,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 772,
+   "y": 520,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 801,
+   "y": 529,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 964,
+   "y": 521,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 997,
+   "y": 528,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1026,
+   "y": 531,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1349,
+   "y": 524,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 1444,
+   "y": 530,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1497,
+   "y": 522,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1520,
+   "y": 526,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1573,
+   "y": 526,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 37,
+   "y": 557,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 94,
+   "y": 562,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 120,
+   "y": 560,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 167,
+   "y": 556,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 208,
+   "y": 570,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 228,
+   "y": 566,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 267,
+   "y": 565,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 306,
+   "y": 564,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 358,
+   "y": 555,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 393,
+   "y": 570,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 422,
+   "y": 561,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 463,
+   "y": 569,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 511,
+   "y": 566,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 540,
+   "y": 566,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 587,
+   "y": 561,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1331,
+   "y": 565,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1569,
+   "y": 563,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 19,
+   "y": 598,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 38,
+   "y": 596,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 88,
+   "y": 594,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 133,
+   "y": 591,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 161,
+   "y": 591,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 200,
+   "y": 587,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 241,
+   "y": 589,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 287,
+   "y": 593,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 319,
+   "y": 587,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 346,
+   "y": 601,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 397,
+   "y": 604,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 422,
+   "y": 599,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 458,
+   "y": 604,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 501,
+   "y": 588,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 539,
+   "y": 604,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 580,
+   "y": 604,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 608,
+   "y": 590,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 649,
+   "y": 602,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 686,
+   "y": 594,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 727,
+   "y": 602,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1306,
+   "y": 589,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1347,
+   "y": 590,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1540,
+   "y": 602,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1563,
+   "y": 604,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 52,
+   "y": 627,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 76,
+   "y": 631,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 117,
+   "y": 630,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 167,
+   "y": 624,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 207,
+   "y": 624,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 249,
+   "y": 633,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 273,
+   "y": 628,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 316,
+   "y": 622,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 361,
+   "y": 633,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 395,
+   "y": 627,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 436,
+   "y": 624,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 456,
+   "y": 631,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 504,
+   "y": 638,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 532,
+   "y": 628,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 570,
+   "y": 626,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 628,
+   "y": 630,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 645,
+   "y": 637,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 702,
+   "y": 625,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 721,
+   "y": 637,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 779,
+   "y": 631,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 814,
+   "y": 627,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 838,
+   "y": 632,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1037,
+   "y": 632,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1073,
+   "y": 635,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1106,
+   "y": 637,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1146,
+   "y": 637,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1221,
+   "y": 632,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1270,
+   "y": 621,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1312,
+   "y": 632,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1332,
+   "y": 621,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1423,
+   "y": 632,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1464,
+   "y": 632,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1503,
+   "y": 632,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1523,
+   "y": 632,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1570,
+   "y": 622,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 14,
+   "y": 660,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 38,
+   "y": 664,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 90,
+   "y": 671,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 125,
+   "y": 658,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 172,
+   "y": 656,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 205,
+   "y": 660,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 249,
+   "y": 656,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 286,
+   "y": 660,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 308,
+   "y": 672,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 353,
+   "y": 657,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 380,
+   "y": 664,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 421,
+   "y": 664,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 467,
+   "y": 670,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 506,
+   "y": 659,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 535,
+   "y": 656,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 569,
+   "y": 663,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 617,
+   "y": 659,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 656,
+   "y": 658,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 700,
+   "y": 663,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 733,
+   "y": 655,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 771,
+   "y": 655,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 810,
+   "y": 672,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 841,
+   "y": 669,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 988,
+   "y": 668,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1037,
+   "y": 659,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1084,
+   "y": 664,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1113,
+   "y": 673,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1147,
+   "y": 667,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1198,
+   "y": 666,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1237,
+   "y": 656,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1267,
+   "y": 656,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1297,
+   "y": 660,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1337,
+   "y": 668,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Leaf",
+   "x": 1406,
+   "y": 666,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1451,
+   "y": 664,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1487,
+   "y": 665,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1520,
+   "y": 659,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1562,
+   "y": 669,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 56,
+   "y": 696,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 77,
+   "y": 701,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 130,
+   "y": 701,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 153,
+   "y": 697,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 191,
+   "y": 705,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 229,
+   "y": 702,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 287,
+   "y": 698,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 322,
+   "y": 695,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 347,
+   "y": 700,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 388,
+   "y": 690,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 430,
+   "y": 702,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 475,
+   "y": 695,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 509,
+   "y": 703,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 536,
+   "y": 699,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 588,
+   "y": 698,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 625,
+   "y": 696,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 660,
+   "y": 703,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 685,
+   "y": 696,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 731,
+   "y": 701,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 773,
+   "y": 695,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 802,
+   "y": 693,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 841,
+   "y": 702,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 882,
+   "y": 692,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 913,
+   "y": 703,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1006,
+   "y": 695,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1036,
+   "y": 704,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1084,
+   "y": 695,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1117,
+   "y": 706,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1143,
+   "y": 703,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1184,
+   "y": 693,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1235,
+   "y": 694,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 1410,
+   "y": 697,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1457,
+   "y": 695,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1488,
+   "y": 697,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1541,
+   "y": 697,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1576,
+   "y": 701,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 46,
+   "y": 739,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 89,
+   "y": 730,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 126,
+   "y": 727,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 163,
+   "y": 728,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 191,
+   "y": 733,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 241,
+   "y": 724,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 286,
+   "y": 728,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 324,
+   "y": 726,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 341,
+   "y": 734,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 396,
+   "y": 734,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 439,
+   "y": 729,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 476,
+   "y": 729,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 514,
+   "y": 732,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 537,
+   "y": 738,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 581,
+   "y": 741,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 617,
+   "y": 735,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 647,
+   "y": 737,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 699,
+   "y": 738,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 739,
+   "y": 728,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 764,
+   "y": 741,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 813,
+   "y": 723,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 852,
+   "y": 731,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 877,
+   "y": 736,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1007,
+   "y": 725,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1081,
+   "y": 738,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1105,
+   "y": 734,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1155,
+   "y": 732,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1177,
+   "y": 735,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1217,
+   "y": 737,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1426,
+   "y": 732,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1460,
+   "y": 735,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1489,
+   "y": 735,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1521,
+   "y": 737,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1560,
+   "y": 736,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 46,
+   "y": 758,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 94,
+   "y": 765,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 133,
+   "y": 764,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 171,
+   "y": 761,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 203,
+   "y": 772,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 230,
+   "y": 769,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 286,
+   "y": 758,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 315,
+   "y": 774,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 347,
+   "y": 759,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 384,
+   "y": 773,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 431,
+   "y": 763,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 471,
+   "y": 760,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 497,
+   "y": 767,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 550,
+   "y": 766,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 569,
+   "y": 763,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 614,
+   "y": 773,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 666,
+   "y": 772,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 701,
+   "y": 759,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 722,
+   "y": 770,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 773,
+   "y": 761,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 813,
+   "y": 760,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 851,
+   "y": 761,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 883,
+   "y": 760,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1071,
+   "y": 758,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1116,
+   "y": 762,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1149,
+   "y": 758,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1197,
+   "y": 762,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Leaf",
+   "x": 1226,
+   "y": 772,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1454,
+   "y": 760,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1483,
+   "y": 758,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1530,
+   "y": 774,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1564,
+   "y": 769,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 50,
+   "y": 791,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 92,
+   "y": 800,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 130,
+   "y": 799,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 158,
+   "y": 799,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 190,
+   "y": 800,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 240,
+   "y": 800,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 282,
+   "y": 800,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 308,
+   "y": 807,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 343,
+   "y": 802,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 391,
+   "y": 807,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 439,
+   "y": 797,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 456,
+   "y": 795,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 515,
+   "y": 801,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 544,
+   "y": 800,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 573,
+   "y": 801,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 610,
+   "y": 808,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 658,
+   "y": 796,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 692,
+   "y": 797,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 741,
+   "y": 797,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 773,
+   "y": 808,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 809,
+   "y": 795,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 837,
+   "y": 795,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 957,
+   "y": 804,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1076,
+   "y": 791,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1120,
+   "y": 794,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 1150,
+   "y": 802,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1447,
+   "y": 802,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1499,
+   "y": 794,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1524,
+   "y": 800,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1565,
+   "y": 808,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 20,
+   "y": 837,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 58,
+   "y": 828,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 89,
+   "y": 828,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 132,
+   "y": 838,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 157,
+   "y": 836,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 193,
+   "y": 842,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 235,
+   "y": 841,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 267,
+   "y": 835,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 308,
+   "y": 835,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 343,
+   "y": 831,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 386,
+   "y": 843,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 439,
+   "y": 827,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 458,
+   "y": 835,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 512,
+   "y": 833,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 550,
+   "y": 834,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 581,
+   "y": 827,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 629,
+   "y": 835,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 659,
+   "y": 826,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 686,
+   "y": 834,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 726,
+   "y": 833,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 780,
+   "y": 834,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 798,
+   "y": 840,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 838,
+   "y": 833,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1259,
+   "y": 842,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1371,
+   "y": 835,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1419,
+   "y": 841,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1444,
+   "y": 836,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1500,
+   "y": 842,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1520,
+   "y": 833,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1574,
+   "y": 837,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 42,
+   "y": 869,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 86,
+   "y": 864,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 118,
+   "y": 876,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 152,
+   "y": 872,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 199,
+   "y": 876,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 235,
+   "y": 871,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 269,
+   "y": 874,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 306,
+   "y": 862,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 345,
+   "y": 870,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 400,
+   "y": 874,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 431,
+   "y": 877,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 476,
+   "y": 870,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 508,
+   "y": 864,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 542,
+   "y": 876,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 578,
+   "y": 872,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 626,
+   "y": 860,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 665,
+   "y": 869,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 697,
+   "y": 872,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 726,
+   "y": 871,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 767,
+   "y": 864,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 802,
+   "y": 876,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1197,
+   "y": 868,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1229,
+   "y": 867,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1257,
+   "y": 870,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1299,
+   "y": 871,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1343,
+   "y": 865,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1383,
+   "y": 874,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1414,
+   "y": 874,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1450,
+   "y": 861,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1491,
+   "y": 862,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1528,
+   "y": 866,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1578,
+   "y": 868,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 56,
+   "y": 900,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 96,
+   "y": 900,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 130,
+   "y": 899,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 169,
+   "y": 896,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 195,
+   "y": 902,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 239,
+   "y": 895,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 275,
+   "y": 899,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 317,
+   "y": 910,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 341,
+   "y": 906,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 398,
+   "y": 900,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 438,
+   "y": 905,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 463,
+   "y": 908,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 507,
+   "y": 911,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 541,
+   "y": 896,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 588,
+   "y": 911,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 616,
+   "y": 908,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 655,
+   "y": 898,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 693,
+   "y": 907,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 969,
+   "y": 908,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1007,
+   "y": 899,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1065,
+   "y": 907,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1229,
+   "y": 899,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1261,
+   "y": 904,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1311,
+   "y": 901,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1351,
+   "y": 900,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1380,
+   "y": 910,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1407,
+   "y": 906,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1463,
+   "y": 901,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1494,
+   "y": 910,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1525,
+   "y": 904,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1559,
+   "y": 901,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 49,
+   "y": 943,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 93,
+   "y": 944,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 125,
+   "y": 929,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 168,
+   "y": 942,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 203,
+   "y": 928,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 235,
+   "y": 930,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 285,
+   "y": 937,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 323,
+   "y": 935,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 354,
+   "y": 928,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 381,
+   "y": 935,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 427,
+   "y": 929,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 472,
+   "y": 927,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 515,
+   "y": 937,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 553,
+   "y": 940,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 585,
+   "y": 928,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 617,
+   "y": 929,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 655,
+   "y": 927,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Leaf",
+   "x": 951,
+   "y": 941,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1000,
+   "y": 930,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1039,
+   "y": 930,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1082,
+   "y": 933,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 1104,
+   "y": 936,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1229,
+   "y": 937,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1258,
+   "y": 937,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1296,
+   "y": 928,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1331,
+   "y": 941,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1384,
+   "y": 934,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1421,
+   "y": 930,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1446,
+   "y": 934,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1486,
+   "y": 943,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1532,
+   "y": 940,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1575,
+   "y": 931,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 43,
+   "y": 969,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 93,
+   "y": 966,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 123,
+   "y": 966,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 162,
+   "y": 964,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 209,
+   "y": 971,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 243,
+   "y": 966,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 284,
+   "y": 967,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 323,
+   "y": 965,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 357,
+   "y": 974,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 384,
+   "y": 975,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 426,
+   "y": 966,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 463,
+   "y": 975,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 504,
+   "y": 968,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 542,
+   "y": 964,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 586,
+   "y": 967,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 611,
+   "y": 972,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 654,
+   "y": 972,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 991,
+   "y": 971,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1032,
+   "y": 973,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1066,
+   "y": 975,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1106,
+   "y": 967,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1148,
+   "y": 977,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1179,
+   "y": 977,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1232,
+   "y": 969,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1274,
+   "y": 972,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1306,
+   "y": 964,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1350,
+   "y": 968,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1369,
+   "y": 968,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1413,
+   "y": 970,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1460,
+   "y": 967,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1494,
+   "y": 970,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1540,
+   "y": 967,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1573,
+   "y": 972,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 21,
+   "y": 1011,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 42,
+   "y": 1005,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 79,
+   "y": 1010,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 128,
+   "y": 999,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 162,
+   "y": 997,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 204,
+   "y": 1013,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 236,
+   "y": 1009,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 274,
+   "y": 997,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 314,
+   "y": 1006,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 359,
+   "y": 999,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 387,
+   "y": 997,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 437,
+   "y": 1006,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 465,
+   "y": 997,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 495,
+   "y": 1006,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 538,
+   "y": 1008,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 580,
+   "y": 1010,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 621,
+   "y": 1009,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 966,
+   "y": 1003,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 993,
+   "y": 1002,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1037,
+   "y": 995,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1076,
+   "y": 1001,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1101,
+   "y": 1001,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1141,
+   "y": 1009,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1191,
+   "y": 998,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1220,
+   "y": 1005,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1267,
+   "y": 1012,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1303,
+   "y": 1009,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1351,
+   "y": 1005,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1387,
+   "y": 1009,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1424,
+   "y": 1001,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1453,
+   "y": 1000,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1499,
+   "y": 1003,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1528,
+   "y": 1012,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1572,
+   "y": 997,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 18,
+   "y": 1039,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 57,
+   "y": 1037,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 89,
+   "y": 1031,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 124,
+   "y": 1044,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 166,
+   "y": 1035,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 202,
+   "y": 1041,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 248,
+   "y": 1036,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 268,
+   "y": 1046,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 313,
+   "y": 1043,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 358,
+   "y": 1037,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 396,
+   "y": 1035,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 429,
+   "y": 1045,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 460,
+   "y": 1040,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 498,
+   "y": 1036,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 548,
+   "y": 1036,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 578,
+   "y": 1040,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 625,
+   "y": 1034,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 654,
+   "y": 1032,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 888,
+   "y": 1046,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 924,
+   "y": 1032,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 967,
+   "y": 1042,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 997,
+   "y": 1043,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1030,
+   "y": 1047,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1068,
+   "y": 1043,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1111,
+   "y": 1029,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1145,
+   "y": 1043,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1192,
+   "y": 1042,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1217,
+   "y": 1042,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1267,
+   "y": 1042,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1310,
+   "y": 1034,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1331,
+   "y": 1045,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1377,
+   "y": 1031,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1424,
+   "y": 1039,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1448,
+   "y": 1043,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1502,
+   "y": 1033,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1524,
+   "y": 1039,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1573,
+   "y": 1046,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 54,
+   "y": 1065,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 80,
+   "y": 1071,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 119,
+   "y": 1078,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 164,
+   "y": 1072,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 209,
+   "y": 1067,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 244,
+   "y": 1073,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 285,
+   "y": 1071,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 324,
+   "y": 1072,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 346,
+   "y": 1076,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 388,
+   "y": 1071,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 429,
+   "y": 1067,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 473,
+   "y": 1080,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 494,
+   "y": 1072,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 538,
+   "y": 1065,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 574,
+   "y": 1073,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 623,
+   "y": 1070,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 651,
+   "y": 1078,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 702,
+   "y": 1064,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 921,
+   "y": 1068,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 971,
+   "y": 1075,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 998,
+   "y": 1080,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1043,
+   "y": 1068,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1079,
+   "y": 1065,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1106,
+   "y": 1079,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1159,
+   "y": 1081,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1195,
+   "y": 1070,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1227,
+   "y": 1071,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1258,
+   "y": 1073,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1308,
+   "y": 1071,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1346,
+   "y": 1069,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1379,
+   "y": 1081,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 1406,
+   "y": 1070,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Dark",
+   "x": 1446,
+   "y": 1071,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Leaf",
+   "x": 1498,
+   "y": 1071,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1532,
+   "y": 1076,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1563,
+   "y": 1076,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 40,
+   "y": 1102,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 76,
+   "y": 1106,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 134,
+   "y": 1110,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 163,
+   "y": 1101,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 189,
+   "y": 1105,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 232,
+   "y": 1109,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 270,
+   "y": 1107,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 325,
+   "y": 1103,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_Teal",
+   "x": 347,
+   "y": 1105,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 435,
+   "y": 1110,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 475,
+   "y": 1101,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 502,
+   "y": 1098,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 552,
+   "y": 1106,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 587,
+   "y": 1101,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 926,
+   "y": 1101,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 971,
+   "y": 1103,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 993,
+   "y": 1109,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1047,
+   "y": 1101,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1313,
+   "y": 1105,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealCool",
+   "x": 1380,
+   "y": 1102,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_TealDark",
+   "x": 1487,
+   "y": 1099,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Bush_Teal",
+   "x": 1521,
+   "y": 1105,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Tree_LeafDark",
+   "x": 1576,
+   "y": 1108,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Boulder_M",
+   "x": 720,
+   "y": 900,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Log_Fallen",
+   "x": 900,
+   "y": 1010,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Boulder_L",
+   "x": 220,
+   "y": 360,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Boulder_S",
+   "x": 360,
+   "y": 280,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Boulder_M",
+   "x": 1260,
+   "y": 790,
+   "layer": "prop"
+  },
+  {
+   "sprite": "Stump",
+   "x": 940,
+   "y": 270,
+   "layer": "prop"
+  }
+ ],
+ "mobs": [
+  {
+   "mob": "Goblin",
+   "sheet": "Goblin_Sheet",
+   "x": 862,
+   "y": 970,
+   "lv": 9,
+   "boss": false,
+   "home": [
+    820,
+    960
+   ],
+   "radius": 130,
+   "patrol": null
+  },
+  {
+   "mob": "Goblin",
+   "sheet": "Goblin_Sheet",
+   "x": 783,
+   "y": 976,
+   "lv": 9,
+   "boss": false,
+   "home": [
+    820,
+    960
+   ],
+   "radius": 130,
+   "patrol": null
+  },
+  {
+   "mob": "Goblin Archer",
+   "sheet": "GoblinArcher_Sheet",
+   "x": 814,
+   "y": 934,
+   "lv": 9,
+   "boss": false,
+   "home": [
+    820,
+    960
+   ],
+   "radius": 130,
+   "patrol": null
+  },
+  {
+   "mob": "Satyr",
+   "sheet": "Satyr_Sheet",
+   "x": 982,
+   "y": 610,
+   "lv": 10,
+   "boss": false,
+   "home": [
+    940,
+    600
+   ],
+   "radius": 130,
+   "patrol": null
+  },
+  {
+   "mob": "Gobrider",
+   "sheet": "Gobrider_Sheet",
+   "x": 903,
+   "y": 616,
+   "lv": 10,
+   "boss": false,
+   "home": [
+    940,
+    600
+   ],
+   "radius": 130,
+   "patrol": null
+  },
+  {
+   "mob": "Satyr",
+   "sheet": "Satyr_Sheet",
+   "x": 934,
+   "y": 574,
+   "lv": 10,
+   "boss": false,
+   "home": [
+    940,
+    600
+   ],
+   "radius": 130,
+   "patrol": null
+  },
+  {
+   "mob": "Dryad",
+   "sheet": "Dryad_Sheet",
+   "x": 342,
+   "y": 330,
+   "lv": 10,
+   "boss": false,
+   "home": [
+    300,
+    320
+   ],
+   "radius": 130,
+   "patrol": null
+  },
+  {
+   "mob": "Dryad Rider",
+   "sheet": "DryadRider_Sheet",
+   "x": 263,
+   "y": 336,
+   "lv": 10,
+   "boss": false,
+   "home": [
+    300,
+    320
+   ],
+   "radius": 130,
+   "patrol": null
+  },
+  {
+   "mob": "Dryad",
+   "sheet": "Dryad_Sheet",
+   "x": 294,
+   "y": 294,
+   "lv": 10,
+   "boss": false,
+   "home": [
+    300,
+    320
+   ],
+   "radius": 130,
+   "patrol": null
+  },
+  {
+   "mob": "Elite Gobrider",
+   "sheet": "EliteGobrider_Sheet",
+   "x": 912,
+   "y": 310,
+   "lv": 11,
+   "boss": false,
+   "home": [
+    870,
+    300
+   ],
+   "radius": 130,
+   "patrol": null
+  },
+  {
+   "mob": "Goblin Archer",
+   "sheet": "GoblinArcher_Sheet",
+   "x": 833,
+   "y": 316,
+   "lv": 11,
+   "boss": false,
+   "home": [
+    870,
+    300
+   ],
+   "radius": 130,
+   "patrol": null
+  },
+  {
+   "mob": "Satyr",
+   "sheet": "Satyr_Sheet",
+   "x": 864,
+   "y": 274,
+   "lv": 11,
+   "boss": false,
+   "home": [
+    870,
+    300
+   ],
+   "radius": 130,
+   "patrol": null
+  },
+  {
+   "mob": "Warlord",
+   "sheet": "Warlord_Sheet",
+   "x": 1372,
+   "y": 770,
+   "lv": 11,
+   "boss": false,
+   "home": [
+    1330,
+    760
+   ],
+   "radius": 130,
+   "patrol": null
+  },
+  {
+   "mob": "Gobrider",
+   "sheet": "Gobrider_Sheet",
+   "x": 1293,
+   "y": 776,
+   "lv": 11,
+   "boss": false,
+   "home": [
+    1330,
+    760
+   ],
+   "radius": 130,
+   "patrol": null
+  },
+  {
+   "mob": "Goblin",
+   "sheet": "Goblin_Sheet",
+   "x": 1324,
+   "y": 734,
+   "lv": 11,
+   "boss": false,
+   "home": [
+    1330,
+    760
+   ],
+   "radius": 130,
+   "patrol": null
+  },
+  {
+   "mob": "Warlord",
+   "sheet": "Warlord_Sheet",
+   "x": 1442,
+   "y": 400,
+   "lv": 12,
+   "boss": false,
+   "home": [
+    1400,
+    390
+   ],
+   "radius": 130,
+   "patrol": null
+  },
+  {
+   "mob": "Elite Gobrider",
+   "sheet": "EliteGobrider_Sheet",
+   "x": 1363,
+   "y": 406,
+   "lv": 12,
+   "boss": false,
+   "home": [
+    1400,
+    390
+   ],
+   "radius": 130,
+   "patrol": null
+  },
+  {
+   "mob": "Satyr",
+   "sheet": "Satyr_Sheet",
+   "x": 1394,
+   "y": 364,
+   "lv": 12,
+   "boss": false,
+   "home": [
+    1400,
+    390
+   ],
+   "radius": 130,
+   "patrol": null
+  }
+ ],
+ "secrets": [
+  {
+   "id": "volc_s01",
+   "kind": "bush",
+   "x": 780,
+   "y": 1010,
+   "w": 36,
+   "h": 28,
+   "chest": "volc_c01"
+  },
+  {
+   "id": "volc_s02",
+   "kind": "crack",
+   "x": 930,
+   "y": 780,
+   "w": 36,
+   "h": 28,
+   "chest": "volc_c02"
+  },
+  {
+   "id": "volc_s03",
+   "kind": "canopy",
+   "x": 900,
+   "y": 420,
+   "w": 36,
+   "h": 28,
+   "chest": "volc_c03"
+  },
+  {
+   "id": "volc_s04",
+   "kind": "bush",
+   "x": 600,
+   "y": 510,
+   "w": 36,
+   "h": 28,
+   "chest": "volc_c04"
+  },
+  {
+   "id": "volc_s05",
+   "kind": "crack",
+   "x": 240,
+   "y": 300,
+   "w": 36,
+   "h": 28,
+   "chest": "volc_c05"
+  },
+  {
+   "id": "volc_s06",
+   "kind": "falls",
+   "x": 560,
+   "y": 100,
+   "w": 36,
+   "h": 28,
+   "chest": "volc_c06"
+  },
+  {
+   "id": "volc_s07",
+   "kind": "bush",
+   "x": 1130,
+   "y": 850,
+   "w": 36,
+   "h": 28,
+   "chest": "volc_c07"
+  },
+  {
+   "id": "volc_s08",
+   "kind": "canopy",
+   "x": 1400,
+   "y": 560,
+   "w": 36,
+   "h": 28,
+   "chest": "volc_c08"
+  },
+  {
+   "id": "volc_s09",
+   "kind": "falls",
+   "x": 1340,
+   "y": 100,
+   "w": 36,
+   "h": 28,
+   "chest": "volc_c09"
+  },
+  {
+   "id": "volc_s10",
+   "kind": "crack",
+   "x": 1460,
+   "y": 330,
+   "w": 36,
+   "h": 28,
+   "chest": "volc_c10"
+  }
+ ],
+ "chests": [
+  {
+   "id": "volc_c01",
+   "item": "pet_egg_shard",
+   "amount": 4,
+   "coins": 0,
+   "x": 692,
+   "y": 1006
+  },
+  {
+   "id": "volc_c02",
+   "item": "pet_egg_shard",
+   "amount": 4,
+   "coins": 0,
+   "x": 1018,
+   "y": 786
+  },
+  {
+   "id": "volc_c03",
+   "item": "pet_egg_shard",
+   "amount": 5,
+   "coins": 0,
+   "x": 998,
+   "y": 436
+  },
+  {
+   "id": "volc_c04",
+   "item": "gem_ruby",
+   "amount": 2,
+   "coins": 0,
+   "x": 628,
+   "y": 446
+  },
+  {
+   "id": "volc_c05",
+   "item": "gem_sapphire",
+   "amount": 3,
+   "coins": 0,
+   "x": 142,
+   "y": 256
+  },
+  {
+   "id": "volc_c06",
+   "item": "gem_emerald",
+   "amount": 2,
+   "coins": 0,
+   "x": 560,
+   "y": 124
+  },
+  {
+   "id": "volc_c07",
+   "item": "herb",
+   "amount": 6,
+   "coins": 100,
+   "x": 1158,
+   "y": 936
+  },
+  {
+   "id": "volc_c08",
+   "item": "ore",
+   "amount": 6,
+   "coins": 120,
+   "x": 1498,
+   "y": 586
+  },
+  {
+   "id": "volc_c09",
+   "item": "mystery_pet_egg",
+   "amount": 1,
+   "coins": 0,
+   "x": 1340,
+   "y": 124
+  },
+  {
+   "id": "volc_c10",
+   "item": "mystery_pet_egg",
+   "amount": 1,
+   "coins": 0,
+   "x": 1508,
+   "y": 196
+  }
+ ],
+ "boss": {
+  "mob": "Magma Titan",
+  "x": 1486,
+  "y": 252,
+  "lv": 12,
+  "gear": "volc_boss_blade"
+ },
+ "notes": "Generated by Docs/WorldArt/Regions/tools/make_layouts.mjs"
+}

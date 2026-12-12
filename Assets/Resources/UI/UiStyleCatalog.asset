@@ -212,6 +212,8 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: ddc97163173f32c41beff7a895f512d3, type: 3}
   - name: UI_Item_IronIngot
     sprite: {fileID: 21300000, guid: 16841db668cb3c24396f59ab9aa564bd, type: 3}
+  - name: UI_Item_MagmaBlade
+    sprite: {fileID: 21300000, guid: 94d40e4e727a9ae4fa3e8a30f16d9acf, type: 3}
   - name: UI_Item_Mushroom
     sprite: {fileID: 21300000, guid: 0ad888e000120534f9ee37b2c928c4ec, type: 3}
   - name: UI_Item_MysteryPetEgg
@@ -232,6 +234,10 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 3495d7a815bd2d14984653d30f74b022, type: 3}
   - name: UI_Item_Stone
     sprite: {fileID: 21300000, guid: 7e1215f1db4a1b6419347ea8eda98758, type: 3}
+  - name: UI_Item_StormPlate
+    sprite: {fileID: 21300000, guid: 81af63b56b230c14c85b002d384a2720, type: 3}
+  - name: UI_Item_TidePearl
+    sprite: {fileID: 21300000, guid: 4bbb4f25ac9677b41a31214fcb09cea3, type: 3}
   - name: UI_Item_TrainingBlade
     sprite: {fileID: 21300000, guid: ab3e4b9a6f635e24f8008a635688abdc, type: 3}
   - name: UI_Item_TreeSap

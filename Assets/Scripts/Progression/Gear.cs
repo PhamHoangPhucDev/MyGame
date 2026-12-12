@@ -25,7 +25,10 @@ namespace GameplayPrototype
             new GearStat { id = "basic_armor", def = 10, maxHp = 40 },
             new GearStat { id = "basic_charm", power = 5, maxHp = 20 },
             new GearStat { id = "trop_warden_charm", power = 6, maxHp = 30 },
-            new GearStat { id = "frost_boss_mail", def = 12, maxHp = 50 }
+            new GearStat { id = "frost_boss_mail", def = 12, maxHp = 50 },
+            new GearStat { id = "volc_boss_blade", power = 10 },
+            new GearStat { id = "aqua_boss_pearl", power = 8, maxHp = 40 },
+            new GearStat { id = "sky_boss_plate", def = 16, maxHp = 70 }
         };
 
         public static readonly GearStat[] Gems =

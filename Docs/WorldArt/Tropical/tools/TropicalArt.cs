@@ -511,4 +511,80 @@ public static class TropicalArt
         Write(Sparkle(), "Tropical/Props/Sparkle.png", "Shared/Props/Crate.png");
         return "ok";
     }
+    /// <summary>Jungle idol home decor: a carved stone totem with moss, a leaf crown and glowing eyes. 18x30, y down.</summary>
+    static Img Idol()
+    {
+        var img = new Img(18, 30);
+        Color32 E = C(150, 236, 170), M = C(78, 146, 84);
+        // plinth
+        for (int y = 26; y < 30; y++) for (int x = 1; x < 17; x++) img.Set(x, y, y == 26 ? R3 : y == 29 ? R0 : (x < 3 || x > 14) ? R1 : R2);
+        // body
+        for (int y = 7; y < 26; y++)
+        for (int x = 3; x < 15; x++)
+        {
+            Color32 c = x == 3 || x == 14 ? R0 : x < 6 ? R1 : x > 11 ? R1 : R2;
+            if (H(x, y, 41) > 0.86) c = R3;
+            img.Set(x, y, c);
+        }
+        // brow ridge and eye sockets
+        for (int x = 4; x < 14; x++) img.Set(x, 11, R3);
+        for (int x = 4; x < 14; x++) img.Set(x, 12, RC);
+        foreach (int ex in new[] { 5, 10 })
+        {
+            for (int y = 13; y < 16; y++) for (int x = ex; x < ex + 3; x++) img.Set(x, y, RC);
+            img.Set(ex + 1, 14, E); img.Set(ex + 1, 13, Spark);
+        }
+        // nose and wide mouth with teeth
+        for (int y = 15; y < 19; y++) { img.Set(8, y, R3); img.Set(9, y, R1); }
+        for (int x = 5; x < 13; x++) { img.Set(x, 20, RC); img.Set(x, 22, RC); }
+        for (int x = 5; x < 13; x++) img.Set(x, 21, (x & 1) == 0 ? R3 : RC);
+        img.Set(4, 21, RC); img.Set(13, 21, RC);
+        // belly band
+        for (int x = 3; x < 15; x++) img.Set(x, 24, (x % 3) == 0 ? R3 : R0);
+        // moss on the shoulders and top
+        for (int y = 7; y < 10; y++) for (int x = 3; x < 15; x++) if (H(x, y, 43) > 0.35 || y == 7) img.Set(x, y, y == 7 ? M : F1);
+        for (int y = 16; y < 26; y++) { if (H(3, y, 44) > 0.6) img.Set(3, y, F1); if (H(14, y, 45) > 0.55) img.Set(14, y, M); }
+        // leaf crown
+        int[,] leaves = { { 2, 6, -1 }, { 5, 3, 0 }, { 9, 1, 0 }, { 12, 3, 0 }, { 15, 6, 1 } };
+        for (int i = 0; i < leaves.GetLength(0); i++)
+        {
+            int lx = leaves[i, 0], ly = leaves[i, 1], d = leaves[i, 2];
+            for (int k = 0; k <= 6 - ly; k++)
+            {
+                int x = lx + (d * k) / 2, y = ly + k;
+                img.Set(x, y, k == 0 ? F3 : F2);
+                img.Set(x + 1, y, F0);
+            }
+        }
+        img.Set(9, 0, P1); img.Set(8, 1, P0); img.Set(10, 1, P0);
+        // dark outline like the other garden decor, drawn on a canvas one pixel larger each side
+        var o = new Img(20, 31);
+        o.Blit(img, 1, 0);
+        Color32 ink = C(52, 36, 32);
+        var mark = new System.Collections.Generic.List<int>();
+        for (int y = 0; y < o.h; y++)
+        for (int x = 0; x < o.w; x++)
+        {
+            if (o.Get(x, y).a != 0) continue;
+            if (o.Get(x - 1, y).a != 0 || o.Get(x + 1, y).a != 0 || o.Get(x, y - 1).a != 0 || o.Get(x, y + 1).a != 0) mark.Add(y * o.w + x);
+        }
+        foreach (int i in mark) o.p[i] = ink;
+        return o;
+    }
+
+    public static string IdolArt()
+    {
+        string asset = "Assets/Resources/World/HomeDistrict/Garden/DC_TropIdol.png";
+        Idol().Save(Path.GetFullPath(asset), 1);
+        UnityEditor.AssetDatabase.ImportAsset(asset, UnityEditor.ImportAssetOptions.ForceSynchronousImport);
+        var src = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath("Assets/Resources/World/HomeDistrict/Garden/DC_Statue.png");
+        var dst = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(asset);
+        if (src == null || dst == null) throw new Exception("importer missing DC_TropIdol");
+        var st = new UnityEditor.TextureImporterSettings();
+        src.ReadTextureSettings(st);
+        dst.SetTextureSettings(st);
+        dst.SetPlatformTextureSettings(src.GetDefaultPlatformTextureSettings());
+        dst.SaveAndReimport();
+        return "ok " + (UnityEngine.Resources.Load<UnityEngine.Sprite>("World/HomeDistrict/Garden/DC_TropIdol") != null);
+    }
 }

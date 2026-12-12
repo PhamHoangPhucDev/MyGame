@@ -32,6 +32,15 @@ namespace GameplayPrototype
                 s.transform.position = ToWorld(spec.px);
                 s.AddComponent<ExploreSecret>().Init(spec, region);
             }
+            for (int i = 0; i < region.Data.chests.Count; i++)
+            {
+                var spec = region.Data.chests[i];
+                var c = new GameObject(spec.id);
+                c.transform.SetParent(go.transform, false);
+                c.transform.position = ToWorld(spec.px);
+                c.AddComponent<ExploreChest>().Init(spec, region);
+            }
+            ExploreRewards.GrantCompletion(regionId, region.Data.secrets);
             if (Application.isPlaying) ExploreHud.Ensure();
             return region;
         }
@@ -43,6 +52,14 @@ namespace GameplayPrototype
         {
             WorldNavigator.Instance?.Flash(CounterText(Found, Total));
             Changed?.Invoke();
+            ExploreRewards.GrantCompletion(RegionId, Data.secrets);
+        }
+
+        /// <summary>A chest behind a secret also counts as finding that secret, however the hero got there.</summary>
+        internal void ChestOpened(string chestId)
+        {
+            foreach (var s in GetComponentsInChildren<ExploreSecret>())
+                if (s.ChestId == chestId) s.Reveal();
         }
 
         /// <summary>"BÍ MẬT 3/10" in Vietnamese (plain letters when accents are off), "SECRETS 3/10" in English.</summary>

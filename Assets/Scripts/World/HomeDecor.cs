@@ -66,6 +66,7 @@ namespace GameplayPrototype
             new Def { id = "flower_carpet", name = "THAM HOA", foot = new Vector2(2.0f, 1.0f), centred = true, beauty = 2f },
             new Def { id = "lamp_post", name = "COT DEN", foot = new Vector2(0.6f, 0.5f) },
             new Def { id = "mailbox", name = "HOP THU", foot = new Vector2(0.8f, 0.5f) },
+            new Def { id = "trop_idol", name = "TUONG RUNG", foot = new Vector2(1.0f, 0.6f), beauty = 4f },
         };
 
         public const int PageSize = 4;

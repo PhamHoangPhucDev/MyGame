@@ -9,16 +9,95 @@ namespace GameplayPrototype
         {
             OutdoorMapPaths();
             ParseExplore();
-            string[] flags = { "explore.secret.trop_t1", "explore.secret.trop_t2", "explore.done.trop_test", "explore.done.trop_empty", "explore.bossgear.trop_test" };
+            string[] flags = { "explore.secret.trop_t1", "explore.secret.trop_t2", "explore.done.trop_test", "explore.done.trop_empty", "explore.bossgear.trop_test",
+                "title.trop_test", WorldFoundation.FieldChestFlag("trop_tc"), WorldFoundation.FieldChestFlag("trop_tc2") };
+            string stockKey = WorldCatalog.SavePrefix + "home.stock.trop_idol";
+            int stock = PlayerPrefs.GetInt(stockKey, 0);
+            int ruby = WorldSave.GetQty("gem_ruby");
+            var banners = new System.Collections.Generic.HashSet<RewardBanner>(Object.FindObjectsByType<RewardBanner>(FindObjectsSortMode.None));
             try
             {
                 ClearFlags(flags);
                 LedgerRules();
                 ClearFlags(flags);
                 SecretRevealOnce();
+                ClearFlags(flags);
+                ChestFullBagNoFlag();
+                ClearFlags(flags);
+                CompletionGrantsOnce();
+                ClearFlags(flags);
+                ChestCountsSecret();
             }
-            finally { ClearFlags(flags); }
+            finally
+            {
+                ClearFlags(flags);
+                PlayerPrefs.SetInt(stockKey, stock);
+                // An opened chest shows a RewardBanner; never leave that canvas in the open scene.
+                foreach (var b in Object.FindObjectsByType<RewardBanner>(FindObjectsSortMode.None))
+                    if (!banners.Contains(b)) Object.DestroyImmediate(b.gameObject);
+                int now = WorldSave.GetQty("gem_ruby");
+                if (now > ruby) WorldSave.RemoveItem("gem_ruby", now - ruby);
+                else if (now < ruby) WorldSave.AddItem("gem_ruby", ruby - now);
+            }
             return "PASS";
+        }
+
+        static void ChestFullBagNoFlag()
+        {
+            var go = new GameObject("trop_tc");
+            try
+            {
+                WorldSave.AddItem("gem_ruby", WorldContent.StackLimit("gem_ruby"));
+                var chest = go.AddComponent<FieldChest>();
+                chest.Init("trop_tc", "gem_ruby", 1, 0);
+                chest.Open();
+                Check(chest.Status == "INVENTORY FULL" && WorldFlags.Get(WorldFoundation.FieldChestFlag("trop_tc")) == 0, "full bag keeps chest");
+                WorldSave.RemoveItem("gem_ruby", 1);
+                chest.Open();
+                Check(chest.Status == "OPENED" && WorldFlags.Get(WorldFoundation.FieldChestFlag("trop_tc")) == 1, "room in bag opens chest");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        static void ChestCountsSecret()
+        {
+            var data = new ExploreLayoutData();
+            data.secrets.AddRange(TwoSecrets());
+            var spec = data.secrets[0];
+            spec.chestId = "trop_tc2";
+            data.secrets[0] = spec;
+            data.chests.Add(new ExploreChestSpec { id = "trop_tc2", itemId = "pet_egg_shard", amount = 1, coins = 0 });
+            var root = new GameObject("ExploreTest3");
+            int shard = WorldSave.GetQty("pet_egg_shard");
+            try
+            {
+                var region = ExploreRegion.Install("trop_test", data, root.transform);
+                var chest = root.GetComponentInChildren<ExploreChest>();
+                Check(chest != null && !chest.Opened && region.Found == 0, "chest spawned closed");
+                chest.Use();
+                Check(chest.Opened && region.Found == 1 && ExploreLedger.IsFound("trop_t1"), "chest counts its secret");
+                Check(WorldSave.GetQty("pet_egg_shard") == shard + 1, "chest gave its item");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                int now = WorldSave.GetQty("pet_egg_shard");
+                if (now > shard) WorldSave.RemoveItem("pet_egg_shard", now - shard);
+            }
+        }
+
+        static void CompletionGrantsOnce()
+        {
+            var two = TwoSecrets();
+            Check(!ExploreRewards.GrantCompletion("trop_test", two), "nothing found, no reward");
+            ExploreLedger.MarkFound("trop_t1");
+            ExploreLedger.MarkFound("trop_t2");
+            int before = HomeDecor.Stock("trop_idol");
+            Check(ExploreRewards.GrantCompletion("trop_test", two) && !ExploreRewards.GrantCompletion("trop_test", two), "grant once");
+            Check(HomeDecor.Stock("trop_idol") == before + 1, "idol +1");
+            Check(WorldFlags.GetText("title.trop_test") == ExploreRewards.Title, "title saved");
+            Check(HomeDecor.IndexOf("trop_idol") >= 0, "idol is a home decor piece");
+            Check(HomeDistrict.PieceSprite("trop_idol") != null, "idol has art");
         }
 
         static void SecretRevealOnce()
@@ -51,6 +130,7 @@ namespace GameplayPrototype
             }
             finally { Object.DestroyImmediate(root); }
             Check(ExploreRegion.Live == null, "live cleared on destroy");
+            Check(Object.FindObjectsByType<ExploreHud>(FindObjectsSortMode.None).Length == 0, "no HUD in edit mode");
         }
 
         static void ClearFlags(string[] ids)

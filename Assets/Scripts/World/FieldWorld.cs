@@ -428,6 +428,12 @@ namespace GameplayPrototype
             else _talk.Line = "A closed chest.";
         }
 
+        /// <summary>A chest placed by an outdoor map layout rather than a FieldMapRecord.</summary>
+        public void Init(string id, string itemId, int amount, int coins)
+        {
+            Init(new FieldChestRecord { id = id, itemId = itemId, itemAmount = amount, coins = coins });
+        }
+
         string Flag => WorldFoundation.FieldChestFlag(_chest.id);
 
         public void Open()

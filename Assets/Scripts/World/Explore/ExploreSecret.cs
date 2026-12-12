@@ -26,6 +26,7 @@ namespace GameplayPrototype
 
         public bool Revealed { get; private set; }
         public SecretKind Kind => _spec.kind;
+        public string ChestId => _spec.chestId;
 
         public void Init(SecretSpec spec, ExploreRegion region)
         {

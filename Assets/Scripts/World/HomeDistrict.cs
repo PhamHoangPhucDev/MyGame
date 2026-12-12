@@ -135,6 +135,7 @@ namespace GameplayPrototype
                 case "potted_plant": return G("DC_PottedPlant");
                 case "stone_bridge": return G("DC_StoneBridge");
                 case "statue": return G("DC_Statue");
+                case "trop_idol": return G("DC_TropIdol");
                 case "flower_shelf": return G("DC_FlowerShelf");
                 case "flower_carpet": return G("DC_FlowerCarpet");
                 case "lamp_post": return H("HD_SlotPost");
@@ -238,6 +239,10 @@ namespace GameplayPrototype
                 case "statue":
                     go = Up(root, G("DC_Statue"), x, y);
                     if (go != null) Solid(go, 0.6f, 0.3f, 0.15f);
+                    break;
+                case "trop_idol":
+                    go = Up(root, G("DC_TropIdol"), x, y);
+                    if (go != null) Solid(go, 0.8f, 0.4f, 0.2f);
                     break;
                 case "flower_shelf":
                     go = Up(root, G("DC_FlowerShelf"), x, y);

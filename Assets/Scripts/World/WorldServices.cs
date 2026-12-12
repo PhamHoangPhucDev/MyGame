@@ -983,7 +983,7 @@ namespace GameplayPrototype
             string regionId = map.regionId;
             var stops = new System.Collections.Generic.List<(string label, string icon, System.Action go)>();
             if (!WorldFoundation.FieldUnlocked(regionId))
-                stops.Add(("LOCKED", "UI_Icon_WorldMap", () => nav.Flash(ExploreRegion.LockText())));
+                stops.Add(("LOCKED", "UI_Icon_WorldMap", () => nav.Flash(ExploreRegion.LockText(regionId))));
             else
             {
                 stops.Add(("ENTER", "UI_Icon_WorldMap", () => nav.ShowField(zoneId)));

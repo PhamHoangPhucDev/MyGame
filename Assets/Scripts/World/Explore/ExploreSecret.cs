@@ -10,7 +10,7 @@ namespace GameplayPrototype
     /// </summary>
     public class ExploreSecret : MonoBehaviour
     {
-        const string Trop = "World/OutdoorMaps/Tropical/";
+        string R(string rel) => ExploreRegions.Res(ExploreRegions.Resolve(_region != null ? _region.RegionId : "", _spec.id), rel);
         const float WalkInRange = 1.1f;   // from the centre, for covers the hero can walk under
         const float TouchRange = 0.45f;   // from the solid edge: the hero is pushing against the bush
         const float SmashRange = 0.7f;    // from the solid edge: close enough to swing at the rock
@@ -35,24 +35,24 @@ namespace GameplayPrototype
             switch (spec.kind)
             {
                 case SecretKind.Bush:
-                    _cover = Part("Cover", Art(Trop + "Trees/Bush_Leaf", new Vector2(0.5f, 0f)), 0);
+                    _cover = Part("Cover", Art(R("Trees/Bush_Leaf"), new Vector2(0.5f, 0f)), 0);
                     _solid = Solid(new Vector2(2.3f, 1.1f), new Vector2(0f, 0.5f));
                     break;
                 case SecretKind.Crack:
-                    _cover = Part("Cover", Art(Trop + "Props/Rock_Cracked", new Vector2(0.5f, 0f)), 0);
+                    _cover = Part("Cover", Art(R("Props/Rock_Cracked"), new Vector2(0.5f, 0f)), 0);
                     _solid = Solid(new Vector2(3f, 1.4f), new Vector2(0f, 0.7f));
                     break;
                 case SecretKind.Falls:
-                    Part("Cave", Art("World/OutdoorMaps/Shared/Cliff/Cave_Mouth", new Vector2(0.5f, 0f)), -1);
-                    _fall = Frames("World/OutdoorMaps/Shared/Cliff/Waterfall", 20, new Vector2(0.5f, 0f));
+                    Part("Cave", Art(R("Cliff/Cave_Mouth"), new Vector2(0.5f, 0f)), -1);
+                    _fall = Frames(R("Cliff/Waterfall"), 20, new Vector2(0.5f, 0f));
                     _cover = Part("Curtain", _fall != null && _fall.Length > 0 ? _fall[0] : null, 2);
                     if (_cover != null) _cover.transform.localScale = new Vector3(2f, 1f, 1f);
                     break;
                 case SecretKind.Canopy:
-                    _cover = Part("Cover", Art(Trop + "Trees/Tree_TealDark_Canopy", new Vector2(0.5f, 0.028f)), 3);
+                    _cover = Part("Cover", Art(R("Trees/Tree_TealDark_Canopy"), new Vector2(0.5f, 0.028f)), 3);
                     break;
             }
-            _hint = Part("Hint", Art(Trop + "Props/Sparkle", new Vector2(0.5f, 0.5f)), 5);
+            _hint = Part("Hint", Art(R("Props/Sparkle"), new Vector2(0.5f, 0.5f)), 5);
             if (_hint != null) _hint.transform.localPosition = new Vector3(0.6f, 1.6f, 0f);
             if (ExploreLedger.IsFound(spec.id)) Open(true);
         }
@@ -75,7 +75,7 @@ namespace GameplayPrototype
             {
                 case SecretKind.Bush: _cover.color = new Color(1f, 1f, 1f, 0.35f); break;
                 case SecretKind.Crack:
-                    var rubble = Art(Trop + "Props/Rock_Rubble", new Vector2(0.5f, 0f));
+                    var rubble = Art(R("Props/Rock_Rubble"), new Vector2(0.5f, 0f));
                     if (rubble != null) _cover.sprite = rubble;
                     else _cover.enabled = false;
                     break;

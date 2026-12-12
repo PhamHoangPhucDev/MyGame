@@ -259,7 +259,7 @@ namespace GameplayPrototype
             }
             if (!WorldFoundation.FieldUnlocked(map.regionId))
             {
-                Flash(ExploreRegion.LockText());
+                Flash(ExploreRegion.LockText(map.regionId));
                 return;
             }
             if (!string.IsNullOrEmpty(map.layoutMap))

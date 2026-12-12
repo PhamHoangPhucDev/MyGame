@@ -28,7 +28,7 @@ namespace GameplayPrototype
                     layoutRes = Root + id + "_Layout",
                     manifestRes = Root + id + "_ArtKit_Manifest",
                     artRoot = Root,
-                    regionId = id == "Tropical" ? "region_tropical" : ""
+                    regionId = ExploreRegions.ForMap(id).regionId ?? ""
                 };
             }
             return default;

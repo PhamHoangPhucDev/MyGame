@@ -5,6 +5,7 @@ namespace GameplayPrototype
     /// <summary>One-time reward for finding every secret of a region.</summary>
     public static class ExploreRewards
     {
+        // Tropical values, kept for callers written before the region table (ExploreRegions).
         public const string IdolDecor = "trop_idol";
         public const string Title = "TROPIC EXPLORER";
 
@@ -12,12 +13,13 @@ namespace GameplayPrototype
         public static bool GrantCompletion(string regionId, IList<SecretSpec> secrets)
         {
             if (!ExploreLedger.TryClaimCompletion(regionId, secrets)) return false;
-            HomeDecor.AddStock(IdolDecor, 1);
-            WorldFlags.SetText("title." + regionId, Title);
+            var def = ExploreRegions.Resolve(regionId, secrets != null && secrets.Count > 0 ? secrets[0].id : "");
+            if (!string.IsNullOrEmpty(def.decorId)) HomeDecor.AddStock(def.decorId, 1);
+            WorldFlags.SetText("title." + regionId, def.title ?? "");
             UnityEngine.PlayerPrefs.Save();
             WorldNavigator.Instance?.Flash(Loc.Current == Lang.EN
-                ? "ALL SECRETS FOUND!  +JUNGLE IDOL  TITLE: " + Title
-                : Accent("ĐÃ TÌM ĐỦ BÍ MẬT!  +TƯỢNG RỪNG  DANH HIỆU: ") + Title);
+                ? "ALL SECRETS FOUND!  +" + def.decorEn + "  TITLE: " + def.title
+                : Accent("ĐÃ TÌM ĐỦ BÍ MẬT!  +" + def.decorVi + "  DANH HIỆU: ") + def.title);
             return true;
         }
 

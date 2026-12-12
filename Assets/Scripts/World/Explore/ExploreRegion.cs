@@ -87,10 +87,14 @@ namespace GameplayPrototype
             return true;
         }
 
-        /// <summary>Tropical palette for the reused forest mobs; bosses and other maps keep their own colours.</summary>
+        /// <summary>Region palette for reused mobs (Tropical greens, Frozen ice); bosses and other maps keep their own colours.</summary>
         public static Color MobTint(string mapId, string mob, bool boss)
         {
-            if (boss || mapId != "Tropical" || string.IsNullOrEmpty(mob)) return Color.white;
+            if (boss || string.IsNullOrEmpty(mob)) return Color.white;
+            if (mapId == "Frozen")
+                return mob.StartsWith("Gobrider", StringComparison.Ordinal) || mob.StartsWith("Elite Gobrider", StringComparison.Ordinal)
+                    ? new Color(0.86f, 0.94f, 1f, 1f) : new Color(0.80f, 0.90f, 1f, 1f);
+            if (mapId != "Tropical") return Color.white;
             if (mob.StartsWith("Dryad Rider", StringComparison.Ordinal)) return new Color(0.86f, 1f, 0.78f, 1f);
             if (mob.StartsWith("Dryad", StringComparison.Ordinal)) return new Color(0.74f, 1f, 0.86f, 1f);
             if (mob.StartsWith("Satyr", StringComparison.Ordinal)) return new Color(1f, 0.88f, 0.7f, 1f);
@@ -98,10 +102,11 @@ namespace GameplayPrototype
         }
 
         /// <summary>Why a locked exploration field refuses entry.</summary>
-        public static string LockText()
+        public static string LockText(string regionId)
         {
-            if (Loc.Current == Lang.EN) return "CLEAR GOBLIN CAMP STAGE 5";
-            return Loc.ViAccents ? "CẦN QUA ẢI 5 GOBLIN CAMP" : Loc.Plain("CẦN QUA ẢI 5 GOBLIN CAMP");
+            var def = ExploreRegions.ForRegion(regionId);
+            if (string.IsNullOrEmpty(def.regionId)) return Loc.Current == Lang.EN ? "LOCKED" : ExploreRegions.Accent("ĐÃ KHÓA");
+            return Loc.Current == Lang.EN ? def.lockEn : ExploreRegions.Accent(def.lockVi);
         }
 
         /// <summary>"BÍ MẬT x/10" for an outdoor map that has secrets, empty otherwise.</summary>

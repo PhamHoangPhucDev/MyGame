@@ -475,6 +475,7 @@ namespace GameplayPrototype
                 case "basic_armor": return "UI_Equip_Armor_Ghost";
                 case "basic_charm": return "UI_Equip_Ring_Ghost";
                 case "trop_warden_charm": return "UI_Item_WardenCharm";
+                case "frost_boss_mail": return "UI_Item_FrostMail";
                 case "gem_ruby":
                 case "gem_sapphire":
                 case "gem_emerald": return "UI_Icon_Treasure";

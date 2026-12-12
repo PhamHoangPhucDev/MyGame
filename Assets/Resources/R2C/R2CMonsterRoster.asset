@@ -309,3 +309,35 @@ MonoBehaviour:
     enraged: {fileID: 0}
     slamDamage: 14
     slamRadius: 2.6
+  - label: Frost Colossus
+    controller: {fileID: 9100000, guid: 85135f37e1cf6df4d98009434a1f23fe, type: 2}
+    hp: 260
+    damage: 10
+    speed: 1.2
+    aggro: 6
+    meleeRange: 2.6
+    cooldown: 2.6
+    colliderSize: {x: 1.6, y: 0.6}
+    rider: 0
+    bossBar: 1
+    chargeDamage: 0
+    ranged: 0
+    aimLine: 0
+    standOff: 2.2
+    shotRange: 6.5
+    shotSpeed: 8
+    bolt: []
+    spawnDown: {x: 0, y: 0}
+    spawnUp: {x: 0, y: 0}
+    spawnSide: {x: 0, y: 0}
+    telegraph:
+    - {fileID: 5701511698334622798, guid: 644344cde3aef344bb7fa2e8bf68913e, type: 3}
+    - {fileID: -2617258973742655504, guid: 644344cde3aef344bb7fa2e8bf68913e, type: 3}
+    - {fileID: 3323465572420579949, guid: 644344cde3aef344bb7fa2e8bf68913e, type: 3}
+    - {fileID: 9083438220274219833, guid: 644344cde3aef344bb7fa2e8bf68913e, type: 3}
+    - {fileID: 5686049821939420962, guid: 644344cde3aef344bb7fa2e8bf68913e, type: 3}
+    - {fileID: -7463899672823921278, guid: 644344cde3aef344bb7fa2e8bf68913e, type: 3}
+    crack: {fileID: -2143638882, guid: 521aa2fcacfd14f4d9b0136ab86f7ecf, type: 3}
+    enraged: {fileID: 0}
+    slamDamage: 18
+    slamRadius: 2.8

@@ -204,6 +204,8 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: c4365a4599bdd424c80a7aab7b8ed477, type: 3}
   - name: UI_Item_Coin
     sprite: {fileID: 21300000, guid: e4faec1f8c6eb4749800b0e9aba57a8d, type: 3}
+  - name: UI_Item_FrostMail
+    sprite: {fileID: 21300000, guid: 2f9133edf07b2354c8948b65c220f75b, type: 3}
   - name: UI_Item_Herb
     sprite: {fileID: 21300000, guid: bd9a1cb216ade0947b7b8a07ee91060a, type: 3}
   - name: UI_Item_Hide

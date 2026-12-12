@@ -880,4 +880,170 @@ public static class FrozenArt
         sheet.Save(Out + "boss_candidate_v1.png", 4);
         return "ok";
     }
+
+    /// <summary>Frames of one animation in one view, in the R2C order (same poses as the Vine Warden).</summary>
+    static List<Pose> ColossusFrames(string anim, int v)
+    {
+        var list = new List<Pose>();
+        bool side = v == 2;
+        Func<Pose> P = () => side ? new Pose { view = 2, fistA = new[] { 32, 49 }, fistB = new[] { 42, 47 } } : new Pose { view = v };
+        switch (anim)
+        {
+            case "Idle":
+                foreach (int bob in new[] { 0, 1, 1, 0 }) { var p = P(); p.bob = bob; p.fistA[1] += bob; p.fistB[1] += bob; list.Add(p); }
+                break;
+            case "Walk":
+                for (int f = 0; f < 4; f++)
+                {
+                    var p = P();
+                    p.bob = f % 2;
+                    int sw = f == 0 ? 2 : f == 2 ? -2 : 0;
+                    if (side) { p.strideA = f == 0 ? -3 : f == 2 ? 3 : 0; p.strideB = -p.strideA; p.liftA = f == 1 ? 2 : 0; p.liftB = f == 3 ? 2 : 0; p.fistA[0] -= sw; p.fistB[0] += sw; }
+                    else { p.liftA = f == 0 ? 2 : 0; p.liftB = f == 2 ? 2 : 0; p.fistA[1] += sw; p.fistB[1] -= sw; }
+                    list.Add(p);
+                }
+                break;
+            case "Attack":
+                for (int f = 0; f < 4; f++)
+                {
+                    var p = P();
+                    p.eyes = 1;
+                    p.mouthOpen = f >= 1;
+                    int[][] a, bb;
+                    if (side) { a = new[] { new[] { 26, 20 }, new[] { 28, 8 }, new[] { 10, 55 }, new[] { 22, 44 } }; bb = new[] { new[] { 42, 22 }, new[] { 36, 8 }, new[] { 14, 53 }, new[] { 40, 42 } }; }
+                    else if (v == 0) { a = new[] { new[] { 10, 22 }, new[] { 16, 8 }, new[] { 24, 56 }, new[] { 12, 40 } }; bb = new[] { new[] { 54, 22 }, new[] { 48, 8 }, new[] { 40, 56 }, new[] { 52, 40 } }; }
+                    else { a = new[] { new[] { 10, 22 }, new[] { 16, 8 }, new[] { 24, 16 }, new[] { 12, 40 } }; bb = new[] { new[] { 54, 22 }, new[] { 48, 8 }, new[] { 40, 16 }, new[] { 52, 40 } }; }
+                    p.fistA = a[f]; p.fistB = bb[f];
+                    if (f == 2) { p.bob = 2; p.fistsFront = v == 0; }
+                    list.Add(p);
+                }
+                break;
+            case "Hurt":
+                { var p = P(); p.flash = 0.65f; p.lean = side ? 2 : 0; p.bob = -1; p.eyes = 1; list.Add(p); }
+                { var p = P(); p.lean = side ? 1 : 0; list.Add(p); }
+                break;
+            case "Death":
+                { var p = P(); p.flash = 0.45f; p.eyes = 1; list.Add(p); }
+                { var p = P(); p.bob = 3; p.eyes = -1; p.fistA[1] = 55; p.fistB[1] = 55; list.Add(p); }
+                { var p = P(); p.bob = 7; p.eyes = -1; p.split = 2; p.fistA[1] = 57; p.fistB[1] = 57; list.Add(p); }
+                list.Add(new Pose { view = v, rubble = true });
+                break;
+        }
+        return list;
+    }
+
+    static readonly string[] BossAnims = { "Idle", "Walk", "Attack", "Hurt", "Death" };
+
+    static Img FrostTelegraph()
+    {
+        var img = new Img(768, 128);
+        Color32 rim = C(90, 170, 230), fill = new Color32(150, 210, 255, 90), hit = new Color32(220, 246, 255, 160), fade = new Color32(190, 230, 255, 60);
+        int R = 42;
+        for (int cIdx = 0; cIdx < 6; cIdx++)
+        {
+            int cx = cIdx * 128 + 64, cy = 64;
+            int inner = cIdx < 4 ? new[] { 8, 18, 30, 42 }[cIdx] : R;
+            Color32 f = cIdx == 4 ? hit : cIdx == 5 ? fade : fill;
+            for (int y = -R; y <= R; y++)
+            for (int x = -R; x <= R; x++)
+            {
+                double d = Math.Sqrt(x * x + y * y);
+                if (d <= inner) img.Set(cx + x, cy + y, f);
+                if (cIdx < 5 && d > R - 1.5 && d <= R) img.Set(cx + x, cy + y, rim);
+            }
+            if (cIdx < 4)
+                for (int a = 0; a < 360; a += 30)
+                {
+                    // small ice crystals around the rim
+                    double r = a * Math.PI / 180;
+                    int lx = cx + (int)Math.Round(Math.Cos(r) * (R + 2)), ly = cy + (int)Math.Round(Math.Sin(r) * (R + 2));
+                    img.Set(lx, ly, I3); img.Set(lx, ly - 1, I2); img.Set(lx, ly + 1, I1); img.Set(lx - 1, ly, I2); img.Set(lx + 1, ly, I1);
+                }
+        }
+        return img;
+    }
+
+    static Img FrostCrack()
+    {
+        var img = new Img(96, 48);
+        var rnd = new System.Random(11);
+        for (int arm = 0; arm < 9; arm++)
+        {
+            double a = arm * Math.PI * 2 / 9 + rnd.NextDouble() * 0.4;
+            double x = 48, y = 24;
+            int len = 14 + rnd.Next(18);
+            for (int k = 0; k < len; k++)
+            {
+                x += Math.Cos(a) * 1.4; y += Math.Sin(a) * 0.7;
+                a += (rnd.NextDouble() - 0.5) * 0.6;
+                img.Set((int)x, (int)y, C(40, 80, 130));
+                if (k < len / 2) img.Set((int)x, (int)y + 1, I2);
+                if (k % 6 == 4) { img.Set((int)x, (int)y - 1, I3); img.Set((int)x, (int)y - 2, Spark); }
+            }
+        }
+        Oval(img, 48, 24, 6, 3, (x, y) => x * x + y * y < 6 ? I3 : C(40, 80, 130));
+        return img;
+    }
+
+    public static string BossSheet()
+    {
+        string dir = "D:/My Doc You/Game01/My project/Assets/Art/Rebuild/R2C/Monsters/FrostColossus/";
+        Directory.CreateDirectory(dir);
+        var sheet = new Img(256, 64 * 15);
+        int row = 0;
+        foreach (var anim in BossAnims)
+            for (int v = 0; v < 3; v++, row++)
+            {
+                var frames = ColossusFrames(anim, v);
+                for (int c = 0; c < frames.Count; c++) sheet.Blit(ColossusCell(frames[c]), c * 64, row * 64);
+            }
+        sheet.Save(dir + "FrostColossus_Sheet.png", 1);
+        FrostTelegraph().Save(dir + "FrostColossus_Telegraph.png", 1);
+        FrostCrack().Save(dir + "FrostColossus_Crack.png", 1);
+        var prev = new Img(256, 64 * 15);
+        for (int y = 0; y < prev.h; y++) for (int x = 0; x < prev.w; x++) prev.p[y * prev.w + x] = Snow(x, y);
+        BlendBlit(prev, sheet, 0, 0);
+        prev.Save(Out + "boss_sheet_preview.png", 2);
+        return "ok rows=" + row;
+    }
+
+    // ---- Frost mail item icon (16x16): an ice-plated chest piece ----
+    static Img MailIcon()
+    {
+        var img = new Img(16, 16);
+        // body plate
+        Box(img, 3, 4, 12, 13, (x, y) => Facet(x, y, 7, 8, 6, 6));
+        // shoulders
+        Box(img, 1, 3, 4, 6, (x, y) => Facet(x, y, 2, 4, 3, 3));
+        Box(img, 11, 3, 14, 6, (x, y) => Facet(x, y, 13, 4, 3, 3));
+        // neck opening
+        Box(img, 6, 3, 9, 5, (x, y) => Clear);
+        Box(img, 6, 4, 9, 4, (x, y) => K1);
+        // center ridge and frost core
+        for (int y = 6; y < 13; y++) img.Set(7, y, I3);
+        img.Set(8, 8, FE); img.Set(8, 9, FGlow); img.Set(9, 9, FE); img.Set(8, 10, FE);
+        // snow on the shoulders, crystal spikes
+        img.Set(1, 2, N3); img.Set(2, 2, N3); img.Set(13, 2, N3); img.Set(14, 2, N2);
+        img.Set(1, 1, I3); img.Set(14, 1, I2);
+        // belt
+        for (int x = 3; x <= 12; x++) img.Set(x, 12, x == 7 || x == 8 ? N3 : K1);
+        return Ink(img, FInk);
+    }
+
+    public static string MailArt()
+    {
+        string asset = "Assets/Art/UI/Game01/Icons/Items/UI_Item_FrostMail.png";
+        MailIcon().Save(Path.GetFullPath(asset), 1);
+        MailIcon().Save(Out + "mail_icon_preview.png", 12);
+        UnityEditor.AssetDatabase.ImportAsset(asset, UnityEditor.ImportAssetOptions.ForceSynchronousImport);
+        var src = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath("Assets/Art/UI/Game01/Icons/Items/UI_Item_WardenCharm.png");
+        var dst = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(asset);
+        if (src == null || dst == null) throw new Exception("importer missing UI_Item_FrostMail");
+        var st = new UnityEditor.TextureImporterSettings();
+        src.ReadTextureSettings(st);
+        dst.SetTextureSettings(st);
+        dst.SetPlatformTextureSettings(src.GetDefaultPlatformTextureSettings());
+        dst.SaveAndReimport();
+        return "ok " + (UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(asset) != null);
+    }
 }

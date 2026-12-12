@@ -101,6 +101,7 @@ namespace GameplayPrototype
             new ItemDef { id = "basic_armor", displayName = "Basic Armor", kind = ItemKind.Equipment, stack = 1, equipSlot = "armor" },
             new ItemDef { id = "basic_charm", displayName = "Basic Charm", kind = ItemKind.Equipment, stack = 1, equipSlot = "accessory" },
             new ItemDef { id = "trop_warden_charm", displayName = "Warden Charm", kind = ItemKind.Equipment, stack = 1, equipSlot = "accessory" },
+            new ItemDef { id = "frost_boss_mail", displayName = "Colossus Mail", kind = ItemKind.Equipment, stack = 1, equipSlot = "armor" },
             new ItemDef { id = "gem_ruby", displayName = "Ruby", kind = ItemKind.Gem, stack = 3, buy = 10 },
             new ItemDef { id = "gem_sapphire", displayName = "Sapphire", kind = ItemKind.Gem, stack = 3, buy = 10 },
             new ItemDef { id = "gem_emerald", displayName = "Emerald", kind = ItemKind.Gem, stack = 3, buy = 15 },

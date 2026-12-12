@@ -15,6 +15,8 @@ namespace GameplayPrototype
             ParseFrozen();
             SecretArtResolves();
             StatueDecorExists();
+            FrozenBossRow();
+            FrozenBossDropsOnce();
             string[] flags = { "explore.secret.frost_t1", "explore.done.frost_test", "title.frost_test" };
             string idolKey = WorldCatalog.SavePrefix + "home.stock.trop_idol";
             string statueKey = WorldCatalog.SavePrefix + "home.stock.frost_statue";
@@ -147,6 +149,47 @@ namespace GameplayPrototype
         static void StatueDecorExists()
         {
             Check(HomeDecor.IndexOf("frost_statue") >= 0, "statue def");
+        }
+
+        static void FrozenBossRow()
+        {
+            var d = ExploreLayout.Parse(Resources.Load<TextAsset>(OutdoorMaps.Find("Frozen").layoutRes).text);
+            Check(d.boss.present && d.boss.gearId == "frost_boss_mail" && d.boss.mob == R2CFrozenBossSetup.Label, "boss in layout");
+            var roster = Resources.Load<R2CMonsterRoster>("R2C/R2CMonsterRoster");
+            var def = System.Array.Find(roster.monsters, m => m != null && m.label == R2CFrozenBossSetup.Label);
+            Check(def != null && def.controller != null && def.bossBar && def.telegraph != null && def.telegraph.Length >= 6 && def.crack != null, "boss roster row");
+            Check(System.Array.Exists(roster.monsters, m => m != null && m.label == R2CTropicalBossSetup.Label), "warden row kept");
+            Check(Gear.SlotOf("frost_boss_mail") == "armor", "mail slot");
+            var g = System.Array.Find(Gear.Equipment, e => e.id == "frost_boss_mail");
+            Check(g.def == 12 && g.maxHp == 50, "mail stats");
+            Check(WorldContent.StackLimit("frost_boss_mail") == 1, "mail stacks to one");
+        }
+
+        static void FrozenBossDropsOnce()
+        {
+            const string mail = "frost_boss_mail";
+            string[] flags = { "explore.bossgear.frost_test", "explore.bossdown.frost_test" };
+            int had = WorldSave.GetQty(mail);
+            if (had > 0) WorldSave.RemoveItem(mail, had);
+            var data = new ExploreLayoutData();
+            data.boss = new ExploreBossSpec { mob = R2CFrozenBossSetup.Label, lv = 9, gearId = mail, present = true };
+            var root = new GameObject("FrozenBossTest");
+            try
+            {
+                ClearFlags(flags);
+                var region = ExploreRegion.Install("frost_test", data, root.transform);
+                Check(region.BossDefeated() && WorldSave.GetQty(mail) == 1, "first kill drops mail");
+                WorldSave.RemoveItem(mail, 1);
+                Check(!region.BossDefeated() && WorldSave.GetQty(mail) == 0, "second kill drops nothing");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                ClearFlags(flags);
+                int now = WorldSave.GetQty(mail);
+                if (now > had) WorldSave.RemoveItem(mail, now - had);
+                else if (now < had) WorldSave.AddItem(mail, had - now);
+            }
         }
 
         static void LockTextPerRegion()

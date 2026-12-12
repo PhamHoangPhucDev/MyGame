@@ -315,4 +315,224 @@ public static class FrozenArt
         parts.Save(Out + "candidate_v1_parts.png", 4);
         return "ok";
     }
+
+    // ---------- full kit ----------
+    const string Res = "D:/My Doc You/Game01/My project/Assets/Resources/World/OutdoorMaps/";
+
+    static Img Load(string path)
+    {
+        var t = new Texture2D(2, 2);
+        t.LoadImage(File.ReadAllBytes(path));
+        var img = new Img(t.width, t.height);
+        var up = t.GetPixels32();
+        for (int y = 0; y < t.height; y++)
+        for (int x = 0; x < t.width; x++)
+            img.p[y * t.width + x] = up[(t.height - 1 - y) * t.width + x];
+        UnityEngine.Object.DestroyImmediate(t);
+        return img;
+    }
+
+    static Color32 Ramp(Color32 a, Color32 b, Color32 c, Color32 d, float v)
+    {
+        v = Mathf.Clamp01(v);
+        if (v < 1f / 3f) return Color32.Lerp(a, b, v * 3f);
+        if (v < 2f / 3f) return Color32.Lerp(b, c, (v - 1f / 3f) * 3f);
+        return Color32.Lerp(c, d, (v - 2f / 3f) * 3f);
+    }
+
+    /// <summary>Camp colours to winter. ground: greens become snow, dirt a trodden path, water ice, stone blue-grey.
+    /// cliff: rock becomes ice, the grass lip snow.</summary>
+    static Color32 Frostize(Color32 c, bool cliff)
+    {
+        if (c.a == 0) return c;
+        Color.RGBToHSV(c, out float h, out float sat, out float v);
+        float deg = h * 360f;
+        Color32 o;
+        if (sat >= 0.12f && deg >= 60f && deg < 185f) o = Ramp(N0, N1, N2, N3, (v - 0.22f) / 0.5f);          // grass and leaves
+        else if (sat >= 0.12f && deg >= 185f && deg < 260f) o = Ramp(I0, I1, I2, I3, (v - 0.3f) / 0.6f);    // water
+        else if (cliff) o = Ramp(I0, I1, I2, I3, (v - 0.18f) / 0.6f);                                        // rock face
+        else if (sat >= 0.12f && deg >= 10f && deg < 60f) o = Ramp(Pa0, Pa0, Pa1, Pa2, (v - 0.25f) / 0.55f); // dirt
+        else o = Ramp(K0, K1, K2, K3, (v - 0.2f) / 0.6f);                                                     // stone, pave
+        o.a = c.a;
+        return o;
+    }
+
+    static Img Frosted(Img src, bool cliff)
+    {
+        var o = new Img(src.w, src.h);
+        for (int i = 0; i < src.p.Length; i++) o.p[i] = Frostize(src.p[i], cliff);
+        return o;
+    }
+
+    /// <summary>Pine for an 80x72 tree slot (base near (40, 70)); trunk and foliage go to separate images.</summary>
+    static void PineKit(int seed, int tall, bool dark, bool frosty, out Img trunk, out Img canopy)
+    {
+        var pine = Pine(seed, tall);
+        int ox = 40 - pine.w / 2, oy = 71 - pine.h;
+        trunk = new Img(80, 72);
+        canopy = new Img(80, 72);
+        for (int y = 0; y < pine.h; y++)
+        for (int x = 0; x < pine.w; x++)
+        {
+            var c = pine.Get(x, y);
+            if (c.a == 0) continue;
+            bool wood = c.Equals(T0) || c.Equals(T1) || c.Equals(T2);
+            bool foot = c.Equals(N0) && y == pine.h - 1;
+            if (dark && !wood && (c.Equals(Pn1) || c.Equals(Pn2))) c = c.Equals(Pn2) ? Pn1 : Pn0;
+            if (frosty && !wood && c.Equals(Pn2)) c = C(96, 140, 140);
+            if (frosty && !wood && c.Equals(Pn1)) c = C(62, 104, 112);
+            (wood || foot ? trunk : canopy).Set(ox + x, oy + y, c);
+        }
+    }
+
+    /// <summary>36x26 bush slot (pivot 0.5, 0). drift: plain snow mound; otherwise a shrub with snow on top.</summary>
+    static Img BushKit(int seed, bool drift, bool dark)
+    {
+        var img = new Img(36, 26);
+        if (drift)
+        {
+            var d = SnowDrift(seed);
+            for (int y = 0; y < d.h; y++) for (int x = 0; x < d.w; x++)
+            {
+                int tx = x * 36 / 44, ty = y + 2;
+                var c = d.Get(x, y);
+                if (c.a > 0) img.Set(tx, ty, c);
+            }
+            return img;
+        }
+        Color32 lo = dark ? Pn0 : Pn1, mid = dark ? Pn1 : Pn2, hi = dark ? Pn2 : Pn3;
+        for (int k = 0; k < 18; k++)
+        {
+            double a = H(k, seed, 9) * Math.PI, r = Math.Sqrt(H(k, seed, 10));
+            int cx = 18 + (int)(Math.Cos(a) * r * 11) * (k % 2 == 0 ? 1 : -1), cy = 17 - (int)(Math.Sin(a) * r * 8) + (k > 12 ? 3 : 0);
+            int rx = 4 + (int)(H(k, seed, 11) * 3), ry = 3 + (int)(H(k, seed, 12) * 2);
+            for (int y = -ry; y <= ry; y++)
+            for (int x = -rx; x <= rx; x++)
+            {
+                double q = (x * x) / (double)(rx * rx) + (y * y) / (double)(ry * ry);
+                if (q > 1) continue;
+                img.Set(cx + x, cy + y, q > 0.72 ? lo : y < -ry / 2 ? hi : mid);
+            }
+        }
+        // snow on every top edge
+        var snow = new List<(int, int)>();
+        for (int x = 0; x < 36; x++) for (int y = 1; y < 26; y++)
+            if (img.Get(x, y).a > 0 && img.Get(x, y - 1).a == 0) { snow.Add((x, y)); if (H(x, y, seed) > 0.4) snow.Add((x, y + 1)); }
+        foreach (var (x, y) in snow) img.Set(x, y, x < 18 ? N3 : N2);
+        for (int x = 5; x < 31; x++) if (img.Get(x, 24).a > 0) img.Set(x, 25, N0);
+        return img;
+    }
+
+    /// <summary>Icicle in place of a hanging vine: 3 px wide, tapering, lit on the left.</summary>
+    static Img Icicle(int h)
+    {
+        var img = new Img(3, h);
+        for (int y = 0; y < h; y++)
+        {
+            float f = y / (float)h;
+            img.Set(1, y, f > 0.85f ? I2 : I3);
+            if (f < 0.6f) { img.Set(0, y, I2); img.Set(2, y, I1); }
+        }
+        return img;
+    }
+
+    /// <summary>Frozen fall strip: frames of frameW x frameH laid in a row, glint running down.</summary>
+    static Img FallStrip(int frames, int fw, int fh)
+    {
+        var img = new Img(frames * fw, fh);
+        for (int f = 0; f < frames; f++)
+        for (int x = 1; x < fw - 1; x++)
+        for (int y = 0; y < fh; y++)
+        {
+            Color32 c = (x % 4 == 0) ? I0 : (x % 4 == 1) ? I2 : I1;
+            int g = (y - f * (fh / frames) + (int)(H(x, 1, 23) * fh)) % fh;
+            if (g < 0) g += fh;
+            if (g < 2 && x % 4 != 0) c = I3;
+            if (x == 1 || x == fw - 2) c = I0;
+            img.Set(f * fw + x, y, c);
+        }
+        return img;
+    }
+
+    static Img FoamStrip()
+    {
+        var img = new Img(112, 6);
+        for (int f = 0; f < 4; f++)
+        for (int x = 0; x < 28; x++)
+        for (int y = 0; y < 6; y++)
+        {
+            double d = Math.Abs(x - 13.5) / 14.0 + (5 - y) / 7.0;
+            if (d > 1) continue;
+            Color32 c = d < 0.4 ? I3 : d < 0.75 ? N2 : N1;
+            if (H(x + f * 5, y, 61) > 0.9) c = N3;
+            img.Set(f * 28 + x, y, c);
+        }
+        return img;
+    }
+
+    static void Write(Img img, string rel, string twin)
+    {
+        img.Save(Res + rel, 1);
+        string asset = "Assets/Resources/World/OutdoorMaps/" + rel;
+        UnityEditor.AssetDatabase.ImportAsset(asset, UnityEditor.ImportAssetOptions.ForceSynchronousImport);
+        var src = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath("Assets/Resources/World/OutdoorMaps/" + twin);
+        var dst = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(asset);
+        if (src == null || dst == null) throw new Exception("importer missing " + rel);
+        var st = new UnityEditor.TextureImporterSettings();
+        src.ReadTextureSettings(st);
+        dst.SetTextureSettings(st);
+        dst.SetPlatformTextureSettings(src.GetDefaultPlatformTextureSettings());
+        dst.SaveAndReimport();
+    }
+
+    public static string Kit()
+    {
+        int n = 0;
+        string camp = Res + "Camp/";
+        foreach (var file in Directory.GetFiles(camp + "Ground", "*.png"))
+        {
+            string name = Path.GetFileName(file);
+            Write(Frosted(Load(file), false), "Frozen/Ground/" + name, "Camp/Ground/" + name);
+            n++;
+        }
+        foreach (var name in new[] { "Tree_Shadow", "Stump" })
+        {
+            Write(Frosted(Load(camp + "Trees/" + name + ".png"), false), "Frozen/Trees/" + name + ".png", "Camp/Trees/" + name + ".png");
+            n++;
+        }
+        var pines = new[] { ("Tree_Teal", 1, 66, false, false), ("Tree_Leaf", 2, 54, false, false), ("Tree_TealCool", 3, 60, false, true),
+            ("Tree_TealDark", 4, 68, true, false), ("Tree_LeafDark", 5, 58, true, false) };
+        foreach (var (name, seed, tall, dark, frosty) in pines)
+        {
+            PineKit(seed, tall, dark, frosty, out var trunk, out var canopy);
+            Write(trunk, "Frozen/Trees/" + name + "_Trunk.png", "Camp/Trees/" + name + "_Trunk.png");
+            Write(canopy, "Frozen/Trees/" + name + "_Canopy.png", "Camp/Trees/" + name + "_Canopy.png");
+            n += 2;
+        }
+        Write(BushKit(6, true, false), "Frozen/Trees/Bush_Leaf.png", "Camp/Trees/Bush_Leaf.png");
+        Write(BushKit(4, false, false), "Frozen/Trees/Bush_Teal.png", "Camp/Trees/Bush_Teal.png");
+        Write(BushKit(5, false, true), "Frozen/Trees/Bush_Dark.png", "Camp/Trees/Bush_Dark.png");
+        n += 3;
+        string sh = Res + "Shared/Cliff/";
+        Write(Frosted(Load(sh + "Cliff_Face.png"), true), "Frozen/Cliff/Cliff_Face.png", "Shared/Cliff/Cliff_Face.png");
+        Write(Frosted(Load(sh + "Cave_Mouth.png"), true), "Frozen/Cliff/Cave_Mouth.png", "Shared/Cliff/Cave_Mouth.png");
+        int[] vines = { 7, 11, 14, 17 };
+        for (int i = 0; i < 4; i++) Write(Icicle(vines[i]), "Frozen/Cliff/Vine_" + i + ".png", "Shared/Cliff/Vine_" + i + ".png");
+        Write(FallStrip(6, 20, 48), "Frozen/Cliff/Waterfall.png", "Shared/Cliff/Waterfall.png");
+        Write(FoamStrip(), "Frozen/Cliff/Waterfall_Foam.png", "Shared/Cliff/Waterfall_Foam.png");
+        n += 8;
+
+        // manifest: Camp rows moved to Frozen (props dropped), the cliff rows pointed at the ice versions
+        var o = new System.Text.StringBuilder();
+        foreach (var line in File.ReadAllLines(Res + "Camp_ArtKit_Manifest.txt"))
+        {
+            if (line.StartsWith("Camp/Props/")) continue;
+            string l = line.StartsWith("Camp/") ? "Frozen/" + line.Substring(5) : line;
+            if (l.StartsWith("Shared/Cliff/")) l = "Frozen/Cliff/" + l.Substring(13);
+            o.Append(l).Append((char)10);
+        }
+        File.WriteAllText(Res + "Frozen_ArtKit_Manifest.txt", o.ToString());
+        UnityEditor.AssetDatabase.ImportAsset("Assets/Resources/World/OutdoorMaps/Frozen_ArtKit_Manifest.txt");
+        return "wrote " + n + " sprites + manifest";
+    }
 }

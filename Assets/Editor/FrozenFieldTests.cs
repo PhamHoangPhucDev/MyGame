@@ -11,6 +11,7 @@ namespace GameplayPrototype
             TropicalUnchanged();
             FrozenRow();
             LockTextPerRegion();
+            FrozenMapPaths();
             string[] flags = { "explore.secret.frost_t1", "explore.done.frost_test", "title.frost_test" };
             string idolKey = WorldCatalog.SavePrefix + "home.stock.trop_idol";
             string statueKey = WorldCatalog.SavePrefix + "home.stock.frost_statue";
@@ -117,6 +118,14 @@ namespace GameplayPrototype
             Check(ExploreRegion.MobTint("Frozen", "Elite Gobrider Lv.6", false) == new Color(0.86f, 0.94f, 1f, 1f), "rider tint");
             Check(ExploreRegion.MobTint("Frozen", "Satyr Lv.3", true) == Color.white, "boss untinted");
             Check(string.IsNullOrEmpty(ExploreRegions.ForMap("Nowhere").regionId), "unknown map");
+        }
+
+        static void FrozenMapPaths()
+        {
+            var d = OutdoorMaps.Find("Frozen");
+            Check(d.regionId == "region_frozen" && Resources.Load<TextAsset>(d.layoutRes) != null, "frozen layout loads");
+            Check(Resources.Load<TextAsset>(d.manifestRes) != null, "frozen manifest loads");
+            Check(WorldFoundation.FindField("zone_field_frozen").layoutMap == "Frozen", "field points at layout");
         }
 
         static void LockTextPerRegion()

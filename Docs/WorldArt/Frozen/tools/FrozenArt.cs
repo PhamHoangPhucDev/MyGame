@@ -629,4 +629,255 @@ public static class FrozenArt
         dst.SaveAndReimport();
         return "ok " + (Resources.Load<Sprite>("World/HomeDistrict/Garden/DC_FrostStatue") != null);
     }
+
+    // ---------- frost boss ----------
+    static readonly Color32 FE = C(140, 236, 255), FGlow = C(236, 255, 255), FInk = C(24, 30, 52), FMouth = C(20, 40, 70);
+
+    static void Oval(Img img, int cx, int cy, int rx, int ry, Func<int, int, Color32> paint)
+    {
+        for (int y = -ry; y <= ry; y++)
+        for (int x = -rx; x <= rx; x++)
+            if ((x * x) / (double)(rx * rx) + (y * y) / (double)(ry * ry) <= 1.0) img.Set(cx + x, cy + y, paint(x, y));
+    }
+
+    static void Box(Img img, int x0, int y0, int x1, int y1, Func<int, int, Color32> paint)
+    {
+        for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) img.Set(x, y, paint(x, y));
+    }
+
+    static Img Ink(Img src, Color32 ink)
+    {
+        var o = new Img(src.w, src.h);
+        o.Blit(src, 0, 0);
+        for (int y = 0; y < o.h; y++)
+        for (int x = 0; x < o.w; x++)
+        {
+            if (src.Get(x, y).a != 0) continue;
+            if (src.Get(x - 1, y).a != 0 || src.Get(x + 1, y).a != 0 || src.Get(x, y - 1).a != 0 || src.Get(x, y + 1).a != 0) o.Set(x, y, ink);
+        }
+        return o;
+    }
+
+    static Img Darken(Img src, float k)
+    {
+        var o = new Img(src.w, src.h);
+        for (int i = 0; i < src.p.Length; i++)
+        {
+            var c = src.p[i];
+            if (c.a == 0) continue;
+            o.p[i] = new Color32((byte)(c.r * k), (byte)(c.g * k), (byte)(c.b * k), c.a);
+        }
+        return o;
+    }
+
+    static void BlendBlit(Img dst, Img src, int ox, int oy)
+    {
+        for (int y = 0; y < src.h; y++)
+        for (int x = 0; x < src.w; x++)
+        {
+            var c = src.p[y * src.w + x];
+            if (c.a == 0) continue;
+            var b = dst.Get(ox + x, oy + y);
+            float a = c.a / 255f;
+            dst.Set(ox + x, oy + y, new Color32((byte)(c.r * a + b.r * (1 - a)), (byte)(c.g * a + b.g * (1 - a)), (byte)(c.b * a + b.b * (1 - a)), 255));
+        }
+    }
+
+    /// <summary>One pose of the Frost Colossus. Same fields as the Vine Warden pose so its frame lists carry over.</summary>
+    sealed class Pose
+    {
+        public int view;            // 0 down, 1 up, 2 side (faces left)
+        public int bob;
+        public int liftA, liftB;
+        public int strideA, strideB;
+        public int[] fistA = { 12, 48 }, fistB = { 52, 48 };
+        public bool fistsFront;
+        public int eyes = 0;        // -1 none, 0 normal, 1 blazing
+        public bool mouthOpen;
+        public float flash;
+        public int lean;
+        public int droop;
+        public int split;
+        public bool rubble;
+    }
+
+    // faceted ice: light from the top left, with diagonal facet seams
+    static Color32 Facet(int x, int y, int cx, int cy, int rx, int ry)
+    {
+        double nx = (x - cx) / (double)rx, ny = (y - cy) / (double)ry;
+        double l = -0.6 * nx - 0.8 * ny + ((((x + 2 * y) % 9) + 9) % 9 == 0 ? 0.35 : 0) + ((((2 * x - y) % 13) + 13) % 13 == 0 ? -0.3 : 0);
+        return l > 0.8 ? I3 : l > 0.3 ? I2 : l > -0.25 ? I1 : l > -0.7 ? I0 : C(44, 82, 132);
+    }
+
+    static Color32 Stone(int x, int y, int cx, int cy, int rx, int ry)
+    {
+        double nx = (x - cx) / (double)rx, ny = (y - cy) / (double)ry;
+        double l = -0.6 * nx - 0.8 * ny;
+        return l > 0.5 ? K3 : l > 0.0 ? K2 : l > -0.5 ? K1 : K0;
+    }
+
+    static void Spike(Img img, int bx, int by, int h, int half, int lean)
+    {
+        for (int k = 0; k < h; k++)
+        {
+            int w = half - half * k / h;
+            int x0 = bx + lean * k / h;
+            for (int dx = -w; dx <= w; dx++) img.Set(x0 + dx, by - k, dx < 0 ? I3 : dx == 0 ? I2 : I1);
+        }
+        img.Set(bx + lean, by - h, Spark);
+    }
+
+    // a square ice gauntlet
+    static void Fist(Img img, int cx, int cy)
+    {
+        Box(img, cx - 5, cy - 5, cx + 5, cy + 4, (x, y) => Facet(x, y, cx, cy, 6, 5));
+        Box(img, cx - 5, cy + 5, cx + 5, cy + 5, (x, y) => I0);
+        for (int x = cx - 3; x <= cx + 3; x += 3) img.Set(x, cy + 1, I0);
+    }
+
+    static void ArmLine(Img img, int x0, int y0, int x1, int y1)
+    {
+        int n = Math.Max(1, Math.Max(Math.Abs(x1 - x0), Math.Abs(y1 - y0)));
+        bool steep = Math.Abs(y1 - y0) >= Math.Abs(x1 - x0);
+        for (int k = 0; k <= n; k++)
+        {
+            int x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n;
+            for (int w = -3; w <= 3; w++)
+            {
+                Color32 c = w <= -2 ? K2 : w >= 2 ? K0 : K1;
+                if (k % 6 == 3 && Math.Abs(w) < 3) c = I2; // frost rings around the stone arm
+                if (steep) img.Set(x + w, y, c); else img.Set(x, y + w, c);
+            }
+        }
+    }
+
+    static void ColossusArm(Img img, int sx, int sy, int[] fist)
+    {
+        ArmLine(img, sx, sy + 3, fist[0], fist[1] - 3);
+        Fist(img, fist[0], fist[1]);
+        // shoulder pauldron: an ice block with a spike
+        Oval(img, sx, sy, 7, 6, (x, y) => Facet(sx + x, sy + y, sx, sy, 7, 6));
+        Spike(img, sx + (sx < 32 ? -2 : 2), sy - 4, 9, 3, sx < 32 ? -3 : 3);
+        for (int x = sx - 5; x <= sx + 5; x++) if (img.Get(x, sy - 5).a != 0) img.Set(x, sy - 5, N3);
+    }
+
+    static void CLegs(Img img, Pose p)
+    {
+        if (p.view == 2)
+        {
+            Box(img, 33 + p.strideB, 50, 40 + p.strideB, 59 - p.liftB, (x, y) => y >= 57 - p.liftB ? I1 : K0);
+            Box(img, 24 + p.strideA, 50, 31 + p.strideA, 59 - p.liftA, (x, y) => y >= 57 - p.liftA ? I2 : x < 27 + p.strideA ? K2 : K1);
+            return;
+        }
+        Box(img, 20, 50, 29, 59 - p.liftA, (x, y) => y >= 57 - p.liftA ? (x < 24 ? I3 : I1) : x < 23 ? K2 : x < 27 ? K1 : K0);
+        Box(img, 35, 50, 44, 59 - p.liftB, (x, y) => y >= 57 - p.liftB ? (x < 39 ? I2 : I1) : x < 38 ? K1 : K0);
+    }
+
+    static void CFace(Img body, Pose p, int b, int tx)
+    {
+        Color32 eye = p.eyes > 0 ? FGlow : FE;
+        if (p.view == 1)
+        {
+            // back: a ridge of crystals down the spine
+            for (int k = 0; k < 4; k++) Spike(body, tx + (k % 2 == 0 ? -1 : 1), 32 + b + k * 5, 7, 3, k % 2 == 0 ? -2 : 2);
+            return;
+        }
+        bool side = p.view == 2;
+        int hx = side ? tx - 6 : tx;
+        // head: a dark stone block set into the ice shoulders
+        Box(body, hx - 8, 24 + b, hx + 8, 37 + b, (x, y) => Stone(x, y, hx, 30 + b, 9, 7));
+        // heavy angled brow
+        for (int x = hx - 8; x <= hx + 8; x++) { int d = Math.Abs(x - hx); body.Set(x, 28 + b + (d < 3 ? 1 : 0), I3); body.Set(x, 29 + b + (d < 3 ? 1 : 0), FInk); }
+        foreach (int ex in side ? new[] { hx - 6 } : new[] { hx - 6, hx + 2 })
+        {
+            Box(body, ex, 31 + b, ex + 4, 33 + b, (x, y) => FInk);
+            if (p.eyes >= 0) { Box(body, ex + 1, 31 + b, ex + 3, 32 + b, (x, y) => eye); body.Set(ex + 1, 31 + b, FGlow); }
+        }
+        // jaw with icicle teeth
+        int m0 = side ? hx - 8 : hx - 6, m1 = side ? hx + 1 : hx + 6;
+        Box(body, m0, 35 + b, m1, 38 + b + (p.mouthOpen ? 2 : 0), (x, y) => FMouth);
+        for (int x = m0; x <= m1; x++) { if ((x & 1) == 0) body.Set(x, 35 + b, I3); if ((x & 1) == 1 && p.mouthOpen) body.Set(x, 39 + b, I2); }
+        // horns: two crystals off the head
+        if (side) Spike(body, hx + 4, 24 + b, 10, 2, 4);
+        else { Spike(body, hx - 6, 24 + b, 9, 2, -3); Spike(body, hx + 6, 24 + b, 9, 2, 3); }
+    }
+
+    static Img ColossusBody(Pose p)
+    {
+        var body = new Img(64, 64);
+        int b = p.bob;
+        if (p.rubble)
+        {
+            foreach (var r in new[] { new[] { 22, 54, 9, 6 }, new[] { 41, 55, 10, 5 }, new[] { 31, 49, 9, 6 }, new[] { 13, 57, 4, 3 }, new[] { 51, 57, 4, 3 } })
+                Oval(body, r[0], r[1], r[2], r[3], (x, y) => Facet(r[0] + x, r[1] + y, r[0], r[1], r[2], r[3]));
+            Spike(body, 26, 47, 8, 3, -2); Spike(body, 37, 48, 7, 2, 3);
+            Box(body, 27, 50, 35, 54, (x, y) => Stone(x, y, 31, 52, 5, 3));
+            return Ink(body, FInk);
+        }
+        bool side = p.view == 2;
+        int tx = side ? 30 : 32, rx = side ? 13 : 17;
+        var back = new Img(64, 64);
+        if (side) ColossusArm(back, 38, 30 + b, p.fistB);
+        CLegs(body, p);
+        if (!side && !p.fistsFront) { ColossusArm(body, 13, 31 + b, p.fistA); ColossusArm(body, 51, 31 + b, p.fistB); }
+        if (p.view == 1 && p.fistsFront) { ColossusArm(body, 13, 31 + b, p.fistA); ColossusArm(body, 51, 31 + b, p.fistB); }
+        // torso: a broad faceted ice chest, split for death
+        Func<int, int, Color32> chest = (x, y) => Facet(tx + x, 40 + b + y, tx, 40 + b, rx, 13);
+        if (p.split > 0)
+        {
+            Oval(body, tx - p.split, 40 + b, rx, 13, (x, y) => x > 0 ? Clear : chest(x, y));
+            Oval(body, tx + p.split, 40 + b + p.split / 2, rx, 13, (x, y) => x <= 0 ? Clear : chest(x, y));
+        }
+        else Oval(body, tx, 40 + b, rx, 13, chest);
+        // snow lying on the shoulders
+        for (int x = tx - rx + 3; x <= tx + rx - 3; x++)
+            for (int y = 26 + b; y < 34 + b; y++)
+                if (body.Get(x, y).a != 0 && body.Get(x, y - 1).a == 0) { body.Set(x, y, N3); if (H(x, y, 71) > 0.4) body.Set(x, y + 1, N2); }
+        // a frozen core glowing in the chest (down view only)
+        if (p.view == 0) { Oval(body, tx, 45 + b, 3, 3, (x, y) => x * x + y * y <= 2 ? FGlow : FE); }
+        CFace(body, p, b, tx);
+        if (side) ColossusArm(body, 35, 32 + b, p.fistA);
+        else if (p.fistsFront && p.view == 0) { ColossusArm(body, 13, 31 + b, p.fistA); ColossusArm(body, 51, 31 + b, p.fistB); }
+        var all = new Img(64, 64);
+        all.Blit(Darken(back, 0.72f), 0, 0);
+        all.Blit(body, 0, 0);
+        var inked = Ink(all, FInk);
+        if (p.flash > 0)
+            for (int k = 0; k < inked.p.Length; k++)
+            {
+                var c = inked.p[k];
+                if (c.a == 0) continue;
+                inked.p[k] = new Color32((byte)(c.r + (255 - c.r) * p.flash), (byte)(c.g + (255 - c.g) * p.flash), (byte)(c.b + (255 - c.b) * p.flash), c.a);
+            }
+        if (p.lean != 0) { var sh = new Img(64, 64); sh.Blit(inked, p.lean, 0); inked = sh; }
+        return inked;
+    }
+
+    static Img ColossusCell(Pose p)
+    {
+        var cell = new Img(64, 64);
+        Oval(cell, 32, 60, p.rubble ? 20 : 17, 3, (x, y) => new Color32(30, 50, 90, 80));
+        cell.Blit(ColossusBody(p), 0, 0);
+        return cell;
+    }
+
+    public static string BossCandidate()
+    {
+        var poses = new[]
+        {
+            new Pose { view = 0 },
+            new Pose { view = 1 },
+            new Pose { view = 2, fistA = new[] { 32, 49 }, fistB = new[] { 42, 47 } },
+            new Pose { view = 0, fistA = new[] { 16, 8 }, fistB = new[] { 48, 8 }, eyes = 1, mouthOpen = true },
+        };
+        var warden = Load("D:/My Doc You/Game01/My project/Assets/Art/Rebuild/R2C/Monsters/VineWarden/VineWarden_Sheet.png");
+        var sheet = new Img(16 + 5 * 72, 84);
+        for (int y = 0; y < sheet.h; y++) for (int x = 0; x < sheet.w; x++) sheet.p[y * sheet.w + x] = Snow(x, y);
+        for (int i = 0; i < poses.Length; i++) BlendBlit(sheet, ColossusCell(poses[i]), 8 + i * 72, 12);
+        // the Vine Warden at the same scale, for comparison
+        var w = new Img(64, 64); for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) w.p[y * 64 + x] = warden.Get(x, y);
+        BlendBlit(sheet, w, 8 + 4 * 72, 12);
+        sheet.Save(Out + "boss_candidate_v1.png", 4);
+        return "ok";
+    }
 }

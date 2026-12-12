@@ -70,6 +70,8 @@ namespace GameplayPrototype
             var map = root.AddComponent<CampMap>();
             map._def = def;
             map.Build(true);
+            // The cliff face is art only: one edge along its foot keeps the hero on the ground.
+            root.AddComponent<EdgeCollider2D>().points = CliffPoints(map._base, map.W);
             _live = map;
             if (def.id == "Camp") HideOldCamp();
             if (!string.IsNullOrEmpty(def.regionId))
@@ -88,6 +90,15 @@ namespace GameplayPrototype
                 var rb = hero.GetComponent<Rigidbody2D>();
                 if (rb != null) rb.linearVelocity = Vector2.zero;
             }
+        }
+
+        /// <summary>World points along the cliff foot (pixel rows in foot), left edge to right edge.</summary>
+        public static Vector2[] CliffPoints(int[] foot, int width)
+        {
+            var pts = new List<Vector2>();
+            for (int x = 0; x < width; x += 8) pts.Add(new Vector2(x / Ppu, -foot[x] / Ppu));
+            pts.Add(new Vector2(width / Ppu, -foot[width - 1] / Ppu));
+            return pts.ToArray();
         }
 
         public static void Hide()

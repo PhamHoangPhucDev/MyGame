@@ -13,6 +13,7 @@ namespace GameplayPrototype
             BossRosterRow();
             MobTints();
             LockedFieldRefused();
+            CliffFence();
             string[] flags = { "explore.secret.trop_t1", "explore.secret.trop_t2", "explore.done.trop_test", "explore.done.trop_empty", "explore.bossgear.trop_test",
                 "title.trop_test", WorldFoundation.FieldChestFlag("trop_tc"), WorldFoundation.FieldChestFlag("trop_tc2") };
             string stockKey = WorldCatalog.SavePrefix + "home.stock.trop_idol";
@@ -81,6 +82,17 @@ namespace GameplayPrototype
             Check(def.telegraph != null && def.telegraph.Length == 6 && def.crack != null && def.slamDamage > 0, "boss slam art");
             var goblin = System.Array.Find(roster.monsters, m => m != null && m.label != null && m.label.StartsWith("Goblin Lv"));
             Check(goblin != null, "goblin row kept");
+        }
+
+        static void CliffFence()
+        {
+            var foot = new int[40];
+            for (int i = 0; i < foot.Length; i++) foot[i] = 80 + i;
+            var pts = CampMap.CliffPoints(foot, foot.Length);
+            Check(pts.Length >= 2 && pts[0] == new Vector2(0f, -5f), "fence starts at the left cliff foot");
+            var last = pts[pts.Length - 1];
+            Check(Mathf.Approximately(last.x, 40f / 16f) && Mathf.Approximately(last.y, -119f / 16f), "fence ends at the right edge");
+            for (int i = 1; i < pts.Length; i++) Check(pts[i].x > pts[i - 1].x, "fence runs left to right");
         }
 
         static void LockedFieldRefused()

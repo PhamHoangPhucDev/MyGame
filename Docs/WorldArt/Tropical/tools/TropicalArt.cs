@@ -972,6 +972,42 @@ public static class TropicalArt
         }
     }
 
+    // ---- Warden Charm item icon (16x16) ------------------------------------------------------
+    static Img CharmIcon()
+    {
+        var img = new Img(16, 16);
+        Color32 GoldL = C(250, 214, 120), Gold = C(214, 160, 64), GoldD = C(150, 100, 40);
+        // cord loop
+        foreach (var p in new[] { (6, 1, 0), (7, 1, 0), (8, 1, 0), (9, 1, 1), (5, 2, 0), (10, 2, 1), (5, 3, 1), (10, 3, 2), (6, 4, 1), (9, 4, 2) })
+            img.Set(p.Item1, p.Item2, p.Item3 == 0 ? GoldL : p.Item3 == 1 ? Gold : GoldD);
+        // stone face, lit from the top left
+        Oval(img, 8, 9, 4, 5, (x, y) => x + y < -4 ? SH : x + y < 0 ? SL : x + y < 4 ? SM : SD);
+        // warden eye
+        img.Set(7, 8, WE); img.Set(8, 8, WGlow); img.Set(9, 8, WE); img.Set(8, 7, WE); img.Set(8, 9, WE);
+        // vine wrap with a leaf
+        foreach (var p in new[] { (4, 10), (5, 11), (6, 12), (7, 12), (8, 12), (9, 11), (10, 11), (11, 10), (12, 9) }) img.Set(p.Item1, p.Item2, Vine);
+        img.Set(6, 13, VineD); img.Set(9, 12, VineD);
+        img.Set(12, 8, VineL); img.Set(13, 7, VineL); img.Set(12, 7, Vine);
+        return Ink(img, WInk);
+    }
+
+    public static string CharmArt()
+    {
+        string asset = "Assets/Art/UI/Game01/Icons/Items/UI_Item_WardenCharm.png";
+        CharmIcon().Save(Path.GetFullPath(asset), 1);
+        CharmIcon().Save(Path.GetFullPath("Docs/WorldArt/Tropical/charm_icon_preview.png"), 12);
+        UnityEditor.AssetDatabase.ImportAsset(asset, UnityEditor.ImportAssetOptions.ForceSynchronousImport);
+        var src = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath("Assets/Art/UI/Game01/Icons/Items/UI_Item_MysteryPetEgg.png");
+        var dst = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(asset);
+        if (src == null || dst == null) throw new Exception("importer missing UI_Item_WardenCharm");
+        var st = new UnityEditor.TextureImporterSettings();
+        src.ReadTextureSettings(st);
+        dst.SetTextureSettings(st);
+        dst.SetPlatformTextureSettings(src.GetDefaultPlatformTextureSettings());
+        dst.SaveAndReimport();
+        return "ok " + (UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Sprite>(asset) != null);
+    }
+
     public static string BossCandidate()
     {
         string mon = "Assets/Art/Rebuild/R2C/Monsters/";

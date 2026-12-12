@@ -234,6 +234,8 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: ab3e4b9a6f635e24f8008a635688abdc, type: 3}
   - name: UI_Item_TreeSap
     sprite: {fileID: 21300000, guid: ca103122da7134a49bcad0f0b136b2ad, type: 3}
+  - name: UI_Item_WardenCharm
+    sprite: {fileID: 21300000, guid: d5407c936bef751418404ed2f829cd8a, type: 3}
   - name: UI_Item_Wood
     sprite: {fileID: 21300000, guid: 6865f138b809db84386866440b20ee97, type: 3}
   - name: UI_Joystick_Base

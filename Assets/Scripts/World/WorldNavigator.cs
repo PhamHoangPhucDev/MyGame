@@ -255,6 +255,11 @@ namespace GameplayPrototype
                 Show(WorldZone.Hub);
                 return;
             }
+            if (!WorldFoundation.FieldUnlocked(map.regionId))
+            {
+                Flash(ExploreRegion.LockText());
+                return;
+            }
             if (!string.IsNullOrEmpty(map.layoutMap))
             {
                 EnterOutdoorMap(map.layoutMap, WorldZone.Field, map.zoneId, map.name);

@@ -981,12 +981,17 @@ namespace GameplayPrototype
             Begin(string.IsNullOrEmpty(map.name) ? "FIELD" : map.name);
             if (_win == null || _win.body == null) return;
             string regionId = map.regionId;
-            var stops = new (string label, string icon, System.Action go)[]
+            var stops = new System.Collections.Generic.List<(string label, string icon, System.Action go)>();
+            if (!WorldFoundation.FieldUnlocked(regionId))
+                stops.Add(("LOCKED", "UI_Icon_WorldMap", () => nav.Flash(ExploreRegion.LockText())));
+            else
             {
-                ("ENTER", "UI_Icon_WorldMap", () => nav.ShowField(zoneId)),
-                ("BACK", "UI_Icon_Housing", () => ShowRegion(nav, regionId)),
-            };
-            LayStops(stops);
+                stops.Add(("ENTER", "UI_Icon_WorldMap", () => nav.ShowField(zoneId)));
+                string secrets = string.IsNullOrEmpty(map.layoutMap) ? "" : ExploreRegion.CounterFor(map.layoutMap);
+                if (secrets.Length > 0) stops.Add((secrets, "UI_Icon_WorldMap", () => nav.ShowField(zoneId)));
+            }
+            stops.Add(("BACK", "UI_Icon_Housing", () => ShowRegion(nav, regionId)));
+            LayStops(stops.ToArray());
             LastResult = map.name;
         }
 

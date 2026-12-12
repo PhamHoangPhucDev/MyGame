@@ -97,6 +97,22 @@ namespace GameplayPrototype
             return Color.white;
         }
 
+        /// <summary>Why a locked exploration field refuses entry.</summary>
+        public static string LockText()
+        {
+            if (Loc.Current == Lang.EN) return "CLEAR GOBLIN CAMP STAGE 5";
+            return Loc.ViAccents ? "CẦN QUA ẢI 5 GOBLIN CAMP" : Loc.Plain("CẦN QUA ẢI 5 GOBLIN CAMP");
+        }
+
+        /// <summary>"BÍ MẬT x/10" for an outdoor map that has secrets, empty otherwise.</summary>
+        public static string CounterFor(string mapId)
+        {
+            var def = OutdoorMaps.Find(mapId);
+            if (string.IsNullOrEmpty(def.regionId)) return "";
+            var data = ExploreLayout.Parse(Resources.Load<TextAsset>(def.layoutRes)?.text);
+            return data.secrets.Count == 0 ? "" : CounterText(ExploreLedger.FoundCount(data.secrets), data.secrets.Count);
+        }
+
         void OnDestroy()
         {
             if (Live == this) Live = null;

@@ -12,6 +12,7 @@ namespace GameplayPrototype
             BossGearRow();
             BossRosterRow();
             MobTints();
+            LockedFieldRefused();
             string[] flags = { "explore.secret.trop_t1", "explore.secret.trop_t2", "explore.done.trop_test", "explore.done.trop_empty", "explore.bossgear.trop_test",
                 "title.trop_test", WorldFoundation.FieldChestFlag("trop_tc"), WorldFoundation.FieldChestFlag("trop_tc2") };
             string stockKey = WorldCatalog.SavePrefix + "home.stock.trop_idol";
@@ -80,6 +81,23 @@ namespace GameplayPrototype
             Check(def.telegraph != null && def.telegraph.Length == 6 && def.crack != null && def.slamDamage > 0, "boss slam art");
             var goblin = System.Array.Find(roster.monsters, m => m != null && m.label != null && m.label.StartsWith("Goblin Lv"));
             Check(goblin != null, "goblin row kept");
+        }
+
+        static void LockedFieldRefused()
+        {
+            int was = DungeonProgress.Cleared(WorldFoundation.GoblinCampDungeon);
+            try
+            {
+                Check(DungeonCatalog.Dungeons[WorldFoundation.GoblinCampDungeon].id == "goblin_camp", "goblin camp index");
+                DungeonProgress.SetCleared(WorldFoundation.GoblinCampDungeon, 4);
+                Check(!WorldFoundation.FieldUnlocked("region_tropical"), "locked at 4");
+                Check(WorldFoundation.FieldUnlocked("region_frozen"), "others always");
+                DungeonProgress.SetCleared(WorldFoundation.GoblinCampDungeon, 5);
+                Check(WorldFoundation.FieldUnlocked("region_tropical"), "open at 5");
+                Check(!WorldFoundation.FieldUnlocked("region_nowhere"), "unknown region stays shut");
+                Check(ExploreRegion.CounterFor("Tropical").EndsWith("/10") && ExploreRegion.CounterFor("Camp") == "", "map page counter");
+            }
+            finally { DungeonProgress.SetCleared(WorldFoundation.GoblinCampDungeon, was); }
         }
 
         static void MobTints()

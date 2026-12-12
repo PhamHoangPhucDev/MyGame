@@ -202,7 +202,7 @@ namespace GameplayPrototype
         {
             new RegionRecord { id = "region_volcanic", name = "VOLCANIC FIELD", biomeId = "biome_lava", unlock = "always" },
             new RegionRecord { id = "region_frozen", name = "FROZEN FIELD", biomeId = "biome_frozen", unlock = "always" },
-            new RegionRecord { id = "region_tropical", name = "TROPICAL FIELD", biomeId = "biome_tropical", unlock = "always" },
+            new RegionRecord { id = "region_tropical", name = "TROPICAL FIELD", biomeId = "biome_tropical", unlock = UnlockGoblinCamp },
             new RegionRecord { id = "region_aquatic", name = "AQUATIC FIELD", biomeId = "biome_water", unlock = "always" },
             new RegionRecord { id = "region_sky", name = "SKY FIELD", biomeId = "biome_sky", unlock = "always" }
         };
@@ -390,6 +390,19 @@ namespace GameplayPrototype
                 boundsMax = map.origin + map.boundsHalf
             };
             return true;
+        }
+
+        /// <summary>DungeonCatalog.Dungeons index of Goblin Camp.</summary>
+        public const int GoblinCampDungeon = 0;
+        public const string UnlockGoblinCamp = "goblin_camp_clear";
+
+        /// <summary>"always" is open; "goblin_camp_clear" needs Goblin Camp stage 5; unknown regions stay shut.</summary>
+        public static bool FieldUnlocked(string regionId)
+        {
+            var region = FindFieldRegion(regionId);
+            if (string.IsNullOrEmpty(region.id)) return false;
+            if (region.unlock == UnlockGoblinCamp) return DungeonProgress.StageCleared(GoblinCampDungeon, 5);
+            return region.unlock == "always";
         }
 
         public static string FieldChestFlag(string chestId) => "field.chest." + chestId;

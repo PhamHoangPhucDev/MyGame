@@ -8,6 +8,7 @@ namespace GameplayPrototype
         static string SecretFlag(string secretId) => "explore.secret." + secretId;
         static string DoneFlag(string regionId) => "explore.done." + regionId;
         static string GearFlag(string regionId) => "explore.bossgear." + regionId;
+        static string DownFlag(string regionId) => "explore.bossdown." + regionId;
 
         public static bool IsFound(string secretId) => WorldFlags.Get(SecretFlag(secretId)) == 1;
 
@@ -38,6 +39,12 @@ namespace GameplayPrototype
             WorldFlags.Set(DoneFlag(regionId), 1);
             return true;
         }
+
+        /// <summary>Records that the region boss fell, whether or not its gear fit in the bag.</summary>
+        public static void MarkBossDown(string regionId) => WorldFlags.Set(DownFlag(regionId), 1);
+
+        /// <summary>The boss fell at least once; saves from before the down flag count the claimed gear.</summary>
+        public static bool IsBossDown(string regionId) => WorldFlags.Get(DownFlag(regionId)) == 1 || IsBossGearClaimed(regionId);
 
         /// <summary>True only on the first boss kill of a region.</summary>
         public static bool IsBossGearClaimed(string regionId) => WorldFlags.Get(GearFlag(regionId)) == 1;

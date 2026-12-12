@@ -73,7 +73,9 @@ namespace GameplayPrototype
         public bool BossDefeated()
         {
             var boss = Data.boss;
-            if (!boss.present || string.IsNullOrEmpty(boss.gearId)) return false;
+            if (!boss.present) return false;
+            ExploreLedger.MarkBossDown(RegionId);
+            if (string.IsNullOrEmpty(boss.gearId)) return false;
             if (ExploreLedger.IsBossGearClaimed(RegionId)) return false;
             int cap = WorldContent.StackLimit(boss.gearId);
             if (cap <= 0 || WorldSave.GetQty(boss.gearId) >= cap)

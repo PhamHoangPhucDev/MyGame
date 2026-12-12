@@ -110,7 +110,7 @@ namespace GameplayPrototype
                 Check(DungeonCatalog.Dungeons[WorldFoundation.GoblinCampDungeon].id == "goblin_camp", "goblin camp index");
                 DungeonProgress.SetCleared(WorldFoundation.GoblinCampDungeon, 4);
                 Check(!WorldFoundation.FieldUnlocked("region_tropical"), "locked at 4");
-                Check(WorldFoundation.FieldUnlocked("region_frozen"), "others always");
+                Check(WorldFoundation.FieldUnlocked("region_volcanic"), "others always");
                 DungeonProgress.SetCleared(WorldFoundation.GoblinCampDungeon, 5);
                 Check(WorldFoundation.FieldUnlocked("region_tropical"), "open at 5");
                 Check(!WorldFoundation.FieldUnlocked("region_nowhere"), "unknown region stays shut");

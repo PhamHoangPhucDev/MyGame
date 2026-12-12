@@ -28,7 +28,75 @@ namespace GameplayPrototype
                 if (hadStatue) PlayerPrefs.SetInt(statueKey, statue); else PlayerPrefs.DeleteKey(statueKey);
                 PlayerPrefs.Save();
             }
+            string[] boss = { "explore.bossdown.region_tropical", "explore.bossgear.region_tropical" };
+            var kept = Keep(boss);
+            const string charm = "trop_warden_charm";
+            int charms = WorldSave.GetQty(charm);
+            try
+            {
+                ClearFlags(boss);
+                FrozenLockedUntilWarden();
+                ClearFlags(boss);
+                FullBagKillStillOpens();
+                ClearFlags(boss);
+                LegacyCharmOpens();
+            }
+            finally
+            {
+                Put(kept);
+                int now = WorldSave.GetQty(charm);
+                if (now > charms) WorldSave.RemoveItem(charm, now - charms);
+                else if (now < charms) WorldSave.AddItem(charm, charms - now);
+            }
             return "PASS";
+        }
+
+        static void FrozenLockedUntilWarden()
+        {
+            Check(WorldFoundation.FindFieldRegion("region_frozen").unlock == WorldFoundation.UnlockVineWarden, "frozen unlock rule");
+            Check(!WorldFoundation.FieldUnlocked("region_frozen"), "locked before warden");
+            ExploreLedger.MarkBossDown("region_tropical");
+            Check(WorldFoundation.FieldUnlocked("region_frozen"), "open after warden");
+        }
+
+        static void FullBagKillStillOpens()
+        {
+            const string charm = "trop_warden_charm";
+            if (WorldSave.GetQty(charm) < 1) WorldSave.AddItem(charm, 1);
+            var data = new ExploreLayoutData();
+            data.boss = new ExploreBossSpec { mob = "Vine Warden", lv = 6, gearId = charm, present = true };
+            var root = new GameObject("FrozenTestBoss");
+            try
+            {
+                var region = ExploreRegion.Install("region_tropical", data, root.transform);
+                Check(!region.BossDefeated(), "no charm when full");
+                Check(ExploreLedger.IsBossDown("region_tropical") && !ExploreLedger.IsBossGearClaimed("region_tropical"), "down but not claimed");
+                Check(WorldFoundation.FieldUnlocked("region_frozen"), "full-bag kill opens frozen");
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        static void LegacyCharmOpens()
+        {
+            ExploreLedger.TryClaimBossGear("region_tropical");
+            Check(ExploreLedger.IsBossDown("region_tropical") && WorldFoundation.FieldUnlocked("region_frozen"), "legacy charm opens");
+        }
+
+        static (string key, bool had, int value)[] Keep(string[] ids)
+        {
+            var list = new (string, bool, int)[ids.Length];
+            for (int i = 0; i < ids.Length; i++)
+            {
+                string k = WorldCatalog.SavePrefix + "flag." + ids[i];
+                list[i] = (k, PlayerPrefs.HasKey(k), PlayerPrefs.GetInt(k, 0));
+            }
+            return list;
+        }
+
+        static void Put((string key, bool had, int value)[] kept)
+        {
+            foreach (var k in kept) { if (k.had) PlayerPrefs.SetInt(k.key, k.value); else PlayerPrefs.DeleteKey(k.key); }
+            PlayerPrefs.Save();
         }
 
         static void TropicalUnchanged()

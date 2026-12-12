@@ -86,7 +86,9 @@ namespace GameplayPrototype
                     _seenAspect = aspect.ActiveId;
                     var follow = Camera.main != null ? Camera.main.GetComponent<CameraFollow>() : null;
                     var layout = Layout(Current);
-                    follow?.SetBounds(layout.boundsMin, layout.boundsMax);
+                    // An outdoor map (Camp, Tropical, ...) owns its own bounds; the zone layout is not on screen.
+                    if (CampMap.TryLiveBounds(out var mapMin, out var mapMax)) follow?.SetBounds(mapMin, mapMax);
+                    else follow?.SetBounds(layout.boundsMin, layout.boundsMax);
                 }
             }
             if (Current == WorldZone.None) return;

@@ -14,6 +14,7 @@ namespace GameplayPrototype
             MobTints();
             LockedFieldRefused();
             CliffFence();
+            NoLiveMapBounds();
             string[] flags = { "explore.secret.trop_t1", "explore.secret.trop_t2", "explore.done.trop_test", "explore.done.trop_empty", "explore.bossgear.trop_test",
                 "title.trop_test", WorldFoundation.FieldChestFlag("trop_tc"), WorldFoundation.FieldChestFlag("trop_tc2") };
             string stockKey = WorldCatalog.SavePrefix + "home.stock.trop_idol";
@@ -82,6 +83,12 @@ namespace GameplayPrototype
             Check(def.telegraph != null && def.telegraph.Length == 6 && def.crack != null && def.slamDamage > 0, "boss slam art");
             var goblin = System.Array.Find(roster.monsters, m => m != null && m.label != null && m.label.StartsWith("Goblin Lv"));
             Check(goblin != null, "goblin row kept");
+        }
+
+        static void NoLiveMapBounds()
+        {
+            Check(!CampMap.IsOn, "no outdoor map in edit mode");
+            Check(!CampMap.TryLiveBounds(out _, out _), "no camera bounds without a live map");
         }
 
         static void CliffFence()

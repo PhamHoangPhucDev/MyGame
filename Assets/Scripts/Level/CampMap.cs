@@ -83,13 +83,23 @@ namespace GameplayPrototype
                     map._mobs.Add(new Mob { name = explore.boss.mob, x = explore.boss.px.x, y = explore.boss.px.y, lv = explore.boss.lv, boss = true, leash = 96f });
             }
             var cam = UnityEngine.Object.FindFirstObjectByType<CameraFollow>();
-            if (cam != null) cam.SetBounds(new Vector2(0f, -map.H / Ppu), new Vector2(map.W / Ppu, 0f));
+            if (cam != null && TryLiveBounds(out var camMin, out var camMax)) cam.SetBounds(camMin, camMax);
             if (hero != null)
             {
                 hero.position = new Vector3(_live._portal.x / Ppu, -_live._portal.y / Ppu, hero.position.z);
                 var rb = hero.GetComponent<Rigidbody2D>();
                 if (rb != null) rb.linearVelocity = Vector2.zero;
             }
+        }
+
+        /// <summary>Camera bounds of the outdoor map on screen; false when none is live.</summary>
+        public static bool TryLiveBounds(out Vector2 min, out Vector2 max)
+        {
+            min = max = Vector2.zero;
+            if (_live == null) return false;
+            min = new Vector2(0f, -_live.H / Ppu);
+            max = new Vector2(_live.W / Ppu, 0f);
+            return true;
         }
 
         /// <summary>World points along the cliff foot (pixel rows in foot), left edge to right edge.</summary>

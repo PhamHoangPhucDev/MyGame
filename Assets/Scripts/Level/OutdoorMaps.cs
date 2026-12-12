@@ -1,0 +1,34 @@
+namespace GameplayPrototype
+{
+    /// <summary>Resource paths of one outdoor map built by CampMap from a layout and an art kit manifest.</summary>
+    public struct OutdoorMapDef
+    {
+        public string id;
+        public string layoutRes;
+        public string manifestRes;
+        public string artRoot;
+    }
+
+    public static class OutdoorMaps
+    {
+        const string Root = "World/OutdoorMaps/";
+        static readonly string[] Ids = { "Camp", "Tropical" };
+
+        /// <summary>Paths for a known map id; an unknown id returns an empty def.</summary>
+        public static OutdoorMapDef Find(string id)
+        {
+            for (int i = 0; i < Ids.Length; i++)
+            {
+                if (Ids[i] != id) continue;
+                return new OutdoorMapDef
+                {
+                    id = id,
+                    layoutRes = Root + id + "_Layout",
+                    manifestRes = Root + id + "_ArtKit_Manifest",
+                    artRoot = Root
+                };
+            }
+            return default;
+        }
+    }
+}

@@ -12,11 +12,13 @@ namespace GameplayPrototype
     /// </summary>
     public class CampMap : MonoBehaviour
     {
-        const int W = 1600;
-        const int H = 1120;
-        const int NX = 100;
-        const int NY = 70;
+        // Map size in pixels comes from the layout's "size"; 1600x1120 is the Goblin Forest Camp default.
+        int W = 1600;
+        int H = 1120;
+        int NX = 100;
+        int NY = 70;
         const float Ppu = 16f;
+        OutdoorMapDef _def;
 
         enum Kind : byte { Grass, Dark, Forest, Dirt, Water, Plateau, Cliff }
 
@@ -44,9 +46,9 @@ namespace GameplayPrototype
         readonly List<Ell> _ponds = new List<Ell>();
         readonly List<Bridge> _bridges = new List<Bridge>();
         readonly List<Vector2> _fires = new List<Vector2>();
-        readonly int[] _rim = new int[W];
-        readonly int[] _base = new int[W];
-        readonly byte[] _kind = new byte[NX * NY];
+        int[] _rim;
+        int[] _base;
+        byte[] _kind;
         Color32[] _buf;
         int _props, _missing, _water, _dirt, _dark, _forest;
         string _missingNames = "";
@@ -54,16 +56,24 @@ namespace GameplayPrototype
         Vector2 _secret = new Vector2(1452, 262);
         int _fallX = 1296;
 
-        public static void Show(Transform hero)
+        /// <summary>Id of the outdoor map on screen, or empty.</summary>
+        public static string LiveId => _live != null ? _live._def.id : "";
+
+        public static void Show(Transform hero) => Show(hero, "Camp");
+
+        public static void Show(Transform hero, string mapId)
         {
             Hide();
-            var root = new GameObject("CampMap");
+            var def = OutdoorMaps.Find(mapId);
+            if (string.IsNullOrEmpty(def.id)) def = OutdoorMaps.Find("Camp");
+            var root = new GameObject(def.id == "Camp" ? "CampMap" : def.id + "Map");
             var map = root.AddComponent<CampMap>();
+            map._def = def;
             map.Build(true);
             _live = map;
-            HideOldCamp();
+            if (def.id == "Camp") HideOldCamp();
             var cam = UnityEngine.Object.FindFirstObjectByType<CameraFollow>();
-            if (cam != null) cam.SetBounds(new Vector2(0f, -H / Ppu), new Vector2(W / Ppu, 0f));
+            if (cam != null) cam.SetBounds(new Vector2(0f, -map.H / Ppu), new Vector2(map.W / Ppu, 0f));
             if (hero != null)
             {
                 hero.position = new Vector3(_live._portal.x / Ppu, -_live._portal.y / Ppu, hero.position.z);
@@ -157,17 +167,43 @@ namespace GameplayPrototype
         void Build(bool live)
         {
             var clock = System.Diagnostics.Stopwatch.StartNew();
+            if (string.IsNullOrEmpty(_def.id)) _def = OutdoorMaps.Find("Camp");
+            string layout = Resources.Load<TextAsset>(_def.layoutRes)?.text ?? "";
+            ReadSize(layout);
             LoadArt();
-            Parse(Resources.Load<TextAsset>("World/OutdoorMaps/Camp_Layout")?.text ?? "");
+            Parse(layout);
             BakeGround();
             PlaceProps();
             PlaceExtras();
             if (live) Debug.Log("CampMap " + Report() + " ms=" + clock.ElapsedMilliseconds);
         }
 
+        /// <summary>Reads "size": [w, h] (pixels) and allocates the per-column and per-cell tables.</summary>
+        void ReadSize(string json)
+        {
+            var js = new Js(json);
+            if (!string.IsNullOrEmpty(json) && js.Seek("size"))
+            {
+                js.Eat('[');
+                int w = (int)js.Num();
+                js.Eat(',');
+                int h = (int)js.Num();
+                if (w >= 16 && h >= 16)
+                {
+                    W = w;
+                    H = h;
+                }
+            }
+            NX = W / 16;
+            NY = H / 16;
+            _rim = new int[W];
+            _base = new int[W];
+            _kind = new byte[NX * NY];
+        }
+
         void LoadArt()
         {
-            var csv = Resources.Load<TextAsset>("World/OutdoorMaps/Camp_ArtKit_Manifest");
+            var csv = Resources.Load<TextAsset>(_def.manifestRes);
             if (csv == null) return;
             var lines = csv.text.Split('\n');
             for (int i = 1; i < lines.Length; i++)
@@ -178,7 +214,7 @@ namespace GameplayPrototype
                 if (p.Length < 8) continue;
                 string file = p[0].Trim();
                 string name = System.IO.Path.GetFileNameWithoutExtension(file);
-                string res = "World/OutdoorMaps/" + file.Replace('\\', '/').Replace(".png", "");
+                string res = _def.artRoot + file.Replace('\\', '/').Replace(".png", "");
                 var tex = Resources.Load<Texture2D>(res);
                 if (tex == null)
                 {

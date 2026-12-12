@@ -9,7 +9,44 @@ namespace GameplayPrototype
         {
             OutdoorMapPaths();
             ParseExplore();
+            string[] flags = { "explore.secret.trop_t1", "explore.secret.trop_t2", "explore.done.trop_test", "explore.done.trop_empty", "explore.bossgear.trop_test" };
+            try
+            {
+                ClearFlags(flags);
+                LedgerRules();
+            }
+            finally { ClearFlags(flags); }
             return "PASS";
+        }
+
+        static void ClearFlags(string[] ids)
+        {
+            foreach (var id in ids) PlayerPrefs.DeleteKey(WorldCatalog.SavePrefix + "flag." + id);
+            PlayerPrefs.Save();
+        }
+
+        static System.Collections.Generic.List<SecretSpec> TwoSecrets() => new System.Collections.Generic.List<SecretSpec>
+        {
+            new SecretSpec { id = "trop_t1", kind = SecretKind.Bush },
+            new SecretSpec { id = "trop_t2", kind = SecretKind.Crack }
+        };
+
+        static void LedgerRules()
+        {
+            var two = TwoSecrets();
+            // MarkFoundOnce
+            Check(ExploreLedger.MarkFound("trop_t1") && !ExploreLedger.MarkFound("trop_t1"), "found once");
+            // RevisitKeepsProgress: read back from the saved flag
+            Check(ExploreLedger.IsFound("trop_t1") && !ExploreLedger.IsFound("trop_t2"), "revisit keeps");
+            Check(PlayerPrefs.GetInt(WorldCatalog.SavePrefix + "flag.explore.secret.trop_t1", 0) == 1, "saved flag");
+            // CompletionOnce
+            Check(ExploreLedger.FoundCount(two) == 1 && !ExploreLedger.TryClaimCompletion("trop_test", two), "not done yet");
+            ExploreLedger.MarkFound("trop_t2");
+            Check(ExploreLedger.TryClaimCompletion("trop_test", two) && !ExploreLedger.TryClaimCompletion("trop_test", two), "done once");
+            Check(ExploreLedger.CompletionClaimed("trop_test"), "claimed");
+            // BossGearOnce
+            Check(ExploreLedger.TryClaimBossGear("trop_test") && !ExploreLedger.TryClaimBossGear("trop_test"), "gear once");
+            Check(!ExploreLedger.TryClaimCompletion("trop_empty", new System.Collections.Generic.List<SecretSpec>()), "empty list never completes");
         }
 
         static void ParseExplore()

@@ -40,7 +40,7 @@ namespace GameplayPrototype
             ("Frozen", "frost_", true),
             ("Volcanic", "volc_", true),
             ("Aquatic", "aqua_", true),
-            ("Sky", "sky_", false),
+            ("Sky", "sky_", true),
         };
 
         // The boss and its gear stay as they were before v2.

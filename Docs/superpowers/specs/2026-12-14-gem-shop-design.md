@@ -7,7 +7,7 @@ Kim cương đã có (Việc 2) nhưng chưa có chỗ tiêu ngoài hồi sinh. 
 
 ## Mục tiêu
 - Cửa hàng kim cương mở bằng cách bấm ô kim cương trên HUD (có dấu "+").
-- Tab VẬT PHẨM bán Phù dịch chuyển; tab NẠP hiện gói nhưng khóa "SẮP CÓ".
+- Tab VẬT PHẨM bán Phù dịch chuyển (10 💎/tấm) và Phù dịch chuyển VIP (799 💎, dùng mãi); tab NẠP hiện gói nhưng khóa "SẮP CÓ".
 - Phù dịch chuyển: vật phẩm trong túi, dùng từ túi (nút DÙNG) hoặc nút nhanh trên HUD; mở bảng chọn LÀNG / 6 cổng map / QUAY LẠI chỗ cũ có tên.
 
 ## Không làm (để sau)
@@ -31,6 +31,12 @@ Kim cương đã có (Việc 2) nhưng chưa có chỗ tiêu ngoài hồi sinh. 
 - VẬT PHẨM: một dòng Phù dịch chuyển — icon, tên "PHÙ DỊCH CHUYỂN", "ĐANG CÓ n", mô tả "BAY TỚI CỔNG MAP HOẶC QUAY LẠI CHỖ CŨ", giá 💎10, nút MUA. Thiếu kim cương: nút xám, "THIẾU KIM CƯƠNG". Mua: trừ 10, +1 phù (tối đa 99; đủ 99 thì nút xám "ĐÃ ĐẦY").
 - NẠP: 3 gói 60 / 300 / 980 💎, mỗi gói một nút xám "SẮP CÓ".
 
+**Phù dịch chuyển VIP** (thêm theo yêu cầu, kiểu A "dùng mãi"):
+- Dòng thứ hai trong VẬT PHẨM: icon VIP (bản vàng của icon phù), "PHÙ DỊCH CHUYỂN VIP", mô tả "BAY KHÔNG GIỚI HẠN, DÙNG MÃI", giá 💎799, nút MUA. Thiếu kim cương: xám "THIẾU KIM CƯƠNG". Đã mua: nút xám "ĐÃ SỞ HỮU".
+- Mua một lần, lưu cờ trong save (`gw.v1.scroll.vip`); không phải vật phẩm trong túi.
+- Khi có VIP: nút phù HUD luôn hiện, số thay bằng "∞"; mọi lần bay (LÀNG, cổng, QUAY LẠI) không trừ phù thường. Bảng bay giống hệt phù thường. Phù thường vẫn mua được và vẫn nằm trong túi.
+- Các luật khác giữ như phù thường (không dùng trong phó bản / khi hộp hồi sinh mở; map khóa xám).
+
 **Phù dịch chuyển** (`teleport_scroll`, ItemKind.Consumable, stack 99, không bán cho Mira):
 - Túi đồ: chọn phù có nút DÙNG.
 - HUD: khi có ≥1 phù, hiện nút phù nhỏ kèm số cạnh minimap; 0 phù thì ẩn.
@@ -43,7 +49,7 @@ Kim cương đã có (Việc 2) nhưng chưa có chỗ tiêu ngoài hồi sinh. 
 ## Ràng buộc
 - Unity 6000.3.26f1, URP, Input System mới; landscape 16:9. Không đổi package, GUID, .meta, scene, prefab.
 - Không sửa `PlayerMovement.cs`, `EnemyController.cs`, `PlayerCombat*.cs`. Móc vào file chủ dự án chưa commit giữ nhỏ, liệt kê cho anh tự commit.
-- Icon phù: vẽ 1 mẫu, chờ duyệt.
+- Icon phù và icon VIP: vẽ 1 mẫu phù thường, chờ duyệt; VIP là bản vàng của mẫu đã duyệt.
 - Test: EditMode cho mua/giá/lưu chỗ cũ/đặt tên; Play cho cửa hàng, dùng phù, quay lại; sao lưu/khôi phục save trong Unity.
 
 ## Để người làm quyết

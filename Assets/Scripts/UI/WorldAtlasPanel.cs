@@ -10,7 +10,7 @@ namespace GameplayPrototype
     /// <summary>World map, look only: one continent with the village in the middle and the six outdoor maps round it.
     /// Locked maps sit under mist. Picking a map shows its real layout in small, its grounds, boss and what unlocks it.
     /// There is no travel button: travel is NPC Map's job.</summary>
-    public class WorldAtlasPanel : MonoBehaviour, IPointerClickHandler
+    public class WorldAtlasPanel : MonoBehaviour
     {
         const string Art = "UI/MapTravel/Atlas/";
         const float MapW = 408f, MapH = 308f;
@@ -147,11 +147,9 @@ namespace GameplayPrototype
             }
         }
 
-        public void OnPointerClick(PointerEventData e) => ClickAt(e);
-
         public void ClickAt(PointerEventData e)
         {
-            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_map, e.position, e.pressEventCamera, out var local)) return;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_map, e.position, e.pressEventCamera, out var local) || !_map.rect.Contains(local)) return;
             var px = new Vector2(local.x / UiKit.Px + MapW * _map.pivot.x, MapH * (1f - _map.pivot.y) - local.y / UiKit.Px);
             int best = 0;
             float bd = float.MaxValue;

@@ -10,7 +10,7 @@ Bấm bản đồ thế giới hiện chỉ thấy các vùng chiến dịch cũ
 1. **NPC Map trong làng** (`npc_map`, đã có) mở khung thoại chọn nơi đến theo kiểu hình tham khảo: lời NPC ở trên, các nút to có màu ở dưới. Dịch chuyển **miễn phí** tới **cổng** của map chọn.
    - Nơi đến: Goblin Forest Camp, Tropical, Frozen, Volcanic, Aquatic, Sky. 3 nút một hàng, thêm nút Đóng.
    - Map khóa: nút xám có ổ khóa; bấm thì NPC nói điều kiện mở (dùng `ExploreRegion.LockText` / điều kiện của `WorldFoundation.FieldUnlocked`). Goblin Camp khóa theo luật hiện có của nó.
-   - Phó bản không nằm ở đây: vẫn qua **Lính canh** (`npc_guard`) như cũ.
+   - Phó bản không nằm ở đây: vẫn qua **Gác cổng** (Warden) như cũ.
 2. **Về làng**: ở map, chạy bộ ra cổng vào (`CampGate`, đã có). Về làng thì hero đứng cạnh NPC Map (đề xuất đã duyệt).
 3. **Minimap góc trên phải** (`MiniMapHud`): giữ hero, NPC, boss, cổng, rương, tài nguyên như hiện có; thêm icon **đầu con quái mạnh nhất** của mỗi bãi train, đặt ở tâm bãi. Bãi ngoài khung thì dính mép với mũi tên như các ghim mép hiện có.
 4. **Bản đồ vùng** (bấm minimap → `AreaMapPanel`, tab Area): bản đồ lớn của map hiện tại + **cột chú thích bên phải**: danh sách bãi (đầu quái + tên + khoảng cấp), boss (sọ), NPC, cổng.

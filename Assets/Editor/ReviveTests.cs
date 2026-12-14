@@ -24,6 +24,7 @@ namespace GameplayPrototype
                 GemIconExists();
                 FieldBossRollTenPercent();
                 DungeonClearReward();
+                NoGuardNpc();
             }
             finally
             {
@@ -113,6 +114,11 @@ namespace GameplayPrototype
             Check(GemDrops.DungeonClearReward(5, false) == 5, "first stage 5 clear -> 5");
             Check(GemDrops.DungeonClearReward(5, true) == 0, "repeat clear -> 0");
             Check(GemDrops.DungeonClearReward(3, false) == 0, "stage 3 -> 0");
+        }
+
+        static void NoGuardNpc()
+        {
+            foreach (var n in WorldContent.Npcs) Check(n.id != "npc_guard", "no npc_guard (dungeon goes through the Warden)");
         }
 
         static void Check(bool ok, string name)

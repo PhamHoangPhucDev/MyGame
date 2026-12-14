@@ -35,7 +35,7 @@ namespace GameplayPrototype
         // Maps already rebuilt as v2. strictArt turns on missing == 0 and own-art once the map's kit is drawn.
         static readonly (string map, string prefix, bool strictArt)[] Done =
         {
-            ("Tropical", "trop_", false),
+            ("Tropical", "trop_", true),
         };
 
         // The boss and its gear stay as they were before v2.

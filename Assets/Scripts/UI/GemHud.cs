@@ -18,8 +18,16 @@ namespace GameplayPrototype
             icon.sprite = Resources.Load<Sprite>("UI/Gems/UI_Icon_Gem");
             UiKit.Place(icon, new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(9f, 0f), new Vector2(16f, 16f));
             var t = UiKit.Label(plate.transform, "Value", "0", 8, new Color32(0x8A, 0xF0, 0xF0, 0xFF), TextAnchor.MiddleRight);
-            UiKit.Fill(t).Both(UiLayout.Spec.Stretch(Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(-5f, 0f), new Vector2(-10f, 0f)));
+            UiKit.Fill(t).Both(UiLayout.Spec.Stretch(Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(-9f, 0f), new Vector2(-18f, 0f)));
             Value = t;
+            // Gem shop (Việc 3): the whole plate is a button, marked by a small "+" at its right end.
+            var plus = UiKit.Label(plate.transform, "Plus", "+", 8, new Color32(0x9C, 0xE0, 0x5A, 0xFF), TextAnchor.MiddleCenter);
+            UiKit.Place(plus, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-3f, 0f), new Vector2(8f, 12f));
+            plus.raycastTarget = false;
+            plate.raycastTarget = true;
+            var tap = plate.gameObject.AddComponent<Button>();
+            tap.transition = Selectable.Transition.None;
+            tap.onClick.AddListener(GemShopPanel.Open);
             plate.gameObject.AddComponent<GemHud>();
             Gems.GrantStarterOnce();
             Refresh(0);

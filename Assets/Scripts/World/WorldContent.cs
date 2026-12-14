@@ -122,7 +122,9 @@ namespace GameplayPrototype
             new ItemDef { id = "seed_pumpkin", displayName = "Pumpkin Seed", kind = ItemKind.Resource, stack = 20, buy = 4 },
             new ItemDef { id = "seed_corn", displayName = "Corn Seed", kind = ItemKind.Resource, stack = 20, buy = 3 },
             new ItemDef { id = "mystery_pet_egg", displayName = "Mystery Pet Egg", kind = ItemKind.Consumable, stack = 99 },
-            new ItemDef { id = "pet_egg_shard", displayName = "Pet Egg Shard", kind = ItemKind.Material, stack = 999 }
+            new ItemDef { id = "pet_egg_shard", displayName = "Pet Egg Shard", kind = ItemKind.Material, stack = 999 },
+            new ItemDef { id = "teleport_scroll", displayName = "Phù dịch chuyển", kind = ItemKind.Consumable, stack = 99 },
+            new ItemDef { id = "teleport_scroll_vip", displayName = "Phù dịch chuyển VIP", kind = ItemKind.Consumable, stack = 1 }
         };
 
         public static readonly NpcDef[] Npcs =

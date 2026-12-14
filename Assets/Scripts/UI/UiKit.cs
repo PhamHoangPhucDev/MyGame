@@ -59,6 +59,9 @@ namespace GameplayPrototype
             }
             if (_editorSprites != null && _editorSprites.TryGetValue(name, out var e)) return e;
             if (name.StartsWith(FarmIconPrefix)) return FarmArt.Item(name.Substring(FarmIconPrefix.Length));
+            // Icons kept under Resources/UI/Items (teleport scrolls, Việc 3).
+            var res = Resources.Load<Sprite>("UI/Items/" + name);
+            if (res != null) return res;
             return null;
         }
 

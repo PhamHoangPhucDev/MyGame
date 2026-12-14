@@ -43,6 +43,7 @@ namespace GameplayPrototype
                 DropRates();
                 PlaceNames();
                 BackRoundTrip();
+                ScrollIconsLoad();
             }
             finally
             {
@@ -151,6 +152,18 @@ namespace GameplayPrototype
                   && ScrollRules.BackName == "TROPICAL – BÃI DRYAD", "back round trip");
             ScrollRules.SaveBack("", new Vector2(1f, 2f), "LÀNG");
             Check(ScrollRules.HasBack && ScrollRules.BackMap == "" && ScrollRules.BackName == "LÀNG", "back village");
+        }
+
+        static void ScrollIconsLoad()
+        {
+            string[] ids = { ScrollRules.Id, ScrollRules.VipId };
+            string[] want = { "UI_Item_TeleportScroll", "UI_Item_TeleportScrollVip" };
+            for (int i = 0; i < 2; i++)
+            {
+                var s = UiKit.Get(UiKit.ItemIcon(ids[i]));
+                Check(UiKit.ItemIcon(ids[i]) == want[i] && s != null && s.name == want[i]
+                      && s.rect.width == 16f && s.rect.height == 16f, "icon " + ids[i]);
+            }
         }
 
         static void Check(bool ok, string name)

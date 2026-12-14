@@ -468,6 +468,8 @@ namespace GameplayPrototype
                 case "coin": return "UI_Item_Coin";
                 case "mystery_pet_egg": return "UI_Item_MysteryPetEgg";
                 case "pet_egg_shard": return "UI_Item_PetEggShard";
+                case "teleport_scroll": return "UI_Item_TeleportScroll";
+                case "teleport_scroll_vip": return "UI_Item_TeleportScrollVip";
                 // Stand-ins from the kit until the task 10 icons are approved.
                 case "seed_sprout": return "UI_Item_Sprout";
                 case "seed_fiber": return "UI_Icon_Farming";

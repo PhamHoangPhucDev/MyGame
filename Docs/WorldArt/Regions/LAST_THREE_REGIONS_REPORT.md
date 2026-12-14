@@ -45,3 +45,7 @@ Mỗi vùng: map 1600×1120 có mạng lối đi riêng, 6 bãi quái, 10 bí m�
 - Ba Titan đã có dáng riêng (commit `e6ea24f`, `tools/TitanArt.cs`): Dung Nham gù có miệng núi lửa, San Hô mai rùa có gạc san hô, Bão Tố giáp trắng có cánh mây lơ lửng. Vẫn chung khung chuyển động với Khổng Lồ Băng.
 - Độ khó chưa cân: boss 1360 / 2100 / 3000 máu, đập 22 / 26 / 30. Chỉnh trong `R2CRegionBossSetup.cs`.
 - Chưa chơi tay trọn vẹn; các bước trên chạy bằng phím giả lập trong Play Mode.
+
+## Outdoor maps v2 (2026-12-14)
+- Cả 5 map khám phá (Tropical, Frozen, Volcanic, Aquatic, Sky) dựng lại ở 200×140 ô với bộ art riêng, 14 bãi quái mỗi map, cấp quái tăng dần theo khoảng cách từ cổng. Volcanic, Aquatic và Sky ở bản v2 không còn là bộ đổi màu nói ở mục Ruling 2 phía trên.
+- Chi tiết số liệu, test và rủi ro: `Docs/WorldArt/OutdoorV2/OUTDOOR_MAPS_V2_REPORT.md`.

@@ -7,7 +7,7 @@ Kim cương đã có (Việc 2) nhưng chưa có chỗ tiêu ngoài hồi sinh. 
 
 ## Mục tiêu
 - Cửa hàng kim cương mở bằng cách bấm ô kim cương trên HUD (có dấu "+").
-- Tab VẬT PHẨM bán Phù dịch chuyển (10 💎/tấm) và Phù dịch chuyển VIP (799 💎, dùng mãi); tab NẠP hiện gói nhưng khóa "SẮP CÓ".
+- Tab VẬT PHẨM bán Phù dịch chuyển (gói x10 giá 3 💎) và Phù dịch chuyển VIP (799 💎, dùng mãi); tab NẠP hiện gói nhưng khóa "SẮP CÓ".
 - Phù dịch chuyển: vật phẩm trong túi, dùng từ túi (nút DÙNG) hoặc nút nhanh trên HUD; mở bảng chọn LÀNG / 6 cổng map / QUAY LẠI chỗ cũ có tên.
 
 ## Không làm (để sau)
@@ -28,8 +28,13 @@ Kim cương đã có (Việc 2) nhưng chưa có chỗ tiêu ngoài hồi sinh. 
 **Cửa hàng** (bộ UI trong game: Panel_Main, ruy băng xanh, nút gỗ, chữ VT323 hoa):
 - Ô kim cương HUD có dấu "+" nhỏ; bấm ô mở cửa hàng ở bất kỳ đâu có HUD. Không mở khi hộp hồi sinh đang mở.
 - Tiêu đề "CỬA HÀNG KIM CƯƠNG", số kim cương góc phải, 2 tab: VẬT PHẨM, NẠP. Nút ĐÓNG; Esc đóng.
-- VẬT PHẨM: một dòng Phù dịch chuyển — icon, tên "PHÙ DỊCH CHUYỂN", "ĐANG CÓ n", mô tả "BAY TỚI CỔNG MAP HOẶC QUAY LẠI CHỖ CŨ", giá 💎10, nút MUA. Thiếu kim cương: nút xám, "THIẾU KIM CƯƠNG". Mua: trừ 10, +1 phù (tối đa 99; đủ 99 thì nút xám "ĐÃ ĐẦY").
+- VẬT PHẨM: một dòng Phù dịch chuyển — icon, tên "PHÙ DỊCH CHUYỂN", "ĐANG CÓ n", mô tả "BAY TỚI CỔNG MAP HOẶC QUAY LẠI CHỖ CŨ", nút "MUA x10 💎3". Thiếu kim cương: nút xám, "THIẾU KIM CƯƠNG". Mua: trừ 3, +10 phù. Tối đa 99 phù: khi đang có hơn 89 thì nút xám "ĐÃ ĐẦY" (không mua lố, không mất kim cương).
 - NẠP: 3 gói 60 / 300 / 980 💎, mỗi gói một nút xám "SẮP CÓ".
+
+**Phù rơi khi train** (thêm theo yêu cầu, "tỷ lệ vừa phải"):
+- Quái thường ở map ngoài: 0,5% rơi 1 phù (trung bình ~200 con). Boss map ngoài: 20% rơi 1 phù. Phó bản: không rơi.
+- Đủ 99 phù thì không rơi thêm; hiện "TÚI PHÙ ĐÃ ĐẦY" (tối đa một lần mỗi lượt vào map).
+- Khi rơi: số nổi kèm icon phù trên đầu hero, như lúc nhận kim cương.
 
 **Phù dịch chuyển VIP** (thêm theo yêu cầu, kiểu A "dùng mãi"):
 - Dòng thứ hai trong VẬT PHẨM: icon VIP (bản vàng của icon phù), "PHÙ DỊCH CHUYỂN VIP", mô tả "BAY KHÔNG GIỚI HẠN, DÙNG MÃI", giá 💎799, nút MUA. Thiếu kim cương: xám "THIẾU KIM CƯƠNG". Đã mua: nút xám "ĐÃ SỞ HỮU".

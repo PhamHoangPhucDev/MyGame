@@ -157,6 +157,20 @@ namespace GameplayPrototype
             return true;
         }
 
+        /// <summary>Layout pixels to world units, as SpawnFoes places mobs.</summary>
+        public static Vector2 PxToWorld(Vector2 px) => new Vector2(px.x / Ppu, -px.y / Ppu);
+
+        /// <summary>Centre of minimap cell (cx, cy); a cell is 16 px = 1 world unit, rows top-down.</summary>
+        public static Vector2 CellToWorld(int cx, int cy) => new Vector2(cx + 0.5f, -(cy + 0.5f));
+
+        /// <summary>World point to the live map's cell; false off the map or with no live map.</summary>
+        public static bool WorldToCell(Vector2 w, out int cx, out int cy)
+        {
+            cx = Mathf.FloorToInt(w.x);
+            cy = Mathf.FloorToInt(-w.y);
+            return _live != null && cx >= 0 && cy >= 0 && cx < _live.NX && cy < _live.NY;
+        }
+
         /// <summary>Edit-mode check: builds a map off screen and returns its minimap cells. Refused while a map is live.</summary>
         public static bool BakeMinimap(string mapId, out Color32[] cells, out bool[] blocked, out int nx, out int ny)
         {

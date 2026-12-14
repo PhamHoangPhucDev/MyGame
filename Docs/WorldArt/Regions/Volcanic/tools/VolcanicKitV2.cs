@@ -17,10 +17,11 @@ public static class VolcanicKitV2
     static Color32 C(int r, int g, int b, int a = 255) => new Color32((byte)r, (byte)g, (byte)b, (byte)a);
 
     // ---------- palette ----------
-    // G* warm basalt soil, H* ash plain, F* scorched soil under groves, L* cinder road, S* red cinder field, V* lava.
-    static readonly Color32 Gd = C(72, 56, 56), Gm = C(106, 86, 80), Gl = C(126, 104, 94), Gh = C(152, 128, 112);
+    // G* fertile volcanic meadow, D* meadow shade, H* ash plain, F* grove floor, L* cinder road, S* red cinder field, V* lava.
+    static readonly Color32 Gd = C(60, 88, 48), Gm = C(92, 126, 62), Gl = C(116, 150, 74), Gh = C(152, 180, 92);
+    static readonly Color32 Dd = C(52, 78, 46), Dm = C(80, 112, 58), Dl = C(100, 134, 68);
     static readonly Color32 Hd = C(98, 86, 84), Hm = C(124, 110, 104), Hl = C(146, 132, 122), Hh = C(172, 158, 146);
-    static readonly Color32 Fd = C(48, 38, 42), Fm = C(76, 60, 60), Fl = C(94, 76, 70);
+    static readonly Color32 Fd = C(40, 60, 40), Fm = C(62, 90, 52), Fl = C(80, 110, 60);
     static readonly Color32 Ld = C(118, 72, 52), Lm = C(160, 106, 72), Ll = C(180, 126, 88), Lh = C(204, 152, 110);
     static readonly Color32 Sd = C(80, 36, 34), Sm = C(116, 52, 44), Sl = C(146, 72, 54), Sh = C(178, 102, 70);
     static readonly Color32 Vd = C(176, 38, 20), Vm = C(228, 86, 28), Vl = C(250, 152, 44), Vh = C(255, 226, 118);
@@ -142,18 +143,20 @@ public static class VolcanicKitV2
         for (int v = 0; v < 4; v++)
         {
             int ox = v * 16;
-            Color32 b = kind == "grass" ? Gm : kind == "dark" ? Hm : kind == "forest" ? Fm : kind == "dirt" ? Lm : kind == "sand" ? Sm : Vm;
+            Color32 b = kind == "grass" ? Gm : kind == "dark" ? Dm : kind == "ice" ? Hm : kind == "forest" ? Fm : kind == "dirt" ? Lm : kind == "sand" ? Sm : Vm;
             for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) img.Set(ox + x, y, b);
             int vv = v;
             int Rx(int k, int lo, int hi) => lo + (int)(H(vv, k, kind.Length * 7 + 3) * (hi - lo));
             switch (kind)
             {
                 case "grass":
-                    // warm basalt soil: a pebble pair or a hairline crack, never noise
-                    if (v == 1) { int x = ox + Rx(20, 2, 13), y = Rx(30, 2, 13); img.Set(x, y, Gl); img.Set(x + 1, y, Gh); img.Set(x, y + 1, Gd); img.Set(x + 1, y + 1, Gd); }
-                    if (v == 3) { int x = ox + Rx(40, 2, 9), y = Rx(41, 4, 12); for (int t = 0; t < 5; t++) img.Set(x + t, y + (t > 2 ? 1 : 0), Gd); }
+                    // meadow: one grass tuft or a bright blade, never noise
+                    if (v == 3) { int x = ox + Rx(40, 2, 13), y = Rx(41, 3, 13); img.Set(x, y, Gh); img.Set(x, y + 1, Gl); }
                     break;
                 case "dark":
+                    if (v == 2) { int x = ox + Rx(22, 2, 13), y = Rx(32, 3, 13); img.Set(x, y, Dl); }
+                    break;
+                case "ice":
                     // ash plain: one soft wind ripple, light crest over a grey lee
                     if (v == 1) { int x = ox + Rx(1, 1, 9), y = Rx(9, 4, 13); for (int t = 0; t < 6; t++) { int up = t > 1 && t < 4 ? 1 : 0; img.Set(x + t, y - up, Hl); img.Set(x + t, y + 1 - up, Hd); } }
                     if (v == 3) img.Set(ox + Rx(2, 2, 14), Rx(3, 2, 14), Hd);
@@ -169,7 +172,7 @@ public static class VolcanicKitV2
                     break;
                 case "sand":
                     // red cinder field: little clusters of dark and lit grains
-                    for (int k = 0; k < 3; k++) { int x = ox + Rx(k, 1, 13), y = Rx(k + 9, 2, 14); img.Set(x, y, Sl); img.Set(x + 1, y, Sh); img.Set(x, y + 1, Sd); img.Set(x + 2, y + 1, Sd); }
+                    if (v % 2 == 0) { int x = ox + Rx(0, 1, 13), y = Rx(9, 2, 14); img.Set(x, y, Sl); img.Set(x + 1, y, Sh); img.Set(x, y + 1, Sd); img.Set(x + 2, y + 1, Sd); }
                     if (v == 3) { int x = ox + Rx(70, 3, 12), y = Rx(71, 3, 12); img.Set(x, y, Vl); img.Set(x + 1, y, OrgD); }
                     break;
                 default:
@@ -565,7 +568,7 @@ public static class VolcanicKitV2
             for (int k = 0; k < 4; k++)
             {
                 double x = 8 + H(k, f, 31) * 16, y = 8 + H(k, f, 32) * 5, rx = 5 + H(k, f, 33) * 5, ry = 3 + H(k, f, 34) * 2.5;
-                Oval(t, x, y, rx, ry, (dx, dy, q) => Hm);
+                Oval(t, x, y, rx, ry, (dx, dy, q) => Lm);
             }
             var edge = t.Copy();
             for (int y = 0; y < 20; y++)
@@ -574,10 +577,10 @@ public static class VolcanicKitV2
                 if (!edge.On(x, y)) continue;
                 bool rim = !edge.On(x, y - 1) || !edge.On(x - 1, y) || !edge.On(x + 1, y) || !edge.On(x, y + 1);
                 if (rim && H(x, y, f + 40) < 0.35) { t.Set(x, y, Clear); continue; }
-                if (!edge.On(x, y - 1)) t.Set(x, y, Hd);
-                else if (!edge.On(x, y + 1)) t.Set(x, y, Hl);
+                if (!edge.On(x, y - 1)) t.Set(x, y, Ld);
+                else if (!edge.On(x, y + 1)) t.Set(x, y, Ll);
             }
-            for (int k = 0; k < 3; k++) { int x = 6 + k * 8 + f, y = 7 + (k % 2) * 4; if (edge.On(x, y)) { t.Set(x, y, Gd); t.Set(x + 1, y, Gd); } }
+            for (int k = 0; k < 3; k++) { int x = 6 + k * 8 + f, y = 7 + (k % 2) * 4; if (edge.On(x, y)) { t.Set(x, y, Ld); t.Set(x + 1, y, Ld); } }
             img.Blit(t, f * 32, 0);
         }
         return img;
@@ -606,7 +609,7 @@ public static class VolcanicKitV2
         for (int f = 0; f < 3; f++)
         {
             var t = new Img(32, 12);
-            for (int k = 0; k < 3; k++) Oval(t, 9 + H(k, f, 61) * 14, 6 + H(k, f, 62) * 2, 4 + H(k, f, 63) * 5, 2 + H(k, f, 64) * 1.5, (dx, dy, q) => q > 0.6 ? Fm : Fd);
+            for (int k = 0; k < 3; k++) Oval(t, 9 + H(k, f, 61) * 14, 6 + H(k, f, 62) * 2, 4 + H(k, f, 63) * 5, 2 + H(k, f, 64) * 1.5, (dx, dy, q) => q > 0.6 ? C(74, 50, 42) : C(48, 32, 30));
             var e = t.Copy();
             for (int y = 0; y < 12; y++) for (int x = 0; x < 32; x++)
                 if (e.On(x, y) && (!e.On(x - 1, y) || !e.On(x + 1, y)) && H(x, y, f + 65) < 0.4) t.Set(x, y, Clear);
@@ -629,8 +632,9 @@ public static class VolcanicKitV2
         img.Blit(a, 0, 0);
         for (int s = 0; s < 26; s++) { double t = s * 0.42, r = 1 + s * 0.3; int x = 32 + (int)Math.Round(16 + Math.Cos(t) * r * 1.4), y = (int)Math.Round(6 + Math.Sin(t) * r * 0.5); img.Set(x, y, s % 5 == 0 ? Vh : Vl); }
         var c = new Img(32, 12);
-        Oval(c, 10, 5, 4.5, 2.2, (dx, dy, q) => q > 0.6 ? CrustL : Crust);
-        Oval(c, 22, 8, 3.2, 1.6, (dx, dy, q) => q > 0.6 ? CrustL : Crust);
+        Oval(c, 15, 6, 7, 2.6, (dx, dy, q) => q > 0.65 ? CrustL : Crust);
+        Oval(c, 20, 7, 4, 2, (dx, dy, q) => q > 0.6 ? CrustL : Crust);
+        Line(c, 11, 6, 17, 6, Vd); c.Set(14, 6, Vl);
         img.Blit(c, 64, 0);
         return img;
     }
@@ -870,6 +874,84 @@ public static class VolcanicKitV2
         return img;
     }
 
+    // The ancient emberwood: a giant fireleaf, roots flaring over the ground, a crown hung with glowing lanterns.
+    static Img AncientEmberwood()
+    {
+        var img = new Img(176, 156);
+        // roots and trunk
+        for (int y = 86; y < 150; y++)
+        {
+            double t = (y - 86) / 64.0;
+            int half = (int)(11 + Math.Pow(t, 3) * 22);
+            for (int dx = -half; dx <= half; dx++)
+            {
+                double s = dx / (double)half;
+                Color32 c = s < -0.55 ? Tl : s < 0.3 ? Tm : Td;
+                if (t > 0.8 && Math.Abs(Math.Sin(dx * 0.55)) < 0.3) c = Td;
+                img.Set(88 + dx, y, c);
+            }
+        }
+        for (int k = 0; k < 5; k++) Line(img, 82 + k * 3, 96, 80 + k * 4, 140, Td);
+        // three great limbs
+        foreach (var (x1, y1) in new[] { (48.0, 52.0), (130.0, 48.0), (92.0, 34.0) })
+            for (int w = -4; w <= 4; w++) Line(img, 88 + w, 92, x1 + w * 0.6, y1, w < -1 ? Tl : w > 2 ? Td : Tm);
+        // the crown: big lobes of red-orange leaves, back to front
+        var lobes = new List<(double x, double y, double r)>();
+        for (int k = 0; k < 26; k++)
+        {
+            double a = H(k, 7, 19) * Math.PI * 2, r = 0.2 + 0.8 * Math.Sqrt(H(k, 8, 19));
+            lobes.Add((88 + Math.Cos(a) * r * 66, 50 + Math.Sin(a) * r * 34, 13 + H(k, 9, 19) * 6));
+        }
+        lobes.Sort((a, b) => a.y.CompareTo(b.y));
+        foreach (var (lx, ly, lr) in lobes) Oval(img, lx, ly, lr, lr * 0.8, (dx, dy, q) => q > 0.8 && dy > 0.15 ? Ed : Ball(dx, dy, Ed, Em, El, Eh));
+        var notch = new List<int>();
+        for (int y = 0; y < img.h; y++)
+        for (int x = 0; x < img.w; x++)
+            if (img.On(x, y) && y < 92 && (!img.On(x, y - 1) || !img.On(x - 1, y) || !img.On(x + 1, y)) && H(x, y, 23) < 0.3) notch.Add(y * img.w + x);
+        foreach (int i in notch) img.p[i] = Clear;
+        // glowing seed lanterns on short cords
+        for (int k = 0; k < 14; k++)
+        {
+            int x = 34 + (int)(H(k, 1, 29) * 108), y = 40 + (int)(H(k, 2, 29) * 46);
+            if (!img.On(x, y - 3)) continue;
+            img.Set(x, y - 2, Td); img.Set(x, y - 1, Td);
+            Oval(img, x, y + 1, 1.8, 2.2, (dx, dy, q) => q < 0.35 ? Wht : dy < 0 ? Vh : Vl);
+        }
+        Outline(img, OEmber);
+        // fallen leaves round the roots
+        var sh = new Img(176, 156); Oval(sh, 88, 148, 70, 9, (dx, dy, q) => Shade);
+        for (int i = 0; i < img.p.Length; i++) if (img.p[i].a == 0) img.p[i] = sh.p[i];
+        for (int k = 0; k < 40; k++)
+        {
+            double a = H(k, 3, 31) * Math.PI * 2, r = 30 + H(k, 4, 31) * 46;
+            int x = 88 + (int)(Math.Cos(a) * r), y = 146 + (int)(Math.Sin(a) * r * 0.16);
+            if (img.On(x, y)) continue;
+            img.Set(x, y, k % 3 == 0 ? Eh : k % 3 == 1 ? El : Em);
+        }
+        return img;
+    }
+
+    static Img SmokeVent()
+    {
+        var img = new Img(64, 48);
+        for (int y = 10; y < 44; y++)
+        {
+            double t = (y - 10) / 34.0;
+            int half = (int)(7 + t * 22);
+            for (int dx = -half; dx <= half; dx++)
+            {
+                double s = dx / (double)half;
+                img.Set(32 + dx, y, s < -0.5 ? Rl : s < 0.25 ? Rm : Rd);
+            }
+        }
+        Oval(img, 32, 11, 8, 3, (dx, dy, q) => q < 0.45 ? Vh : q < 0.8 ? Vl : Vd);
+        Line(img, 28, 14, 24, 26, Vl); Line(img, 24, 26, 26, 34, OrgD); Line(img, 37, 15, 41, 24, Vl); img.Set(25, 22, Vh);
+        foreach (var (x, y) in new[] { (14, 40), (15, 40), (48, 38), (49, 38) }) { img.Set(x, y, Moss); img.Set(x, y + 1, MossD); }
+        Outline(img, ORock);
+        AshFoot(img, 2, 46, 12); AshFoot(img, 48, 46, 12);
+        return img;
+    }
+
     static Img BridgeDeckStone(bool hor)
     {
         // stone slabs: H is 16×24 (pivot 0,0 at the deck's bottom row), V is 32×16 (pivot 0.5,0)
@@ -911,11 +993,12 @@ public static class VolcanicKitV2
     static KitSet Build()
     {
         var k = new KitSet();
-        foreach (var n in new[] { "grass", "dark", "forest", "dirt", "sand", "lava" }) k.fills[n] = Fill(n);
+        foreach (var n in new[] { "grass", "dark", "forest", "dirt", "sand", "ice", "lava" }) k.fills[n] = Fill(n);
         k.duals.Add((Dual("dark", Clear, Clear, Clear, Clear, 305, false, "grass"), s => s == "Dark" || s == "Forest"));
         k.duals.Add((Dual("forest", Clear, Clear, Clear, Clear, 306), s => s == "Forest"));
         k.duals.Add((Dual("dirt", Ld, Clear, Gd, Clear, 304), s => s == "Dirt"));
         k.duals.Add((Dual("sand", Sd, Clear, Clear, Clear, 302), s => s == "Sand"));
+        k.duals.Add((Dual("ice", Hd, Clear, Clear, Clear, 303), s => s == "Ice"));
         k.duals.Add((Dual("lava", Vh, Vl, Crust, CrustL, 301), s => s == "Lava"));
         AshPine(1, 56, out var a, out var b); k.trees["Tree_Ashpine"] = (a, b);
         Charred(2, out a, out b); k.trees["Tree_Charred"] = (a, b);
@@ -926,6 +1009,7 @@ public static class VolcanicKitV2
         k.props["Rock_Basalt_L"] = Rock(0); k.props["Rock_Basalt_M"] = Rock(1);
         k.props["Obsidian_Shard"] = ObsidianShard(); k.props["Obsidian_Spike"] = ObsidianSpike(); k.props["Basalt_Pillar"] = BasaltPillar();
         k.props["Old_Forge"] = OldForge(); k.props["Fallen_Golem"] = FallenGolem(); k.props["Ash_Shrine"] = AshShrine();
+        k.props["Ancient_Emberwood"] = AncientEmberwood(); k.props["Smoke_Vent"] = SmokeVent();
         k.anim["Ember_Moth"] = (EmberMoth(), 4, 10);
         k.anim["Lava_Bubble"] = (LavaBubble(), 6, 16);
         k.anim["Lava_Glint"] = (LavaGlint(), 4, 9);
@@ -1088,15 +1172,15 @@ public static class VolcanicKitV2
         frames[0].Save(dir + "v2_candidate_scene.png", 3);
         Gif.Write(dir + "v2_candidate_scene.gif", frames, 2, 14);
         Scene(k, st, text, jx0, jy0, sw, sh, 0).Save(dir + "v2_candidate_camp.png", 3);
-        Scene(k, st, text, 2580, 190, sw, sh, 0).Save(dir + "v2_candidate_caldera.png", 3);
+        Scene(k, st, text, 2560, 200, sw, sh, 0).Save(dir + "v2_candidate_summit.png", 3);
 
-        var sheet = new Img(480, 200);
+        var sheet = new Img(560, 200);
         for (int y = 0; y < sheet.h; y++) for (int x = 0; x < sheet.w; x++) sheet.Set(x, y, C(30, 26, 30));
         int sx = 4;
-        foreach (var n in new[] { "grass", "dark", "forest", "dirt", "sand", "lava" }) { sheet.Blit(k.fills[n], sx, 4); sx += 68; }
+        foreach (var n in new[] { "grass", "dark", "forest", "dirt", "sand", "ice", "lava" }) { sheet.Blit(k.fills[n], sx, 4); sx += 68; }
         sx = 4;
         for (int i = 2; i < k.duals.Count; i++) { sheet.Blit(k.duals[i].sheet, sx, 24); sx += 68; }
-        sx = 210;
+        sx = 290;
         foreach (var n in new[] { "Tree_Ashpine", "Tree_Fireleaf", "Tree_Emberpalm" }) { sheet.Blit(k.shadow, sx + 14, 77); sheet.Blit(k.trees[n].t, sx, 16); sheet.Blit(k.trees[n].c, sx, 16); sx += 80; }
         sheet.Blit(k.shadow, 18, 177); sheet.Blit(k.trees["Tree_Charred"].t, 4, 116); sheet.Blit(k.trees["Tree_Charred"].c, 4, 116);
         sx = 92;
@@ -1106,11 +1190,11 @@ public static class VolcanicKitV2
         sheet.Blit(k.deckV, 240, 150); sheet.Blit(k.deckV, 240, 166); sheet.Blit(k.deckH, 280, 160); sheet.Blit(k.deckH, 296, 160); sheet.Blit(k.rail, 280, 154); sheet.Blit(k.rail, 296, 154);
         sheet.Blit(k.flats, 4, 96, 0, 0, 256, 16);
         int ay = 112;
-        foreach (var n in new[] { "Ember_Moth", "Lava_Bubble", "Lava_Glint", "Salamander", "Ember_Float", "Smoke_Puff" }) { var an = k.anim[n]; sheet.Blit(an.sheet, 330, ay, 0, 0, Math.Min(148, an.fw * an.frames), an.sheet.h); ay += an.sheet.h + 2; }
+        foreach (var n in new[] { "Ember_Moth", "Lava_Bubble", "Lava_Glint", "Salamander", "Ember_Float", "Smoke_Puff" }) { var an = k.anim[n]; sheet.Blit(an.sheet, 400, ay, 0, 0, Math.Min(148, an.fw * an.frames), an.sheet.h); ay += an.sheet.h + 2; }
         sheet.Blit(k.flatSheets["Worn"].sheet, 4, 76); sheet.Blit(k.flatSheets["Ash"].sheet, 104, 80); sheet.Blit(k.flatSheets["Scorch"].sheet, 4, 182);
         sheet.Save(dir + "v2_candidate_kit.png", 2);
-        var lm = new Img(360, 104); for (int y = 0; y < lm.h; y++) for (int x = 0; x < lm.w; x++) lm.Set(x, y, Gm);
-        lm.Blit(k.props["Old_Forge"], 4, 6); lm.Blit(k.props["Fallen_Golem"], 160, 38); lm.Blit(k.props["Ash_Shrine"], 286, 20);
+        var lm = new Img(560, 170); for (int y = 0; y < lm.h; y++) for (int x = 0; x < lm.w; x++) lm.Set(x, y, Gm);
+        lm.Blit(k.props["Ancient_Emberwood"], 4, 8); lm.Blit(k.props["Old_Forge"], 186, 72); lm.Blit(k.props["Fallen_Golem"], 340, 104); lm.Blit(k.props["Ash_Shrine"], 476, 86); lm.Blit(k.props["Smoke_Vent"], 400, 40);
         lm.Save(dir + "v2_candidate_landmarks.png", 3);
         return dir + "v2_candidate_scene.gif";
     }

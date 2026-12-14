@@ -80,3 +80,7 @@ Hiện trạng: 3 phó bản × 5 ải (Trại Goblin; Đầm Lầy Mục và H�
 - Map nguồn để ghép Hang Luyện Công và số bãi; tốc độ hồi quái.
 - Bố cục bản đồ lớn phó bản và vị trí đồng hồ hang trên HUD.
 - Khóa save cho lượt (`gw.v1.entries.<nơi>.<ngày>`) và vé.
+
+## Thay đổi trong lúc làm (theo lời anh, 2026-12-14)
+- Mũi tên không có vệt báo hướng: bẫy phải bất ngờ.
+- Bản đồ phó bản (nhỏ và lớn) không có chú thích, và không vẽ bẫy.

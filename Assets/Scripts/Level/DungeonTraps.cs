@@ -232,7 +232,7 @@ namespace GameplayPrototype
         }
     }
 
-    /// <summary>Fires one arrow every 2.5 s across the way; a faint guide line shows where it flies.</summary>
+    /// <summary>Fires one arrow every 2.5 s across the way, with no guide line (a surprise, per the user).</summary>
     public class TrapArrowSlot : MonoBehaviour
     {
         const float Every = 2.5f, Speed = 6f, Range = 7f;
@@ -245,21 +245,6 @@ namespace GameplayPrototype
             _dir = dir.normalized;
             _arrow = arrow;
             _next = Time.time + Random.Range(0.5f, Every);
-            Guide();
-        }
-
-        void Guide()
-        {
-            var go = new GameObject("Guide");
-            go.transform.SetParent(transform.parent, false);
-            var tex = Texture2D.whiteTexture;
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = Sprite.Create(tex, new Rect(0, 0, 4, 4), new Vector2(0f, 0.5f), 4f);
-            sr.color = new Color(1f, 0.35f, 0.3f, 0.16f);
-            sr.sortingOrder = 4;
-            go.transform.position = (Vector2)transform.position + _dir * 0.5f;
-            go.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(_dir.y, _dir.x) * Mathf.Rad2Deg);
-            go.transform.localScale = new Vector3(Range - 0.5f, 0.12f, 1f);
         }
 
         void Update()

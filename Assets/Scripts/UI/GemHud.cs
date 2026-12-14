@@ -23,6 +23,9 @@ namespace GameplayPrototype
             plate.gameObject.AddComponent<GemHud>();
             Gems.GrantStarterOnce();
             Refresh(0);
+            // Teleport scroll quick button (Việc 3) sits with the bag/map taps, which stay up on outdoor maps.
+            var taps = GameObject.Find("WorldHudTaps");
+            if (taps != null) ScrollHud.Build(taps.transform, touch);
         }
 
         void OnEnable() => Gems.Changed += Refresh;

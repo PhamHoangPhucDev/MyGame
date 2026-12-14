@@ -28,6 +28,7 @@ namespace GameplayPrototype
         bool _cliff = true;
         bool _border;
         int _flats;
+        double _tallGrass = 0.045;
         readonly List<(string name, int f, int x, int y)> _flatList = new List<(string name, int f, int x, int y)>();
         static readonly Kind[] NewKinds = { Kind.Sand, Kind.Ice, Kind.Shallow, Kind.Deep, Kind.Lava, Kind.Void };
         string _json;
@@ -482,6 +483,8 @@ namespace GameplayPrototype
             js = new Js(json);
             if (js.Seek("border")) _border = js.Bool();
             js = new Js(json);
+            if (js.Seek("tallGrass")) _tallGrass = js.Num();
+            js = new Js(json);
             if (js.Seek("zones")) ReadZones(js);
             // "flats": [{"flat":"Decals","f":4,"x":..,"y":..}] are baked into the ground; the key is never "sprite",
             // so the item regex below cannot turn them into GameObjects.
@@ -810,7 +813,7 @@ namespace GameplayPrototype
             {
                 Kind k = (Kind)_kind[cy * NX + cx];
                 if (k != Kind.Grass && k != Kind.Dark) continue;
-                if (Hash01(cx, cy, 25) > 0.045) continue;
+                if (Hash01(cx, cy, 25) > _tallGrass) continue;
                 float px = cx * 16 + 6;
                 float py = cy * 16 + 8;
                 var go = new GameObject("TallGrass");

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
@@ -24,7 +25,99 @@ namespace GameplayPrototype
             BorderBoxes();
             MinimapKnowsNewKinds();
             FlatsAreBakedNotSpawned();
+            TallGrassRate();
+            var baked = new Dictionary<string, CampMap.MapStats>();
+            foreach (var d in Done) MapContract(d.map, d.prefix, d.strictArt, baked);
             return "PASS";
+        }
+
+        // Maps already rebuilt as v2. strictArt turns on missing == 0 and own-art once the map's kit is drawn.
+        static readonly (string map, string prefix, bool strictArt)[] Done =
+        {
+            ("Tropical", "trop_", false),
+        };
+
+        // The boss and its gear stay as they were before v2.
+        static readonly Dictionary<string, (string mob, string gear)> Boss = new Dictionary<string, (string, string)>
+        {
+            { "Tropical", ("Vine Warden", "trop_warden_charm") },
+            { "Frozen", ("Frost Colossus", "frost_boss_mail") },
+            { "Volcanic", ("Magma Titan", "volc_boss_blade") },
+            { "Aquatic", ("Coral Titan", "aqua_boss_pearl") },
+            { "Sky", ("Storm Titan", "sky_boss_plate") },
+        };
+
+        static void MapContract(string map, string prefix, bool strictArt, Dictionary<string, CampMap.MapStats> baked)
+        {
+            Check(CampMap.BakeStats(map, null, out var s), "bake " + map);
+            Check(s.nx == 200 && s.ny == 140, "size " + map + " " + s.nx + "x" + s.ny);
+            Check(s.open >= 0.5f, "open ground " + map + " " + s.open);
+            Check(s.objects <= 3500, "objects " + map + " " + s.objects);
+            Check(s.ms <= 2000, "bake ms " + map + " " + s.ms);
+            if (strictArt) Check(s.missing == 0, "missing art " + map + " " + s.missing);
+
+            string text = Resources.Load<TextAsset>(OutdoorMaps.Find(map).layoutRes).text;
+            int Cell(Vector2 px) => Mathf.Clamp((int)(px.y / 16f), 0, s.ny - 1) * s.nx + Mathf.Clamp((int)(px.x / 16f), 0, s.nx - 1);
+            bool OnBlocked(Vector2 px) => s.blocked[Cell(px)];
+
+            var pm = System.Text.RegularExpressions.Regex.Match(text, "\"portal\"\\s*:\\s*\\[\\s*(\\d+)\\s*,\\s*(\\d+)");
+            var portal = new Vector2(float.Parse(pm.Groups[1].Value), float.Parse(pm.Groups[2].Value));
+            Check(!OnBlocked(portal), "portal open " + map);
+
+            var homes = new Dictionary<Vector2, List<int>>();
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text,
+                "\"mob\"\\s*:\\s*\"[^\"]+\"\\s*,\\s*\"sheet\"\\s*:\\s*\"[^\"]+\"\\s*,\\s*\"x\"\\s*:\\s*(-?\\d+)\\s*,\\s*\"y\"\\s*:\\s*(-?\\d+)\\s*,\\s*\"lv\"\\s*:\\s*(\\d+)\\s*,\\s*\"boss\"\\s*:\\s*(true|false)\\s*,\\s*\"home\"\\s*:\\s*\\[\\s*(-?\\d+)\\s*,\\s*(-?\\d+)"))
+            {
+                var at = new Vector2(float.Parse(m.Groups[1].Value), float.Parse(m.Groups[2].Value));
+                Check(!OnBlocked(at), "mob open " + map + " " + at);
+                if (m.Groups[4].Value == "true") continue;
+                var home = new Vector2(float.Parse(m.Groups[5].Value), float.Parse(m.Groups[6].Value));
+                if (!homes.TryGetValue(home, out var lv)) homes[home] = lv = new List<int>();
+                lv.Add(int.Parse(m.Groups[3].Value));
+            }
+            Check(homes.Count >= 12 && homes.Count <= 15, "grounds " + map + " " + homes.Count);
+            var keys = new List<Vector2>(homes.Keys);
+            for (int i = 0; i < keys.Count; i++)
+            {
+                Check(homes[keys[i]].Count >= 4 && homes[keys[i]].Count <= 6, "mobs per ground " + map + " " + keys[i] + " " + homes[keys[i]].Count);
+                for (int j = i + 1; j < keys.Count; j++)
+                    Check(Vector2.Distance(keys[i], keys[j]) >= 240f, "grounds apart " + map + " " + keys[i] + " " + keys[j]);
+            }
+
+            var d = ExploreLayout.Parse(text);
+            Check(d.secrets.Count == 10 && d.chests.Count == 10, "10 + 10 " + map);
+            for (int i = 0; i < 10; i++)
+            {
+                string n = (i + 1).ToString("00");
+                Check(d.secrets[i].id == prefix + "s" + n && d.secrets[i].chestId == prefix + "c" + n && d.chests[i].id == prefix + "c" + n, "same ids " + map + " " + n);
+                Check(!OnBlocked(d.secrets[i].px) && !OnBlocked(d.chests[i].px), "secret/chest open " + map + " " + n);
+            }
+            Check(d.boss.present && d.boss.mob == Boss[map].mob && d.boss.gearId == Boss[map].gear, "boss kept " + map);
+            Check(!OnBlocked(d.boss.px), "boss open " + map);
+            float far = 0f, near = float.MaxValue;
+            Vector2 farHome = default, nearHome = default;
+            foreach (var h in keys)
+            {
+                float dist = Vector2.Distance(h, portal);
+                if (dist > far) { far = dist; farHome = h; }
+                if (dist < near) { near = dist; nearHome = h; }
+            }
+            Check(Vector2.Distance(d.boss.px, portal) > far, "boss farthest " + map);
+            Check(homes[nearHome].Max() <= homes[farHome].Min(), "levels rise " + map);
+
+            if (strictArt)
+            {
+                var rows = Resources.Load<TextAsset>(OutdoorMaps.Find(map).manifestRes).text.Split('\n');
+                for (int i = 1; i < rows.Length; i++)
+                    if (rows[i].Trim().Length > 0) Check(rows[i].StartsWith(map + "/"), "own art " + map + " " + rows[i].Split(',')[0]);
+            }
+            foreach (var other in baked)
+            {
+                int same = 0;
+                for (int i = 0; i < s.kinds.Length; i++) if (s.kinds[i] == other.Value.kinds[i]) same++;
+                Check(same < 0.6f * s.kinds.Length, "not a clone " + map + " vs " + other.Key + " " + same);
+            }
+            baked[map] = s;
         }
 
         static void CampUnchanged()
@@ -115,6 +208,13 @@ namespace GameplayPrototype
             Check(s1.flats == 1 && s1.objects == s0.objects && s1.missing == s0.missing, "flat baked, no object flats=" + s1.flats + " objects=" + s1.objects + "/" + s0.objects);
             var s2 = Bake(With(Bare, "\"flats\":[{\"flat\":\"NoSuchArt\",\"x\":160,\"y\":112}]"));
             Check(s2.flats == 0 && s2.missing == s0.missing + 1, "missing flat counted");
+        }
+
+        static void TallGrassRate()
+        {
+            var s0 = Bake(Bare);
+            var s1 = Bake(With(Bare, "\"tallGrass\":0"));
+            Check(s1.objects < s0.objects, "tallGrass 0 spawns none " + s1.objects + "/" + s0.objects);
         }
 
         // ---- helpers ----

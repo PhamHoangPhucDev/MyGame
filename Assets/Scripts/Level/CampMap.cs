@@ -561,10 +561,17 @@ namespace GameplayPrototype
         readonly List<float> _returnAt = new List<float>();
         bool _training;
 
+        // On the big maps, mobs far from the hero sleep: their AI is switched off until the hero comes back within range.
+        const float SleepRange = 40f, SleepTick = 0.5f;
+        readonly List<EnemyController> _foeAi = new List<EnemyController>();
+        float _sleepAt;
+
         void HookFoe(GameObject go, Mob mob)
         {
             var health = go.GetComponent<Health>();
             if (health == null) return;
+            var ai = go.GetComponent<EnemyController>();
+            if (ai != null) _foeAi.Add(ai);
             var tint = ExploreRegion.MobTint(_def.id, mob.name, mob.boss);
             var sr = go.GetComponent<SpriteRenderer>();
             if (sr != null && tint != Color.white) sr.color = tint;
@@ -638,6 +645,7 @@ namespace GameplayPrototype
         {
             var hero = _live == this ? GameObject.FindGameObjectWithTag("Player") : null;
             if (hero != null) KeepOffBlocked(hero);
+            if (hero != null && NX >= 200 && Time.time >= _sleepAt) SleepFarFoes(hero.transform.position);
             if (!_training || _return.Count == 0) return;
             var spawner = LevelFlow.Instance != null ? LevelFlow.Instance.Spawner : null;
             if (hero == null || spawner == null) return;
@@ -658,6 +666,20 @@ namespace GameplayPrototype
                 HookFoe(go, mob);
                 _return.RemoveAt(i);
                 _returnAt.RemoveAt(i);
+            }
+        }
+
+        void SleepFarFoes(Vector2 hero)
+        {
+            _sleepAt = Time.time + SleepTick;
+            for (int i = _foeAi.Count - 1; i >= 0; i--)
+            {
+                var ai = _foeAi[i];
+                if (ai == null) { _foeAi.RemoveAt(i); continue; }
+                bool awake = Vector2.Distance(hero, ai.transform.position) <= SleepRange;
+                if (ai.enabled == awake) continue;
+                ai.enabled = awake;
+                if (!awake && ai.TryGetComponent<Rigidbody2D>(out var rb)) rb.linearVelocity = Vector2.zero;
             }
         }
 

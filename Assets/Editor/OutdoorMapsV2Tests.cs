@@ -286,6 +286,27 @@ namespace GameplayPrototype
             return false;
         }
 
+        /// <summary>Play Mode, on a live map: on a big (200-cell) map every living mob more than 40 units from the hero
+        /// has its EnemyController off and every one within 40 has it on; on Camp all stay on. Mobs within 2 units of the
+        /// 40-unit line are skipped (they may have walked across it since the last 0.5 s check).</summary>
+        public static string FarMobsSleep()
+        {
+            var hero = GameObject.FindGameObjectWithTag("Player");
+            Check(Application.isPlaying && CampMap.IsOn && hero != null, "FarMobsSleep needs a live map");
+            bool big = CampMap.LiveId != "Camp";
+            int far = 0, near = 0;
+            foreach (var e in Object.FindObjectsByType<EnemyController>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                var hp = e.GetComponent<Health>();
+                if (hp != null && hp.IsDead) continue;
+                float d = Vector2.Distance(hero.transform.position, e.transform.position);
+                if (Mathf.Abs(d - 40f) < 2f) continue;
+                if (d > 40f) { far++; Check(e.enabled == !big, "FarMobsSleep far mob " + e.name + " d=" + d.ToString("0") + " enabled=" + e.enabled); }
+                else { near++; Check(e.enabled, "FarMobsSleep near mob " + e.name + " d=" + d.ToString("0") + " asleep"); }
+            }
+            return CampMap.LiveId + " far=" + far + " near=" + near;
+        }
+
         static void Check(bool ok, string name)
         {
             if (!ok) throw new System.Exception("OutdoorMapsV2Tests " + name);

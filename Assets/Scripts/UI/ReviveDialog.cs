@@ -92,7 +92,8 @@ namespace GameplayPrototype
             if (hp != null) hp.ReviveFull();
             var nav = WorldNavigator.Instance;
             if (nav == null || hero == null) return;
-            nav.Show(WorldZone.Hub);
+            if (DungeonRun.Active) nav.ReturnFromDungeon(); // ends the run as a loss: no clear, no stars
+            else nav.Show(WorldZone.Hub);
             CampMap.StandBesideNpcMap(hero);
         }
 

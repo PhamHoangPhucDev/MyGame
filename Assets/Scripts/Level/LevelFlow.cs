@@ -480,6 +480,7 @@ namespace GameplayPrototype
 
         public void StartLevel(LevelConfig config, bool fromMenu)
         {
+            if (DungeonRun.Active) ReviveRules.ResetRun();
             if (config == null) return;
             WorldNavigator.Instance?.NotifyDungeonEntered();
             EnsureDefaultConfigs();
@@ -712,6 +713,8 @@ namespace GameplayPrototype
         void OnHeroDied(Health _)
         {
             if (_ending) return;
+            // A dungeon death asks first (ReviveDialog): revive here keeps the run, going home ends it.
+            if (DungeonRun.Active) return;
             if (_state == LevelState.Victory || _state == LevelState.GameOver) return;
             _ending = true;
             spawner?.StopWaves();

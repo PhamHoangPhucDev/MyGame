@@ -8,7 +8,7 @@ Kim cương đã có (Việc 2) nhưng chưa có chỗ tiêu ngoài hồi sinh. 
 ## Mục tiêu
 - Cửa hàng kim cương mở bằng cách bấm ô kim cương trên HUD (có dấu "+").
 - Tab VẬT PHẨM bán Phù dịch chuyển (gói x10 giá 3 💎) và Phù dịch chuyển VIP (799 💎, dùng mãi); tab NẠP hiện gói nhưng khóa "SẮP CÓ".
-- Phù dịch chuyển: nằm trong túi đồ (kho đồ), bấm phù rồi bấm SỬ DỤNG để mở bảng bay; mở bảng chọn LÀNG / 6 cổng map / QUAY LẠI chỗ cũ có tên.
+- Phù dịch chuyển: nằm trong túi đồ (kho đồ), bấm phù rồi bấm SỬ DỤNG, hoặc bấm nút phù trên HUD, để mở bảng bay; mở bảng chọn LÀNG / 6 cổng map / QUAY LẠI chỗ cũ có tên.
 
 ## Không làm (để sau)
 - Thanh toán thật (SDK cửa hàng, kiểm hoá đơn).
@@ -43,7 +43,8 @@ Kim cương đã có (Việc 2) nhưng chưa có chỗ tiêu ngoài hồi sinh. 
 - Các luật khác giữ như phù thường (không dùng trong phó bản / khi hộp hồi sinh mở; map khóa xám).
 
 **Phù dịch chuyển** (`teleport_scroll`, ItemKind.Consumable, stack 99, không bán cho Mira):
-- Dùng từ túi đồ (theo yêu cầu): mở túi, bấm ô phù, bấm SỬ DỤNG. Không có nút phù riêng trên HUD.
+- Dùng từ túi đồ: mở túi, bấm ô phù, bấm SỬ DỤNG.
+- Nút phù trên HUD (theo yêu cầu): nút nhỏ cạnh minimap, hiện khi có ≥1 phù thường hoặc có VIP; kèm số phù thường, hoặc "∞" khi có VIP. Có VIP thì nút dùng icon VIP. Bấm nút = mở cùng bảng bay. 0 phù và không VIP: ẩn.
 - Dùng → bảng cùng kiểu hộp NPC Map: dòng trên "QUAY LẠI: <NƠI>" rồi LÀNG + 6 cổng map (Camp, Tropical, Frozen, Volcanic, Aquatic, Sky). Map khóa: xám + lý do (như NPC Map). Nút ĐÓNG.
 - Chọn một đích → trừ 1 phù → bay. LÀNG: đứng cạnh NPC Map. Cổng map: như NPC Map (tới cổng). QUAY LẠI: về đúng map và toạ độ đã lưu.
 - Chỗ cũ = nơi hero đứng ngay trước lần bay bằng phù gần nhất, chỉ lưu khi đang ở làng hoặc map ngoài. Tên: map + bãi train gần nhất trong 12 ô ("TROPICAL – BÃI DRYAD"), gần cổng (≤6 ô) thì "TROPICAL – CỔNG", trong làng "LÀNG". Lưu trong save. Chưa có chỗ cũ: dòng xám "QUAY LẠI: CHƯA CÓ". Map của chỗ cũ bị khóa lại: xám.
@@ -53,9 +54,9 @@ Kim cương đã có (Việc 2) nhưng chưa có chỗ tiêu ngoài hồi sinh. 
 ## Ràng buộc
 - Unity 6000.3.26f1, URP, Input System mới; landscape 16:9. Không đổi package, GUID, .meta, scene, prefab.
 - Không sửa `PlayerMovement.cs`, `EnemyController.cs`, `PlayerCombat*.cs`. Móc vào file chủ dự án chưa commit giữ nhỏ, liệt kê cho anh tự commit.
-- Icon phù và icon VIP: vẽ 1 mẫu phù thường, chờ duyệt; VIP là bản vàng của mẫu đã duyệt.
+- Icon phù thường và icon phù VIP khác màu rõ ràng (theo yêu cầu): phù thường giấy ngà ấn xanh, VIP giấy vàng ấn đỏ tím. Vẽ cả 2 mẫu đặt cạnh nhau, chờ duyệt.
 - Test: EditMode cho mua/giá/lưu chỗ cũ/đặt tên; Play cho cửa hàng, dùng phù, quay lại; sao lưu/khôi phục save trong Unity.
 
 ## Để người làm quyết
 - Dùng lại `TravelDialog` (thêm chế độ phù) hay bảng riêng cùng kiểu.
-- Vị trí chính xác dấu "+" trên ô kim cương và nút SỬ DỤNG trong túi.
+- Vị trí chính xác dấu "+" trên ô kim cương, nút phù HUD và nút SỬ DỤNG trong túi.

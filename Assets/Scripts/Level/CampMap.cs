@@ -88,6 +88,7 @@ namespace GameplayPrototype
         {
             Hide();
             ReviveRules.ResetRun();
+            ScrollDrops.ResetRun();
             var def = OutdoorMaps.Find(mapId);
             if (string.IsNullOrEmpty(def.id)) def = OutdoorMaps.Find("Camp");
             var root = new GameObject(def.id == "Camp" ? "CampMap" : def.id + "Map");
@@ -675,6 +676,7 @@ namespace GameplayPrototype
             {
                 if (!_training) return;
                 WorldSave.AddExp(exp);
+                ScrollDrops.OnMobKilled(mob.boss);
                 _return.Add(mob);
                 _returnAt.Add(Time.time + (mob.boss ? 600f : 45f));
             };

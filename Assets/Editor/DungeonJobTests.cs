@@ -41,6 +41,7 @@ namespace GameplayPrototype
                 DropRate();
                 ScaleFormula();
                 RecLevels();
+                TicketIconLoads();
             }
             catch (Exception e) { return "FAIL " + e.Message; }
             finally
@@ -141,6 +142,14 @@ namespace GameplayPrototype
             for (int d = 0; d < 3; d++)
                 for (int s = 1; s <= 5; s++)
                     Check(DungeonCatalog.StageAt(d, s).level == want[d][s - 1], "rec level d" + d + " s" + s + " = " + DungeonCatalog.StageAt(d, s).level);
+        }
+
+        static void TicketIconLoads()
+        {
+            var s = UiKit.Get(UiKit.ItemIcon(EntryRules.TicketId));
+            Check(s != null && s.name == "UI_Item_DungeonTicket", "ticket icon: " + (s != null ? s.name : "null"));
+            foreach (var n in new[] { "Trap_Fire_Off", "Trap_Fire_Warn", "Trap_Fire_On", "Trap_ArrowSlot", "Trap_Arrow", "Trap_Spike" })
+                Check(Resources.Load<Sprite>("World/Dungeon/Traps/" + n) != null, "trap sprite " + n);
         }
 
         static void DropRate()

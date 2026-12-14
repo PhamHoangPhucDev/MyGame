@@ -20,6 +20,7 @@ namespace GameplayPrototype
             TintsPerRegion();
             MapsLoad();
             ArtResolves();
+            MinimapsDrawTerrain();
             GearRows();
             RosterRows();
             var keys = new System.Collections.Generic.List<string>();
@@ -103,6 +104,56 @@ namespace GameplayPrototype
                 Check(HomeDecor.IndexOf(Drops[i].decor) >= 0 && ExploreRegions.ForRegion(Regions[i, 1]).decorId == Drops[i].decor, "decor " + Regions[i, 0]);
             }
         }
+
+        // The minimap paints each 16 px cell of the layout in that region's own ground colours.
+        static void MinimapsDrawTerrain()
+        {
+            var water = new Color32[Regions.GetLength(0)];
+            for (int i = 0; i < Regions.GetLength(0); i++)
+            {
+                string map = Regions[i, 0];
+                Check(CampMap.BakeMinimap(map, out var cells, out var blocked, out int nx, out int ny), "minimap bake " + map);
+                Check(nx == 100 && ny == 70 && cells.Length == nx * ny && blocked.Length == cells.Length, "minimap size " + map);
+                var colours = new System.Collections.Generic.HashSet<Color32>();
+                int open = 0, wet = -1;
+                for (int k = 0; k < cells.Length; k++)
+                {
+                    colours.Add(cells[k]);
+                    if (!blocked[k]) open++;
+                }
+                Check(colours.Count >= 4, "minimap has terrain " + map + " colours=" + colours.Count);
+                Check(blocked[0] && open > cells.Length / 2, "minimap cliff top blocked, ground open " + map);
+                for (int k = nx * 20; k < cells.Length && wet < 0; k++)
+                    if (blocked[k]) wet = k;
+                Check(wet >= 0, "minimap has water below the cliff " + map);
+                water[i] = cells[wet];
+                // The portal stands on the path; the path must read against the commonest open ground colour.
+                var txt = Resources.Load<TextAsset>(OutdoorMaps.Find(map).layoutRes).text;
+                var mt = System.Text.RegularExpressions.Regex.Match(txt, "\"portal\":\\s*\\[\\s*(\\d+),\\s*(\\d+)");
+                var path = cells[(int.Parse(mt.Groups[2].Value) / 16 - 1) * nx + int.Parse(mt.Groups[1].Value) / 16];
+                var count = new System.Collections.Generic.Dictionary<Color32, int>();
+                var ground = path;
+                for (int k = 0; k < cells.Length; k++)
+                {
+                    if (blocked[k]) continue;
+                    count.TryGetValue(cells[k], out int n);
+                    count[cells[k]] = ++n;
+                    if (!count.ContainsKey(ground) || n > count[ground]) ground = cells[k];
+                }
+                Check(Mathf.Abs(Luma(path) - Luma(ground)) >= 24f, "minimap path reads against ground " + map + " " + Luma(path) + "/" + Luma(ground));
+
+                var chart = AreaCharts.PaintOutdoor("zone_test_" + map, map, cells, blocked, nx, ny);
+                int free = System.Array.IndexOf(blocked, false, nx * 20);
+                var at = new Vector2(free % nx + 0.5f, -(free / nx) - 0.5f);
+                Check(chart.Walkable(at) && !chart.Walkable(new Vector2(0.5f, -0.5f)), "chart walkable follows cells " + map);
+                chart.WorldToTex(at, out int tx, out int ty);
+                Check(((Color)cells[free]) == chart.tex.GetPixel(tx, ty), "chart colour follows cells " + map);
+                Object.DestroyImmediate(chart.tex);
+            }
+            Check(water[0].r > water[0].b && water[1].b > water[1].r, "volcanic water reads as lava, aquatic as sea");
+        }
+
+        static float Luma(Color32 c) => 0.299f * c.r + 0.587f * c.g + 0.114f * c.b;
 
         static void GearRows()
         {

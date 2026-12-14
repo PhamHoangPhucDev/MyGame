@@ -41,7 +41,7 @@ Mỗi vùng: map 1600×1120 có mạng lối đi riêng, 6 bãi quái, 10 bí m�
 
 ## Còn lại / rủi ro
 - **Thanh máu boss hiện ngay khi vào map**, không chờ tới gần — cách cũ của game (Tropical, Frozen cũng vậy). Chưa đổi.
-- **Bản đồ nhỏ** của field vẫn vẽ hình bãi trống cũ (Volcanic/Aquatic còn một ô dung nham/nước nhỏ ở giữa). `AreaChart.cs` là file chưa commit của người dùng nên không sửa.
+- **Bản đồ nhỏ** của field giờ vẽ đúng địa hình layout: đường, hồ dung nham/nước/mây, vách đá, viền rừng, màu lấy từ ảnh nền của từng vùng; cờ chỉ cắm được trên ô đi được (`CampMap.TryLiveMinimap`, `AreaCharts.PaintOutdoor`; ảnh `shots/minimap_*.png`). Phần nối trong `AreaChart.cs` nằm trong file chưa commit của người dùng.
 - Ba Titan đã có dáng riêng (commit `e6ea24f`, `tools/TitanArt.cs`): Dung Nham gù có miệng núi lửa, San Hô mai rùa có gạc san hô, Bão Tố giáp trắng có cánh mây lơ lửng. Vẫn chung khung chuyển động với Khổng Lồ Băng.
 - Độ khó chưa cân: boss 1360 / 2100 / 3000 máu, đập 22 / 26 / 30. Chỉnh trong `R2CRegionBossSetup.cs`.
 - Chưa chơi tay trọn vẹn; các bước trên chạy bằng phím giả lập trong Play Mode.

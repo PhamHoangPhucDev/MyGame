@@ -132,6 +132,97 @@ namespace GameplayPrototype
             return report;
         }
 
+        /// <summary>Minimap colours of the live map, one per 16 px cell, row 0 at the top; false when none is live.</summary>
+        public static bool TryLiveMinimap(out Color32[] cells, out bool[] blocked, out int nx, out int ny)
+        {
+            cells = null;
+            blocked = null;
+            nx = ny = 0;
+            if (_live == null) return false;
+            _live.MinimapCells(out cells, out blocked);
+            nx = _live.NX;
+            ny = _live.NY;
+            return true;
+        }
+
+        /// <summary>Edit-mode check: builds a map off screen and returns its minimap cells. Refused while a map is live.</summary>
+        public static bool BakeMinimap(string mapId, out Color32[] cells, out bool[] blocked, out int nx, out int ny)
+        {
+            cells = null;
+            blocked = null;
+            nx = ny = 0;
+            var def = OutdoorMaps.Find(mapId);
+            if (_live != null || string.IsNullOrEmpty(def.id)) return false;
+            var root = new GameObject("CampMapMinimap");
+            var map = root.AddComponent<CampMap>();
+            map._def = def;
+            map.Build(false);
+            map.MinimapCells(out cells, out blocked);
+            nx = map.NX;
+            ny = map.NY;
+            DestroyImmediate(root);
+            ClearOwned(true);
+            return true;
+        }
+
+        // Each kind takes the mean colour of this map's own fill art; cliff, plateau and water block the flag.
+        void MinimapCells(out Color32[] cells, out bool[] blocked)
+        {
+            var grass = Mean("Fill_Grass", new Color32(0x3E, 0x6B, 0x3A, 255));
+            var dark = Mean("Fill_Dark", Shade(grass, 0.8f));
+            var forest = Shade(Mean("Fill_Forest", dark), 0.75f);
+            var dirt = Mean("Fill_Dirt", new Color32(0xB8, 0x9A, 0x6A, 255));
+            // A sand path on sand ground would vanish at 4 px per cell: push it away from the grass.
+            if (Math.Abs(Luma(dirt) - Luma(grass)) < 32f) dirt = Shade(dirt, Luma(grass) > 128f ? 0.78f : 1.3f);
+            var water = Mean("Fill_Water", new Color32(0x3A, 0x6E, 0x9A, 255));
+            var cliff = Shade(Mean("Cliff_Face", dark), 0.7f);
+            var plateau = Shade(dark, 0.85f);
+            var bridge = new Color32(0x8A, 0x6A, 0x44, 255);
+            cells = new Color32[NX * NY];
+            blocked = new bool[NX * NY];
+            for (int i = 0; i < cells.Length; i++)
+            {
+                var k = (Kind)_kind[i];
+                cells[i] = k == Kind.Grass ? grass
+                    : k == Kind.Dark ? dark
+                    : k == Kind.Forest ? forest
+                    : k == Kind.Dirt ? dirt
+                    : k == Kind.Water ? water
+                    : k == Kind.Cliff ? cliff : plateau;
+                blocked[i] = k == Kind.Water || k == Kind.Cliff || k == Kind.Plateau;
+            }
+            for (int b = 0; b < _bridges.Count; b++)
+            {
+                var br = _bridges[b];
+                for (int cy = Math.Max(0, br.y0 / 16); cy <= Math.Min(NY - 1, br.y1 / 16); cy++)
+                for (int cx = Math.Max(0, br.x0 / 16); cx <= Math.Min(NX - 1, br.x1 / 16); cx++)
+                {
+                    cells[cy * NX + cx] = bridge;
+                    blocked[cy * NX + cx] = false;
+                }
+            }
+        }
+
+        Color32 Mean(string name, Color32 fallback)
+        {
+            if (!_art.TryGetValue(name, out var art) || art.pix == null) return fallback;
+            long r = 0, g = 0, b = 0, n = 0;
+            for (int i = 0; i < art.pix.Length; i++)
+            {
+                var c = art.pix[i];
+                if (c.a < 128) continue;
+                r += c.r;
+                g += c.g;
+                b += c.b;
+                n++;
+            }
+            return n == 0 ? fallback : new Color32((byte)(r / n), (byte)(g / n), (byte)(b / n), 255);
+        }
+
+        static Color32 Shade(Color32 c, float f) => new Color32((byte)Math.Min(255f, c.r * f), (byte)Math.Min(255f, c.g * f), (byte)Math.Min(255f, c.b * f), 255);
+
+        static float Luma(Color32 c) => 0.299f * c.r + 0.587f * c.g + 0.114f * c.b;
+
         public static string Shoot(string dir)
         {
             System.IO.Directory.CreateDirectory(dir);

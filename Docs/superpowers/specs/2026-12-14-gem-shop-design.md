@@ -1,0 +1,51 @@
+# Cửa hàng kim cương + Phù dịch chuyển (Việc 3) — thiết kế
+
+Ngày 2026-12-14. Người duyệt hướng: chủ dự án ("Chọn A", "Ổn, viết thiết kế").
+
+## Vì sao
+Kim cương đã có (Việc 2) nhưng chưa có chỗ tiêu ngoài hồi sinh. Anh muốn kiểu game hiện nay: cửa hàng kim cương mở từ ô tiền, bán Phù dịch chuyển để bay nhanh tới cổng map hoặc quay về chỗ cũ; nạp tiền thật để sau.
+
+## Mục tiêu
+- Cửa hàng kim cương mở bằng cách bấm ô kim cương trên HUD (có dấu "+").
+- Tab VẬT PHẨM bán Phù dịch chuyển; tab NẠP hiện gói nhưng khóa "SẮP CÓ".
+- Phù dịch chuyển: vật phẩm trong túi, dùng từ túi (nút DÙNG) hoặc nút nhanh trên HUD; mở bảng chọn LÀNG / 6 cổng map / QUAY LẠI chỗ cũ có tên.
+
+## Không làm (để sau)
+- Thanh toán thật (SDK cửa hàng, kiểm hoá đơn).
+- Món +1 lượt vào phó bản (Việc 4); gói vàng; vật phẩm kim cương khác.
+- Nút DÙNG cho vật phẩm khác trong túi (bình máu, trứng pet).
+
+## Phản mục tiêu
+- Không trừ kim cương hay phù khi hành động không xảy ra (thiếu tiền, đóng bảng, map khóa, đang ở phó bản).
+- Nút NẠP không được cộng kim cương.
+- Không làm hỏng cửa hàng vàng của Mira, NPC Map, hộp hồi sinh, túi đồ hiện có.
+
+## Cách đã chọn
+- **A (đã chọn):** tab NẠP có gói 60 / 300 / 980 kim cương, nút "SẮP CÓ" không bấm được; sau này chỉ cần gắn thanh toán.
+- B: nút nạp cộng kim cương ngay để thử — loại vì dễ quên gỡ khi phát hành.
+
+## Hành vi
+**Cửa hàng** (bộ UI trong game: Panel_Main, ruy băng xanh, nút gỗ, chữ VT323 hoa):
+- Ô kim cương HUD có dấu "+" nhỏ; bấm ô mở cửa hàng ở bất kỳ đâu có HUD. Không mở khi hộp hồi sinh đang mở.
+- Tiêu đề "CỬA HÀNG KIM CƯƠNG", số kim cương góc phải, 2 tab: VẬT PHẨM, NẠP. Nút ĐÓNG; Esc đóng.
+- VẬT PHẨM: một dòng Phù dịch chuyển — icon, tên "PHÙ DỊCH CHUYỂN", "ĐANG CÓ n", mô tả "BAY TỚI CỔNG MAP HOẶC QUAY LẠI CHỖ CŨ", giá 💎10, nút MUA. Thiếu kim cương: nút xám, "THIẾU KIM CƯƠNG". Mua: trừ 10, +1 phù (tối đa 99; đủ 99 thì nút xám "ĐÃ ĐẦY").
+- NẠP: 3 gói 60 / 300 / 980 💎, mỗi gói một nút xám "SẮP CÓ".
+
+**Phù dịch chuyển** (`teleport_scroll`, ItemKind.Consumable, stack 99, không bán cho Mira):
+- Túi đồ: chọn phù có nút DÙNG.
+- HUD: khi có ≥1 phù, hiện nút phù nhỏ kèm số cạnh minimap; 0 phù thì ẩn.
+- Dùng → bảng cùng kiểu hộp NPC Map: dòng trên "QUAY LẠI: <NƠI>" rồi LÀNG + 6 cổng map (Camp, Tropical, Frozen, Volcanic, Aquatic, Sky). Map khóa: xám + lý do (như NPC Map). Nút ĐÓNG.
+- Chọn một đích → trừ 1 phù → bay. LÀNG: đứng cạnh NPC Map. Cổng map: như NPC Map (tới cổng). QUAY LẠI: về đúng map và toạ độ đã lưu.
+- Chỗ cũ = nơi hero đứng ngay trước lần bay bằng phù gần nhất, chỉ lưu khi đang ở làng hoặc map ngoài. Tên: map + bãi train gần nhất trong 12 ô ("TROPICAL – BÃI DRYAD"), gần cổng (≤6 ô) thì "TROPICAL – CỔNG", trong làng "LÀNG". Lưu trong save. Chưa có chỗ cũ: dòng xám "QUAY LẠI: CHƯA CÓ". Map của chỗ cũ bị khóa lại: xám.
+- Không dùng được trong phó bản hoặc khi hộp hồi sinh mở: báo "KHÔNG DÙNG ĐƯỢC Ở ĐÂY", không trừ phù.
+- Đóng bảng không bay: không mất phù.
+
+## Ràng buộc
+- Unity 6000.3.26f1, URP, Input System mới; landscape 16:9. Không đổi package, GUID, .meta, scene, prefab.
+- Không sửa `PlayerMovement.cs`, `EnemyController.cs`, `PlayerCombat*.cs`. Móc vào file chủ dự án chưa commit giữ nhỏ, liệt kê cho anh tự commit.
+- Icon phù: vẽ 1 mẫu, chờ duyệt.
+- Test: EditMode cho mua/giá/lưu chỗ cũ/đặt tên; Play cho cửa hàng, dùng phù, quay lại; sao lưu/khôi phục save trong Unity.
+
+## Để người làm quyết
+- Dùng lại `TravelDialog` (thêm chế độ phù) hay bảng riêng cùng kiểu.
+- Vị trí chính xác nút phù HUD và dấu "+".

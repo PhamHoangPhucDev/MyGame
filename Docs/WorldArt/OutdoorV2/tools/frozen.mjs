@@ -90,7 +90,7 @@ for (const [, ex, ey, nx, ny, r] of secretList) map.keepOut.push({ x: nx, y: ny,
 const { secrets, chests } = nooks("frost_", secretList, loot);
 
 // ---- vegetation in groves, open snowfields with frost-flower beds, and wildlife ----
-const GROVE = 0.52;
+const GROVE = 0.55;
 const offBridge = (x, y) => !map.bridges.some(b => x > b.x0 - 30 && x < b.x1 + 30 && y > b.y0 - 40 && y < b.y1 + 40);
 const free = (x, y) => !map.blockedNear(x, y, 14) && map.pathDist(x, y) > 22 && !map.kept(x, y) && offBridge(x, y);
 const grove = (x, y) => {
@@ -108,8 +108,9 @@ const props = scatter(map, {
       return r < 0.42 ? "Pine_Tall" : r < 0.7 ? "Pine_Snowy" : r < 0.86 ? "Spruce_Blue" : "Birch_Frost";
     }
     if (g > GROVE - 0.07) return h < 0.55 ? BUSH[Math.floor(r * 3)] : null;
-    if (h < 0.025) return r < 0.4 ? "Pine_Dead" : r < 0.7 ? "Birch_Frost" : "Pine_Snowy";
-    if (h < 0.045) return r < 0.5 ? "Rock_Snow_L" : "Rock_Snow_M";
+    if (h < 0.045) return r < 0.22 ? "Pine_Dead" : r < 0.5 ? "Birch_Frost" : r < 0.8 ? "Pine_Snowy" : "Pine_Tall";
+    if (h < 0.075) return r < 0.5 ? "Rock_Snow_L" : "Rock_Snow_M";
+    if (h < 0.1) return BUSH[Math.floor(r * 3)];
     return null;
   },
 });
@@ -145,8 +146,26 @@ for (const f of scatter(map, {
 for (const f of scatter(map, {
   step: 24, seed: S + 45,
   free: (x, y) => !map.blockedNear(x, y, 6) && map.pathDist(x, y) > 4,
-  pick: (x, y, h, k) => (k === "grass" && h < 0.12 ? "14" : null),
+  pick: (x, y, h, k) => (k === "grass" && h < 0.04 ? "14" : null),
 })) flats.push(f);
+// Wind-shaped drifts across the open snow (baked flats, free of the object budget).
+for (const f of scatter(map, {
+  step: 58, seed: S + 47,
+  free: (x, y) => !map.blockedNear(x, y, 20) && map.pathDist(x, y) > 18 && !map.kept(x, y, -150),
+  pick: (x, y, h, k) => ((k === "grass" || k === "dark") && h < 0.3 ? String(Math.floor(hash(x, y, S + 48) * 3)) : null),
+})) flats.push({ ...f, flat: "Drift" });
+// Animal tracks: a hare or fox trail of paw prints wandering across the snow.
+for (let t = 0; t < 70; t++) {
+  let x = 120 + hash(t, 1, S + 90) * (W - 240), y = 200 + hash(t, 2, S + 90) * (H - 320), a = hash(t, 3, S + 90) * Math.PI * 2;
+  const steps = 10 + Math.floor(hash(t, 4, S + 90) * 14);
+  for (let s = 0; s < steps; s++) {
+    a += (hash(t, s, S + 91) - 0.5) * 0.6;
+    x += Math.cos(a) * 15; y += Math.sin(a) * 11;
+    const k = map.kind(x, y);
+    if ((k !== "grass" && k !== "dark") || map.blockedNear(x, y, 8)) break;
+    flats.push({ x: Math.round(x), y: Math.round(y), s: "5" });
+  }
+}
 // Reeds frozen into the river banks; hares in the snow; glints on the ice; wind wisps over open ground.
 for (let i = 1; i < river.length; i++) {
   const [ax, ay] = river[i - 1], [bx, by] = river[i], len = Math.hypot(bx - ax, by - ay);
@@ -159,12 +178,14 @@ for (let i = 1; i < river.length; i++) {
   }
 }
 for (const p of scatter(map, {
-  step: 120, seed: S + 61, free: (x, y) => offBridge(x, y) && !map.kept(x, y),
+  step: 96, seed: S + 61, free: (x, y) => offBridge(x, y) && !map.kept(x, y),
   pick: (x, y, h, k) => (k === "grass" && h < 0.18 && map.pathDist(x, y) > 20 ? "Hare"
     : k === "ice" && h < 0.6 ? "Ice_Glint"
-    : k === "grass" && h > 0.85 && grove(x, y) < GROVE - 0.1 ? "Wind_Wisp" : null),
+    : k === "grass" && h > 0.7 && grove(x, y) < GROVE - 0.1 ? "Wind_Wisp" : null),
 })) life.push(p);
 
+// Snowbirds pecking beside the bushes.
+for (const p of props.filter(p => p.s.startsWith("Bush") && hash(p.x, p.y, S + 95) < 0.3)) life.push({ x: p.x + 14, y: p.y + 4, s: "Snowbird" });
 // ---- assemble ----
 const L = {
   map: "Frozen Field",

@@ -82,6 +82,9 @@ namespace GameplayPrototype
         /// <summary>Id of the outdoor map on screen, or empty.</summary>
         public static string LiveId => _live != null ? _live._def.id : "";
 
+        /// <summary>World point of the live map's gate (where the hero lands on entry). Zero when no map is up.</summary>
+        public static Vector2 LivePortal => _live == null ? Vector2.zero : new Vector2(_live._portal.x / Ppu, -_live._portal.y / Ppu);
+
         public static void Show(Transform hero) => Show(hero, "Camp");
 
         public static void Show(Transform hero, string mapId)

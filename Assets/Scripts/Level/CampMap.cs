@@ -1913,7 +1913,15 @@ namespace GameplayPrototype
             }
             if (d > 0.85f) return;
             var nav = WorldNavigator.Instance;
-            if (nav != null) nav.Show(WorldZone.Hub);
+            if (nav == null) return;
+            nav.Show(WorldZone.Hub);
+            // Home stands the hero just below NPC Map, so the next trip is one step away.
+            var npc = GameObject.Find("npc_map");
+            if (npc == null) return;
+            Vector2 at = (Vector2)npc.transform.position + new Vector2(0f, -1.2f);
+            var rb = hero.GetComponent<Rigidbody2D>();
+            if (rb != null) { rb.linearVelocity = Vector2.zero; rb.position = at; }
+            hero.transform.position = new Vector3(at.x, at.y, hero.transform.position.z);
         }
     }
 }

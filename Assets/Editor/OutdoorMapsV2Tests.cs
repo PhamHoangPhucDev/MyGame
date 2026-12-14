@@ -286,10 +286,10 @@ namespace GameplayPrototype
             return false;
         }
 
-        /// <summary>Play Mode, on a live map: on a big (200-cell) map every living mob more than 40 units from the hero
+        /// <summary>Play Mode, on a live map: on a big (200-cell) map every living mob (but `except`) more than 40 units from the hero
         /// has its EnemyController off and every one within 40 has it on; on Camp all stay on. Mobs within 2 units of the
         /// 40-unit line are skipped (they may have walked across it since the last 0.5 s check).</summary>
-        public static string FarMobsSleep()
+        public static string FarMobsSleep(EnemyController except = null)
         {
             var hero = GameObject.FindGameObjectWithTag("Player");
             Check(Application.isPlaying && CampMap.IsOn && hero != null, "FarMobsSleep needs a live map");
@@ -297,6 +297,7 @@ namespace GameplayPrototype
             int far = 0, near = 0;
             foreach (var e in Object.FindObjectsByType<EnemyController>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
             {
+                if (e == except) continue; // woken by a test hit: it stays awake for CampMap.WakeHold
                 var hp = e.GetComponent<Health>();
                 if (hp != null && hp.IsDead) continue;
                 float d = Vector2.Distance(hero.transform.position, e.transform.position);
@@ -305,6 +306,54 @@ namespace GameplayPrototype
                 else { near++; Check(e.enabled, "FarMobsSleep near mob " + e.name + " d=" + d.ToString("0") + " asleep"); }
             }
             return CampMap.LiveId + " far=" + far + " near=" + near;
+        }
+
+        /// <summary>Play Mode: hits one sleeping mob for 1 HP; its AI must be on at once. Returns it for StaysAwake.</summary>
+        public static EnemyController HitWakesSleeper()
+        {
+            Check(Application.isPlaying && CampMap.IsOn, "HitWakesSleeper needs a live map");
+            foreach (var e in Object.FindObjectsByType<EnemyController>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                var hp = e.GetComponent<Health>();
+                if (e.enabled || hp == null || hp.IsDead) continue;
+                hp.TakeDamage(1, e.transform.position, Vector2.zero);
+                Check(e.enabled, "HitWakesSleeper " + e.name + " still asleep after a hit");
+                return e;
+            }
+            Check(false, "HitWakesSleeper found no sleeping mob");
+            return null;
+        }
+
+        /// <summary>A mob woken by a hit is not put back to sleep by the next checks, even far from the hero.</summary>
+        public static string StaysAwake(EnemyController e)
+        {
+            Check(e != null && e.enabled, "StaysAwake " + (e != null ? e.name : "null") + " fell asleep again");
+            return e.name + " awake";
+        }
+
+        /// <summary>Play Mode: on a big map, a living mob well outside the camera view has its sprite hidden and one inside
+        /// the view has it shown; on Camp every mob stays shown. Mobs within 1 unit of the hide line are skipped.</summary>
+        public static string MobsHideOffCamera()
+        {
+            var cam = Camera.main;
+            Check(Application.isPlaying && CampMap.IsOn && cam != null, "MobsHideOffCamera needs a live map");
+            bool big = CampMap.LiveId != "Camp";
+            float hh = cam.orthographicSize, hw = hh * cam.aspect;
+            Vector2 c = cam.transform.position;
+            int hidden = 0, shown = 0;
+            foreach (var e in Object.FindObjectsByType<EnemyController>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                var hp = e.GetComponent<Health>();
+                var sr = e.GetComponent<SpriteRenderer>();
+                if (sr == null || (hp != null && hp.IsDead)) continue;
+                Vector2 d = (Vector2)e.transform.position - c;
+                float outX = Mathf.Abs(d.x) - (hw + CampMap.ViewMargin), outY = Mathf.Abs(d.y) - (hh + CampMap.ViewMargin);
+                float edge = Mathf.Max(outX, outY);
+                if (Mathf.Abs(edge) < 1f) continue;
+                if (edge > 0f) { hidden++; Check(sr.enabled == !big, "MobsHideOffCamera off-view " + e.name + " shown=" + sr.enabled); }
+                else { shown++; Check(sr.enabled, "MobsHideOffCamera in-view " + e.name + " hidden"); }
+            }
+            return CampMap.LiveId + " hidden=" + hidden + " shown=" + shown;
         }
 
         static void Check(bool ok, string name)

@@ -563,15 +563,50 @@ namespace GameplayPrototype
 
         // On the big maps, mobs far from the hero sleep: their AI is switched off until the hero comes back within range.
         const float SleepRange = 40f, SleepTick = 0.5f;
-        readonly List<EnemyController> _foeAi = new List<EnemyController>();
+        /// <summary>Units past the camera view inside which a mob on a big map stays drawn.</summary>
+        public const float ViewMargin = 2f;
+        const float WakeHold = 8f; // a hit keeps a mob awake this long, wherever the hero is
+        // Mobs off the camera are hidden: their sprites, animator, sorter, visual and name label are switched off.
+        class Foe
+        {
+            public EnemyController ai;
+            public Health health;
+            public EnemyVisual visual;
+            public float wokeUntil;
+            public bool hidden;
+            public readonly List<Renderer> offR = new List<Renderer>();
+            public readonly List<Behaviour> offB = new List<Behaviour>();
+        }
+        readonly List<Foe> _foes = new List<Foe>();
         float _sleepAt;
+        // The AI drops its hit handler while asleep, so a waking hit is passed on to it here.
+        static readonly System.Reflection.MethodInfo AiOnHit =
+            typeof(EnemyController).GetMethod("OnDamaged", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
 
         void HookFoe(GameObject go, Mob mob)
         {
             var health = go.GetComponent<Health>();
             if (health == null) return;
             var ai = go.GetComponent<EnemyController>();
-            if (ai != null) _foeAi.Add(ai);
+            if (ai != null)
+            {
+                var foe = new Foe { ai = ai, health = health, visual = go.GetComponent<EnemyVisual>() };
+                _foes.Add(foe);
+                health.Damaged += (h, amount, point) =>
+                {
+                    foe.wokeUntil = Time.time + WakeHold;
+                    if (foe.ai == null || foe.ai.enabled) return;
+                    foe.ai.enabled = true;
+                    AiOnHit?.Invoke(foe.ai, new object[] { h, amount, point });
+                };
+                health.Died += _ =>
+                {
+                    bool wasHidden = foe.hidden;
+                    Show(foe);
+                    if (foe.ai != null) foe.ai.enabled = true;
+                    if (wasHidden && foe.visual != null) foe.visual.NotifyDeath();
+                };
+            }
             var tint = ExploreRegion.MobTint(_def.id, mob.name, mob.boss);
             var sr = go.GetComponent<SpriteRenderer>();
             if (sr != null && tint != Color.white) sr.color = tint;
@@ -646,6 +681,7 @@ namespace GameplayPrototype
             var hero = _live == this ? GameObject.FindGameObjectWithTag("Player") : null;
             if (hero != null) KeepOffBlocked(hero);
             if (hero != null && NX >= 200 && Time.time >= _sleepAt) SleepFarFoes(hero.transform.position);
+            if (_live == this && NX >= 200) HideOffCamera();
             if (!_training || _return.Count == 0) return;
             var spawner = LevelFlow.Instance != null ? LevelFlow.Instance.Spawner : null;
             if (hero == null || spawner == null) return;
@@ -672,15 +708,56 @@ namespace GameplayPrototype
         void SleepFarFoes(Vector2 hero)
         {
             _sleepAt = Time.time + SleepTick;
-            for (int i = _foeAi.Count - 1; i >= 0; i--)
+            for (int i = _foes.Count - 1; i >= 0; i--)
             {
-                var ai = _foeAi[i];
-                if (ai == null) { _foeAi.RemoveAt(i); continue; }
-                bool awake = Vector2.Distance(hero, ai.transform.position) <= SleepRange;
+                var foe = _foes[i];
+                var ai = foe.ai;
+                if (ai == null) { _foes.RemoveAt(i); continue; }
+                if (foe.health != null && foe.health.IsDead) continue;
+                bool awake = Time.time < foe.wokeUntil || Vector2.Distance(hero, ai.transform.position) <= SleepRange;
                 if (ai.enabled == awake) continue;
                 ai.enabled = awake;
                 if (!awake && ai.TryGetComponent<Rigidbody2D>(out var rb)) rb.linearVelocity = Vector2.zero;
             }
+        }
+
+        // Every frame on the big maps: hide mobs past the camera view (plus ViewMargin), show them as they come near it.
+        void HideOffCamera()
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            float hw = cam.orthographicSize * cam.aspect + ViewMargin, hh = cam.orthographicSize + ViewMargin;
+            Vector2 c = cam.transform.position;
+            for (int i = 0; i < _foes.Count; i++)
+            {
+                var foe = _foes[i];
+                if (foe.ai == null) continue;
+                if (foe.health != null && foe.health.IsDead) { Show(foe); continue; }
+                Vector2 d = (Vector2)foe.ai.transform.position - c;
+                bool inView = Mathf.Abs(d.x) <= hw && Mathf.Abs(d.y) <= hh;
+                if (inView == !foe.hidden) continue;
+                if (inView) Show(foe); else Hide(foe);
+            }
+        }
+
+        static void Hide(Foe foe)
+        {
+            if (foe.hidden) return;
+            foe.hidden = true;
+            foreach (var r in foe.ai.GetComponentsInChildren<Renderer>())
+                if (r.enabled && r.gameObject.name != "Warn") { r.enabled = false; foe.offR.Add(r); } // the AI owns its warn mark
+            foreach (var b in foe.ai.GetComponents<Behaviour>())
+                if (b.enabled && (b is Animator || b is EnemyVisual || b is SpriteSorter || b is EnemyWorldUI)) { b.enabled = false; foe.offB.Add(b); }
+        }
+
+        static void Show(Foe foe)
+        {
+            if (!foe.hidden) return;
+            foe.hidden = false;
+            foreach (var r in foe.offR) if (r != null) r.enabled = true;
+            foreach (var b in foe.offB) if (b != null) b.enabled = true;
+            foe.offR.Clear();
+            foe.offB.Clear();
         }
 
         void BakeGround()

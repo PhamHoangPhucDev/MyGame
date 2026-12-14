@@ -27,7 +27,7 @@ Khung hình trung bình tại cổng, đủ quái, Editor Play: Camp 12.65 ms, T
 - Chưa chơi tay từ cổng tới boss trên map nào.
 
 ## Rủi ro
-- Máy yếu có thể cần cho quái ở xa ngủ (Task 10 bước 3, chưa làm vì số đo đạt).
+- Quái cách hero quá 40 ô sẽ ngủ (tắt AI, kiểm 0.5 s một lần) trên cả 5 map lớn. Quái bị bắn từ xa hơn 40 ô sẽ không phản ứng cho tới khi hero lại gần.
 - Thanh máu boss hiện ngay khi vào map (hành vi cũ, không đổi).
 - Ảnh PNG v1 cũ của Tropical vẫn còn trên đĩa cùng `.meta` (không xoá theo quy tắc GUID), không còn trong manifest.
 - Aquatic và Volcanic giữ vách + thác (lệch kế hoạch `cliff:false`) theo yêu cầu "hùng vĩ" của anh.

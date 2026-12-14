@@ -36,7 +36,7 @@ namespace GameplayPrototype
         static readonly (string map, string prefix, bool strictArt)[] Done =
         {
             ("Tropical", "trop_", true),
-            ("Frozen", "frost_", false),
+            ("Frozen", "frost_", true),
         };
 
         // The boss and its gear stay as they were before v2.

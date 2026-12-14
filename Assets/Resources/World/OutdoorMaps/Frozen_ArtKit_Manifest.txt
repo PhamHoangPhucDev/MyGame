@@ -1,106 +1,71 @@
 file,width,height,frames,frame_w,frame_h,pivot_xy_normalized,note
-Frozen/Cliff/Cliff_Face.png,96,56,6,16,56,0,0,6 variants; rows 0-5 plateau; 6-8 grass lip; 52-55 shadow cast on grass; offset tiles 1-3px vertically to jag the rim
-Frozen/Cliff/Vine_0.png,3,7,1,3,7,0,1,hang from the lip
-Frozen/Cliff/Vine_1.png,3,11,1,3,11,0,1,hang from the lip
-Frozen/Cliff/Vine_2.png,3,14,1,3,14,0,1,hang from the lip
-Frozen/Cliff/Vine_3.png,3,17,1,3,17,0,1,hang from the lip
-Frozen/Cliff/Waterfall.png,120,48,6,20,48,0.5,1,loop 12 fps; tile vertically for taller cliffs
-Frozen/Cliff/Waterfall_Foam.png,112,6,4,28,6,0.5,0,loop 10 fps at the waterfall base
+Frozen/Ground/Fill_Grass.png,64,16,4,16,16,0,0,4 variants, picked per cell
+Frozen/Ground/Fill_Dark.png,64,16,4,16,16,0,0,4 variants, picked per cell
+Frozen/Ground/Fill_Forest.png,64,16,4,16,16,0,0,4 variants, picked per cell
+Frozen/Ground/Fill_Dirt.png,64,16,4,16,16,0,0,4 variants, picked per cell
+Frozen/Ground/Fill_Water.png,64,16,4,16,16,0,0,4 variants, picked per cell
+Frozen/Ground/Fill_Ice.png,64,16,4,16,16,0,0,4 variants, picked per cell
+Frozen/Ground/Fill_Deep.png,64,16,4,16,16,0,0,4 variants, picked per cell
+Frozen/Ground/Dual_GrassToDark.png,64,64,16,16,16,0,0,full tiles; index TL+2TR+4BL+8BR
+Frozen/Ground/Dual_DarkToForest_Overlay.png,64,64,16,16,16,0,0,overlay
+Frozen/Ground/Dual_GrassToDirt_Overlay.png,64,64,16,16,16,0,0,overlay
+Frozen/Ground/Dual_GrassToWater_Overlay.png,64,64,16,16,16,0,0,overlay
+Frozen/Ground/Dual_GrassToIce_Overlay.png,64,64,16,16,16,0,0,overlay; dark ice rim + snow lip
+Frozen/Ground/Dual_GrassToDeep_Overlay.png,64,64,16,16,16,0,0,overlay; white ice lip round open water
+Frozen/Ground/TallGrass.png,60,9,6,10,9,0.5,0,dry grass through snow; 0-2 light sway, 3-5 dark sway
+Frozen/Ground/Decals.png,40,4,10,4,4,0.5,0,baked specks
+Frozen/Ground/Flats.png,256,16,16,16,16,0.5,0,baked flat decor
+Frozen/Ground/Worn.png,96,20,3,32,20,0.5,0,baked trampled snow under camps
+Frozen/Ground/Drift.png,96,12,3,32,12,0.5,0,baked snow drifts
+Frozen/Ground/Sheen.png,96,12,3,32,12,0.5,0,baked lake sheen and snow dust
+Frozen/Cliff/Cliff_Face.png,96,56,6,16,56,0,0,6 variants; rows 0-5 plateau; 6-8 snow lip; 52-55 shadow cast on snow
+Frozen/Cliff/Vine_0.png,3,7,1,3,7,0,1,icicle hanging from the lip
+Frozen/Cliff/Vine_1.png,3,11,1,3,11,0,1,icicle hanging from the lip
+Frozen/Cliff/Vine_2.png,3,14,1,3,14,0,1,icicle hanging from the lip
+Frozen/Cliff/Vine_3.png,3,17,1,3,17,0,1,icicle hanging from the lip
+Frozen/Cliff/Waterfall.png,120,48,6,20,48,0.5,1,loop 6 fps; frozen icefall shimmer; tile vertically
+Frozen/Cliff/Waterfall_Foam.png,112,6,4,28,6,0.5,0,loop 6 fps; cold mist
 Frozen/Cliff/Cave_Mouth.png,40,36,1,40,36,0.5,0,sits on the cliff base
-Shared/Fire/Fire_Big.png,66,9,6,11,9,0.5,0,10 fps; pivot at fire base
-Shared/Fire/Fire_Small.png,42,7,6,7,7,0.5,0,10 fps; braziers and rest-point fires
-Shared/Fire/FireRing_Big.png,44,28,1,44,28,0.5,0.5,ground decal under Fire_Big
-Shared/Fire/FireRing_Small.png,28,18,1,28,18,0.5,0.5,
-Shared/Fire/Brazier.png,12,16,1,12,16,0.5,0,Fire_Small sits 14px above the pivot
-Shared/Fire/Glow_Warm.png,64,64,1,64,64,0.5,0.5,additive; flicker 0.85-1.0
-Shared/Fire/Glow_Violet.png,64,64,1,64,64,0.5,0.5,additive; sacred tree
-Shared/Particles/Px_White.png,1,1,1,1,1,0.5,0.5,tint per particle: sparks #ffd36a #ff9a3c #fff0b0; twinkle; motes #f4f2d0; dust
-Shared/Particles/Smoke.png,28,7,4,7,7,0.5,0.5,grow over 3s; alpha 0.35 to 0
-Shared/Particles/Leaf.png,8,1,4,2,1,0.5,0.5,fall 6-12px/s with sine sway
-Shared/Particles/Ripple.png,68,9,4,17,9,0.5,0.5,1.6s per ripple
-Shared/Particles/Firefly.png,3,3,1,3,3,0.5,0.5,additive; blink with sin
-Shared/Particles/Wind_Streak.png,32,9,1,32,9,0,0,moves 150;38 px/s; alpha max 0.22
-Shared/Particles/Mist_Blob.png,64,40,1,64,40,0.5,0.5,scale x3-5; alpha 0.16
-Shared/Particles/Cloud_Shadow.png,64,40,1,64,40,0.5,0.5,scale x3-5; alpha 0.14; drift 9;3 px/s
-Shared/Portal/Portal_Frame.png,44,46,1,44,46,0.5,0,colliders on both pillars
-Shared/Portal/Portal_Swirl.png,144,30,6,24,30,0.5,0.5,additive; 8 fps; centre 22px above the frame pivot
-Shared/Props/Chest_Closed.png,16,14,1,16,14,0.5,0,
-Shared/Props/Chest_Open.png,16,14,1,16,14,0.5,0,
-Shared/Props/Bench.png,32,20,1,32,20,0.5,0,
-Shared/Props/Signpost.png,24,30,1,24,30,0.5,0,
-Shared/Props/Barrel.png,14,18,1,14,18,0.5,0,
-Shared/Props/Crate.png,16,14,1,16,14,0.5,0,
-Shared/Props/Crate_Herbs.png,20,16,1,20,16,0.5,0,
-Shared/Props/Sacks.png,24,18,1,24,18,0.5,0,
-Shared/Props/Hay.png,24,18,1,24,18,0.5,0,
-Shared/Props/Log_Fallen.png,42,16,1,42,16,0.5,0,sprout on top; collider 36x8
-Shared/Props/Log_Seat.png,22,8,1,22,8,0.5,0,
-Shared/Props/Boulder_M.png,20,13,1,20,13,0.5,0,
-Shared/Props/Boulder_S.png,14,10,1,14,10,0.5,0,
-Shared/Props/Boulder_L.png,26,15,1,26,15,0.5,0,
-Shared/Bridge/Bridge_Deck_H.png,16,19,1,16,19,0,0,tile horizontally across the water
-Shared/Bridge/Bridge_Rail_H.png,16,5,1,16,5,0,0,top edge of the deck; posts every 16px
-Shared/Bridge/Bridge_Deck_V.png,19,16,1,19,16,0,0,
-Shared/Bridge/Stepping_Stone.png,13,10,1,13,10,0.5,0.5,
-Shared/Nodes/Wood_Full.png,26,18,1,26,18,0.5,0,gatherable
-Shared/Nodes/Wood_Depleted.png,26,18,1,26,18,0.5,0,shown while respawning
-Shared/Nodes/Hide_Full.png,26,22,1,26,22,0.5,0,gatherable
-Shared/Nodes/Hide_Depleted.png,26,22,1,26,22,0.5,0,shown while respawning
-Shared/Nodes/Herb_Full.png,14,14,1,14,14,0.5,0,gatherable
-Shared/Nodes/Herb_Depleted.png,10,6,1,10,6,0.5,0,shown while respawning
-Shared/Nodes/Mushroom_Full.png,16,14,1,16,14,0.5,0,gatherable
-Shared/Nodes/Mushroom_Depleted.png,10,6,1,10,6,0.5,0,shown while respawning
-Shared/Nodes/Sap_Full.png,18,30,1,18,30,0.5,0,gatherable
-Shared/Nodes/Sap_Depleted.png,18,30,1,18,30,0.5,0,shown while respawning
-Shared/Nodes/SpiritFlower_Full.png,14,16,1,14,16,0.5,0,gatherable
-Shared/Nodes/SpiritFlower_Depleted.png,10,6,1,10,6,0.5,0,shown while respawning
-Shared/Nodes/Stone_Full.png,16,24,1,16,24,0.5,0,gatherable
-Shared/Nodes/Stone_Depleted.png,14,6,1,14,6,0.5,0,shown while respawning
-Shared/Nodes/IronOre_Full.png,20,15,1,20,15,0.5,0,gatherable
-Shared/Nodes/IronOre_Depleted.png,14,6,1,14,6,0.5,0,shown while respawning
-Shared/Nodes/IronScrap_Full.png,24,15,1,24,15,0.5,0,gatherable
-Shared/Nodes/IronScrap_Depleted.png,24,15,1,24,15,0.5,0,shown while respawning
-Shared/Nodes/Spoils_Full.png,26,18,1,26,18,0.5,0,gatherable
-Shared/Nodes/Spoils_Depleted.png,26,18,1,26,18,0.5,0,shown while respawning
-Frozen/Ground/Fill_Grass.png,64,16,4,16,16,0,0,4 seamless fill variants
-Frozen/Ground/Fill_Dark.png,64,16,4,16,16,0,0,4 seamless fill variants
-Frozen/Ground/Fill_Forest.png,64,16,4,16,16,0,0,4 seamless fill variants
-Frozen/Ground/Fill_Dirt.png,64,16,4,16,16,0,0,4 seamless fill variants
-Frozen/Ground/Fill_Water.png,64,16,4,16,16,0,0,4 seamless fill variants
-Frozen/Ground/Fill_Pave.png,64,16,4,16,16,0,0,4 seamless fill variants
-Frozen/Ground/Dual_GrassToDark.png,64,64,16,16,16,0,0,dual-grid; index = TL + 2*TR + 4*BL + 8*BR (1 = dark); laid out 4 per row
-Frozen/Ground/Dual_DarkToForest.png,64,64,16,16,16,0,0,dual-grid; index = TL + 2*TR + 4*BL + 8*BR (1 = forest); laid out 4 per row
-Frozen/Ground/Dual_GrassToDirt.png,64,64,16,16,16,0,0,dual-grid; index = TL + 2*TR + 4*BL + 8*BR (1 = dirt); laid out 4 per row
-Frozen/Ground/Dual_GrassToWater.png,64,64,16,16,16,0,0,dual-grid; index = TL + 2*TR + 4*BL + 8*BR (1 = water); laid out 4 per row
-Frozen/Ground/Dual_DirtToPave.png,64,64,16,16,16,0,0,dual-grid; index = TL + 2*TR + 4*BL + 8*BR (1 = pave); laid out 4 per row
-Frozen/Ground/TallGrass.png,30,18,6,10,9,0.5,0,row 0 light / row 1 dark; frames lean L; up; R; drive with a wind wave
-Frozen/Ground/Decals.png,40,4,10,4,4,0.5,0,0-2 grass tufts; 3-6 flowers (cluster 4-9); 7 mushroom; 8 pebble; 9 bone
-Frozen/Ground/Deco_0.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Frozen/Ground/Deco_1.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Frozen/Ground/Deco_2.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Frozen/Ground/Deco_3.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Frozen/Ground/Deco_4.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Frozen/Ground/Deco_5.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Frozen/Ground/Deco_6.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Frozen/Ground/Deco_7.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Frozen/Ground/Deco_8.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Frozen/Trees/Tree_Teal_Canopy.png,80,72,1,80,72,0.5,0.028,sways <=0.55px; fades to 42% when the hero stands behind
-Frozen/Trees/Tree_Teal_Trunk.png,80,72,1,80,72,0.5,0.028,static; collider r7 at the base
-Frozen/Trees/Tree_Leaf_Canopy.png,80,72,1,80,72,0.5,0.028,sways <=0.55px; fades to 42% when the hero stands behind
-Frozen/Trees/Tree_Leaf_Trunk.png,80,72,1,80,72,0.5,0.028,static; collider r7 at the base
-Frozen/Trees/Tree_TealDark_Canopy.png,80,72,1,80,72,0.5,0.028,sways <=0.55px; fades to 42% when the hero stands behind
-Frozen/Trees/Tree_TealDark_Trunk.png,80,72,1,80,72,0.5,0.028,static; collider r7 at the base
-Frozen/Trees/Tree_LeafDark_Canopy.png,80,72,1,80,72,0.5,0.028,sways <=0.55px; fades to 42% when the hero stands behind
-Frozen/Trees/Tree_LeafDark_Trunk.png,80,72,1,80,72,0.5,0.028,static; collider r7 at the base
-Frozen/Trees/Tree_TealCool_Canopy.png,80,72,1,80,72,0.5,0.028,sways <=0.55px; fades to 42% when the hero stands behind
-Frozen/Trees/Tree_TealCool_Trunk.png,80,72,1,80,72,0.5,0.028,static; collider r7 at the base
-Frozen/Trees/Tree_Shadow.png,52,18,1,52,18,0.5,0.55,
-Frozen/Trees/Bush_Teal.png,36,26,1,36,26,0.5,0,top part sways 0.35px; bottom 8 rows static
-Frozen/Trees/Bush_Leaf.png,36,26,1,36,26,0.5,0,top part sways 0.35px; bottom 8 rows static
-Frozen/Trees/Bush_Dark.png,36,26,1,36,26,0.5,0,top part sways 0.35px; bottom 8 rows static
-Frozen/Trees/Stump.png,24,18,1,24,18,0.5,0,
-Frozen/Ground/Dual_GrassToDark_Overlay.png,64,64,16,16,16,0,0,same as Dual_GrassToDark but side A transparent: use for layers painted over another layer
-Frozen/Ground/Dual_DarkToForest_Overlay.png,64,64,16,16,16,0,0,same as Dual_DarkToForest but side A transparent: use for layers painted over another layer
-Frozen/Ground/Dual_GrassToDirt_Overlay.png,64,64,16,16,16,0,0,same as Dual_GrassToDirt but side A transparent: use for layers painted over another layer
-Frozen/Ground/Dual_GrassToWater_Overlay.png,64,64,16,16,16,0,0,same as Dual_GrassToWater but side A transparent: use for layers painted over another layer
-Frozen/Ground/Dual_DirtToPave_Overlay.png,64,64,16,16,16,0,0,same as Dual_DirtToPave but side A transparent: use for layers painted over another layer
+Frozen/Trees/Pine_Tall_Trunk.png,80,72,1,80,72,0.5,0.028,trunk; canopy shares the frame
+Frozen/Trees/Pine_Tall_Canopy.png,80,72,1,80,72,0.5,0.028,sways, fades near the hero
+Frozen/Trees/Pine_Snowy_Trunk.png,80,72,1,80,72,0.5,0.028,trunk; canopy shares the frame
+Frozen/Trees/Pine_Snowy_Canopy.png,80,72,1,80,72,0.5,0.028,sways, fades near the hero
+Frozen/Trees/Spruce_Blue_Trunk.png,80,72,1,80,72,0.5,0.028,trunk; canopy shares the frame
+Frozen/Trees/Spruce_Blue_Canopy.png,80,72,1,80,72,0.5,0.028,sways, fades near the hero
+Frozen/Trees/Pine_Dead_Trunk.png,80,72,1,80,72,0.5,0.028,trunk; canopy shares the frame
+Frozen/Trees/Pine_Dead_Canopy.png,80,72,1,80,72,0.5,0.028,sways, fades near the hero
+Frozen/Trees/Birch_Frost_Trunk.png,80,72,1,80,72,0.5,0.028,trunk; canopy shares the frame
+Frozen/Trees/Birch_Frost_Canopy.png,80,72,1,80,72,0.5,0.028,sways, fades near the hero
+Frozen/Trees/Tree_TealDark_Canopy.png,80,72,1,80,72,0.5,0.028,canopy secret cover
+Frozen/Trees/Tree_Shadow.png,52,18,1,52,18,0.5,0.55,soft shadow
+Frozen/Trees/Bush_Snowberry.png,36,26,1,36,26,0.5,0,sways
+Frozen/Trees/Bush_Frost.png,36,26,1,36,26,0.5,0,sways
+Frozen/Trees/Bush_Heather.png,36,26,1,36,26,0.5,0,sways
+Frozen/Trees/Bush_Reeds.png,36,26,1,36,26,0.5,0,sways
+Frozen/Trees/Bush_Leaf.png,36,26,1,36,26,0.5,0,bush secret cover
+Frozen/Props/Rock_Snow_L.png,32,22,1,32,22,0.5,0,
+Frozen/Props/Rock_Snow_M.png,24,17,1,24,17,0.5,0,
+Frozen/Props/Ice_Pillar.png,18,36,1,18,36,0.5,0,
+Frozen/Props/Bone_Totem.png,18,36,1,18,36,0.5,0,
+Frozen/Props/Ice_Shard.png,22,20,1,22,20,0.5,0,
+Frozen/Props/Rock_Cracked.png,48,40,1,48,40,0.5,0,crack secret cover
+Frozen/Props/Rock_Rubble.png,48,18,1,48,18,0.5,0,opened crack
+Frozen/Props/Sparkle.png,7,7,1,7,7,0.5,0.5,secret hint
+Frozen/Props/Portal_Frame.png,44,46,1,44,46,0.5,0,
+Frozen/Props/Portal_Swirl.png,144,30,6,24,30,0.5,0.5,loop 10 fps
+Frozen/Props/Signpost.png,24,30,1,24,30,0.5,0,
+Frozen/Props/Chest_Closed.png,16,14,1,16,14,0.5,0,
+Frozen/Props/Chest_Open.png,16,14,1,16,14,0.5,0,
+Frozen/Props/Bridge_Deck_H.png,16,19,1,16,19,0,0,tile every 16 px
+Frozen/Props/Bridge_Rail_H.png,16,5,1,16,5,0,0,tile every 16 px
+Frozen/Props/Bridge_Deck_V.png,19,16,1,19,16,0,0,tile every 16 px
+Frozen/Props/Px_White.png,1,1,1,1,1,0.5,0.5,particles
+Frozen/Props/Snowbird.png,40,9,4,10,9,0.5,0,loop 4 fps
+Frozen/Props/Hare.png,64,13,4,16,13,0.5,0,loop 4 fps
+Frozen/Props/Ice_Glint.png,28,5,4,7,5,0.5,0.5,loop 5 fps
+Frozen/Props/Wind_Wisp.png,144,8,6,24,8,0.5,0.5,loop 6 fps
+Frozen/Landmarks/Abandoned_Camp.png,150,90,1,150,90,0.5,0,
+Frozen/Landmarks/Mammoth_Bones.png,110,64,1,110,64,0.5,0,
+Frozen/Landmarks/Ice_Spire.png,64,96,1,64,96,0.5,0,
+Frozen/Landmarks/Sled_Wreck.png,80,40,1,80,40,0.5,0,
+Frozen/Landmarks/Frozen_Shrine.png,90,80,1,90,80,0.5,0,

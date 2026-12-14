@@ -138,7 +138,7 @@ for (const f of scatter(map, {
   pick: (x, y, h, k) => {
     if (h > (k === "grass" ? 0.18 : 0.14)) return null;
     const f = hash(x, y, S + 41);
-    if (k === "ice") return f < 0.55 ? "10" : f < 0.8 ? "11" : "9";
+    if (k === "ice") return h < 0.09 ? (f < 0.5 ? "10" : f < 0.75 ? "11" : "9") : null;
     if (k === "dirt") return f < 0.5 ? "5" : f < 0.7 ? "4" : null;
     return f < 0.18 ? "9" : f < 0.34 ? "3" : f < 0.5 ? "12" : f < 0.62 ? "8" : f < 0.72 ? "13" : f < 0.8 ? "6" : f < 0.86 ? "7" : "14";
   },
@@ -154,6 +154,12 @@ for (const f of scatter(map, {
   free: (x, y) => !map.blockedNear(x, y, 20) && map.pathDist(x, y) > 18 && !map.kept(x, y, -150),
   pick: (x, y, h, k) => ((k === "grass" || k === "dark") && h < 0.3 ? String(Math.floor(hash(x, y, S + 48) * 3)) : null),
 })) flats.push({ ...f, flat: "Drift" });
+// Sheen streaks and blown snow on the lake ice.
+for (const f of scatter(map, {
+  step: 54, seed: S + 49,
+  free: (x, y) => !map.blockedNear(x, y, 18),
+  pick: (x, y, h, k) => (k === "ice" && h < 0.42 ? (hash(x, y, S + 50) < 0.62 ? String(Math.floor(hash(y, x, S + 51) * 2)) : "2") : null),
+})) flats.push({ ...f, flat: "Sheen" });
 // Animal tracks: a hare or fox trail of paw prints wandering across the snow.
 for (let t = 0; t < 70; t++) {
   let x = 120 + hash(t, 1, S + 90) * (W - 240), y = 200 + hash(t, 2, S + 90) * (H - 320), a = hash(t, 3, S + 90) * Math.PI * 2;

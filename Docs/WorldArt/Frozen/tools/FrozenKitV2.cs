@@ -164,9 +164,6 @@ public static class FrozenKitV2
                     break;
                 case "ice":
                     // clear lake ice: a long hairline crack or a bright scuff, never noise
-                    if (v == 0) { int x = ox + Rx(0, 1, 6), y = Rx(1, 3, 12); for (int t = 0; t < 9; t++) img.Set(x + t, y + (t / 3) % 2, Id); img.Set(x + 4, y - 1, Il); }
-                    if (v == 1) { int x = ox + Rx(2, 2, 10), y = Rx(3, 2, 12); img.Set(x, y, Ih); img.Set(x + 1, y, Il); img.Set(x + 2, y + 1, Il); img.Set(x + 3, y + 1, Il); }
-                    if (v == 2) { int x = ox + Rx(4, 4, 12), y = Rx(5, 4, 12); Line(img, x - 3, y - 2, x, y, Id); Line(img, x, y, x + 3, y - 1, Id); Line(img, x, y, x + 1, y + 3, Id); }
                     break;
                 case "shallow":
                     for (int k = 0; k < 2; k++) { int x = ox + Rx(k, 1, 11), y = Rx(k + 9, 2, 14); img.Set(x, y, Ql); img.Set(x + 1, y, Qh); img.Set(x + 2, y, Ql); img.Set(x + 3, y + 1, Qd); img.Set(x + 4, y + 1, Qd); }
@@ -513,7 +510,7 @@ public static class FrozenKitV2
         { var t = new Img(16, 16); Oval(t, 8, 11, 2.2, 3.2, (dx, dy, q) => ((int)((dy + 1) * 4) % 2 == 0) ? Tm : Td); t.Set(8, 7, Tl); Outline(t, OWood); t.Set(7, 8, Gh); t.Set(8, 8, Gh); frames.Add(t); }
         { var t = new Img(16, 16); foreach (var (x, y) in new[] { (4, 9), (10, 12), (12, 6) }) { t.Set(x, y, Gh); t.Set(x - 1, y, Il); t.Set(x + 1, y, Il); t.Set(x, y - 1, Il); t.Set(x, y + 1, Il); } frames.Add(t); }
         { var t = new Img(16, 16); Line(t, 2, 9, 7, 11, Id); Line(t, 7, 11, 13, 8, Id); Line(t, 7, 11, 8, 14, Id); Line(t, 10, 9, 12, 13, Id); t.Set(6, 10, Ih); t.Set(11, 8, Ih); frames.Add(t); }
-        { var t = new Img(16, 16); Oval(t, 8, 10, 3.5, 2.2, (dx, dy, q) => dy < 0 ? Org : OrgD); Line(t, 5, 10, 11, 10, C(160, 80, 40)); for (int k = 0; k < 3; k++) { t.Set(4 + k * 4, 13, Il); t.Set(5 + k * 4, 12, Ih); } frames.Add(t); }
+        { var t = new Img(16, 16); foreach (var (x, y, r) in new[] { (6, 10, 1.6), (10, 12, 1.1), (9, 8, 0.8), (4, 13, 0.8) }) Oval(t, x, y, r + 0.3, r + 0.3, (dx, dy, q) => q > 0.5 ? Id : dx < 0 && dy < 0 ? Wht : Il); frames.Add(t); }
         { var t = new Img(16, 16); Line(t, 8, 14, 8, 7, Td); for (int k = 0; k < 4; k++) { t.Set(7 - k % 2, 12 - k * 2, Pl); t.Set(9 + k % 2, 11 - k * 2, Pm); t.Set(6 - k % 2, 12 - k * 2, Pd); } t.Set(8, 6, Gh); Outline(t, OGreen); frames.Add(t); }
         { var t = new Img(16, 16); Line(t, 4, 13, 11, 8, Td); foreach (var (x, y) in new[] { (6, 10), (9, 8), (11, 10), (8, 11) }) { t.Set(x, y, Red); t.Set(x + 1, y, RedD); t.Set(x, y - 1, Wht); } t.Set(5, 12, Pm); t.Set(10, 7, Pm); Outline(t, ORed); frames.Add(t); }
         { var t = new Img(16, 16); foreach (var (x, y) in new[] { (3, 13), (8, 12), (11, 14) }) { t.Set(x, y, GrsD); t.Set(x + 1, y - 1, Grs); t.Set(x + 1, y - 2, Grs); t.Set(x + 2, y - 3, Grs); t.Set(x - 1, y - 2, Grs); t.Set(x - 1, y - 3, GrsD); t.Set(x + 2, y, GrsD); } frames.Add(t); }
@@ -564,6 +561,25 @@ public static class FrozenKitV2
             if (f != 1) Oval(t, cx - rx * 0.55, 8, rx * 0.4, ry * 0.6, (dx, dy, q) => dy < -0.3 ? Gh : Gl);
             img.Blit(t, f * 32, 0);
         }
+        return img;
+    }
+
+    // Lake ice detail baked into the ground: 0-1 diagonal sheen streaks, 2 a patch of blown snow on the ice. 32×12 frames.
+    static Img IceSheen()
+    {
+        var img = new Img(96, 12);
+        for (int f = 0; f < 2; f++)
+        {
+            int ox = f * 32;
+            for (int s = 0; s < (f == 0 ? 2 : 3); s++)
+            {
+                int x0 = 4 + s * 7 + f * 2, len = 12 - s * 3 + f * 2;
+                for (int t = 0; t < len; t++) { img.Set(ox + x0 + t, 10 - t / 2 - s, s == 0 ? Ih : Il); if (s == 0 && t % 3 != 2) img.Set(ox + x0 + t + 1, 10 - t / 2 - s, Il); }
+            }
+        }
+        var p = new Img(32, 12);
+        for (int k = 0; k < 4; k++) Oval(p, 8 + H(k, 1, 51) * 16, 5 + H(k, 2, 51) * 3, 4 + H(k, 3, 51) * 4, 2 + H(k, 4, 51) * 1.5, (dx, dy, q) => q > 0.6 ? C(214, 236, 250) : Gl);
+        img.Blit(p, 64, 0);
         return img;
     }
 
@@ -783,6 +799,7 @@ public static class FrozenKitV2
         k.flatSheets["Flats"] = (k.flats, 16);
         k.flatSheets["Worn"] = (Worn(), 32);
         k.flatSheets["Drift"] = (Drifts(), 32);
+        k.flatSheets["Sheen"] = (IceSheen(), 32);
         foreach (var (mob, file) in new[] { ("Goblin", "Goblin_Goblin_Sheet"), ("Goblin Archer", "GoblinArcher_GoblinArcher_Sheet"), ("Satyr", "Satyr_Satyr_Sheet"),
             ("Gobrider", "Gobrider_Gobrider_Sheet"), ("Elite Gobrider", "GobriderElite_GobriderElite_Sheet"), ("Warlord", "GobriderWarlord_GobriderWarlord_Sheet") })
         {
@@ -949,6 +966,398 @@ public static class FrozenKitV2
         lm.Blit(k.props["Abandoned_Camp"], 4, 10); lm.Blit(k.props["Mammoth_Bones"], 160, 36); lm.Blit(k.props["Ice_Spire"], 274, 4);
         lm.Save(dir + "v2_candidate_landmarks.png", 3);
         return dir + "v2_candidate_scene.gif";
+    }
+
+    // ---------- ice cliff, frozen icefall, cave ----------
+    // Cliff_Face: 6 columns of 16×56. Rows 0-5 snow plateau, 6-8 snow lip, 9-51 blue ice wall, 52-55 shadow on snow.
+    static Img CliffFace()
+    {
+        var img = new Img(96, 56);
+        for (int v = 0; v < 6; v++)
+        {
+            int ox = v * 16;
+            for (int y = 0; y < 56; y++)
+            for (int x = 0; x < 16; x++)
+            {
+                int gx = ox + x;
+                Color32 c;
+                if (y < 6) c = H(gx, y, 3) < 0.08 ? Gl : Gm;
+                else if (y == 6) c = Gh;
+                else if (y == 7) c = H(gx, y, 4) < 0.5 ? Gl : Gh;
+                else if (y == 8) c = H(gx, y, 5) < 0.55 ? Hd : Il;
+                else if (y < 52)
+                {
+                    // stacked ice blocks: bright top edge, glassy body, dark seams; deeper blue towards the foot
+                    int band = (y - 9) / 11, by = (y - 9) % 11, joint = (x + band * 7 + v * 5) % 16;
+                    c = by == 0 ? Ih : by == 10 ? OIce : by < 3 ? Il : by > 7 ? Id : Im;
+                    if (joint == 0 && by > 0 && by < 10) c = OIce;
+                    if (joint == 1 && by > 0 && by < 10) c = Ih;
+                    if (y > 44) c = by == 0 ? Il : Id;
+                }
+                else c = y == 52 ? OIce : y == 53 ? Fd : Hd;
+                img.Set(gx, y, c);
+            }
+            // a vertical glint streak and a crack per variant
+            int sx = 3 + (int)(H(v, 1, 6) * 10);
+            for (int t = 0; t < 14; t++) if (t % 5 != 4) img.Set(ox + sx, 12 + (int)(H(v, 5, 6) * 10) + t, Wht);
+            int cx = 3 + (int)(H(v, 3, 6) * 10);
+            for (int t = 0; t < 8; t++) img.Set(ox + cx + (t / 3) % 2, 26 + (int)(H(v, 4, 6) * 12) + t, OIce);
+        }
+        return img;
+    }
+
+    // Icicles hanging from the cliff lip (same names as the engine's vines).
+    static Img Icicle(int len)
+    {
+        var img = new Img(3, len);
+        for (int y = 0; y < len; y++)
+        {
+            img.Set(1, y, y == len - 1 ? Wht : Il);
+            if (y < len * 0.45) { img.Set(0, y, Ih); img.Set(2, y, Id); }
+        }
+        return img;
+    }
+
+    // Frozen icefall: a still column of ice with slow light running down it (6 frames).
+    static Img Icefall()
+    {
+        var img = new Img(120, 48);
+        for (int f = 0; f < 6; f++)
+            for (int y = 0; y < 48; y++)
+            for (int x = 0; x < 20; x++)
+            {
+                int lane = (x * 7 + y / 4) % 11;
+                Color32 c = x == 0 || x == 19 ? Id : lane < 2 ? Ih : lane < 5 ? Il : Im;
+                int run = (y - f * 8 + 96) % 48;
+                if (run < 3 && (x == 6 || x == 7 || x == 13)) c = Wht;
+                img.Set(f * 20 + x, y, c);
+            }
+        return img;
+    }
+
+    // Cold mist curling at the icefall foot (4 frames).
+    static Img IceMist()
+    {
+        var img = new Img(112, 6);
+        for (int f = 0; f < 4; f++)
+            for (int x = 0; x < 28; x++)
+            {
+                int h = 2 + (int)Math.Round(1.5 + 1.5 * Math.Sin(x * 0.7 + f * 1.6));
+                for (int y = 6 - h; y < 6; y++) img.Set(f * 28 + x, y, y == 6 - h ? C(255, 255, 255, 200) : C(220, 236, 250, 150));
+            }
+        return img;
+    }
+
+    static Img CaveMouth()
+    {
+        var img = new Img(40, 36);
+        Oval(img, 20, 30, 18, 26, (dx, dy, q) => dy > 0.25 ? Clear : q > 0.72 ? (dx < 0 ? Il : Id) : q > 0.55 ? OIce : C(18, 26, 44));
+        for (int y = 0; y < 36; y++) for (int x = 0; x < 40; x++) if (y > 32) img.Set(x, y, Clear);
+        Outline(img, OIce);
+        for (int i = 0; i < 7; i++) { int x = 8 + i * 4, len = 2 + (int)(H(i, 2, 9) * 4); for (int t = 0; t < len; t++) img.Set(x, 7 + Math.Abs(i - 3) + t, t == len - 1 ? Wht : Il); }
+        return img;
+    }
+
+    static Img TallGrass()
+    {
+        var img = new Img(60, 9);
+        for (int f = 0; f < 6; f++)
+        {
+            bool dark = f >= 3;
+            int lean = f % 3 - 1;
+            Color32 d = dark ? GrsD : Td, m = dark ? Grs : GrsD, l = dark ? Th : Grs, h = Gh;
+            int[] bx = { 1, 3, 5, 7, 9 }, bh = { 5, 8, 6, 8, 4 };
+            for (int b = 0; b < 5; b++)
+                for (int t = 0; t < bh[b]; t++)
+                {
+                    int x = bx[b] + (t > bh[b] / 2 ? lean : 0) - 1 + f * 10;
+                    img.Set(x, 8 - t, t == 0 ? d : t == bh[b] - 1 ? h : t > bh[b] / 2 ? l : m);
+                }
+        }
+        return img;
+    }
+
+    static Img Decals()
+    {
+        var img = new Img(40, 4);
+        void P(int f, int x, int y, Color32 c) => img.Set(f * 4 + x, y, c);
+        P(0, 1, 1, Wht); P(0, 1, 2, Gd);
+        P(1, 2, 1, Yel); P(1, 2, 2, Gd);
+        P(2, 1, 2, Rl); P(2, 2, 2, Rm); P(2, 1, 3, Rd);
+        P(3, 0, 2, Gl); P(3, 1, 1, Gh); P(3, 2, 2, Gl);
+        P(4, 1, 1, Pink); P(4, 1, 2, Gd);
+        P(5, 1, 2, Hd); P(5, 2, 2, Hd);
+        P(6, 0, 1, Org); P(6, 1, 1, OrgD);
+        P(7, 2, 2, Gh); P(7, 1, 3, Gl);
+        P(8, 1, 1, Wht); P(8, 2, 2, Wht); P(8, 2, 3, Gd);
+        P(9, 1, 2, Gd); P(9, 2, 1, Gl);
+        return img;
+    }
+
+    // ---------- portal, sign, chest, bridge ----------
+    static Img PortalFrame()
+    {
+        var img = new Img(44, 46);
+        Color32 S(int x, int y) => (y / 5 + x / 7) % 2 == 0 ? Rm : Rl;
+        for (int y = 6; y < 46; y++) for (int x = 2; x < 10; x++) img.Set(x, y, x < 4 ? Rl : x > 7 ? Rd : S(x, y));
+        for (int y = 6; y < 46; y++) for (int x = 34; x < 42; x++) img.Set(x, y, x < 36 ? Rl : x > 39 ? Rd : S(x, y));
+        for (int y = 2; y < 10; y++) for (int x = 0; x < 44; x++) img.Set(x, y, y < 4 ? Rh : y > 7 ? Rd : S(x, y));
+        Oval(img, 22, 4, 6, 4, (dx, dy, q) => q < 0.4 ? C(120, 236, 180) : Rl);
+        Outline(img, ORock);
+        for (int x = 1; x < 43; x++) { img.Set(x, 1, Gh); if (x % 3 != 0) img.Set(x, 2, Gl); }
+        for (int i = 0; i < 9; i++) { int x = 4 + i * 4 + (i % 2), len = 2 + (int)(H(i, 7, 3) * 5); for (int t = 0; t < len; t++) img.Set(x, 10 + t, t == len - 1 ? Ih : Il); }
+        return img;
+    }
+
+    static Img PortalSwirl()
+    {
+        var img = new Img(144, 30);
+        for (int f = 0; f < 6; f++)
+            for (int y = 0; y < 30; y++)
+            for (int x = 0; x < 24; x++)
+            {
+                double dx = (x - 11.5) / 12, dy = (y - 14.5) / 15, r = Math.Sqrt(dx * dx + dy * dy);
+                if (r > 1) continue;
+                double a = Math.Atan2(dy, dx) + r * 5 - f * Math.PI / 3;
+                double s = Math.Sin(a * 2);
+                Color32 c = r > 0.9 ? Qd : s > 0.6 ? Qh : s > 0 ? Ql : s > -0.6 ? Qm : C(40, 130, 150);
+                img.Set(f * 24 + x, y, c);
+            }
+        return img;
+    }
+
+    static Img Signpost()
+    {
+        var img = new Img(24, 30);
+        for (int y = 8; y < 30; y++) { img.Set(11, y, Tl); img.Set(12, y, Tm); img.Set(13, y, Td); }
+        for (int y = 3; y < 12; y++) for (int x = 1; x < 22; x++) img.Set(x + (y > 7 ? 0 : 0), y, y == 3 ? Th : y == 11 ? Td : Tl);
+        img.Set(22, 6, Tl); img.Set(22, 7, Tl); img.Set(23, 7, Td); img.Set(22, 8, Tl);
+        for (int x = 4; x < 18; x += 3) img.Set(x, 7, Td);
+        Outline(img, OWood);
+        img.Set(3, 2, Pink); img.Set(4, 2, Yel);
+        Drift(img, 4, 29, 10);
+        return img;
+    }
+
+    static Img Chest(bool open)
+    {
+        var img = new Img(16, 14);
+        for (int y = 5; y < 14; y++) for (int x = 1; x < 15; x++) img.Set(x, y, y == 5 ? Th : y == 13 ? Td : x == 1 || x == 14 ? Td : Tl);
+        for (int y = 5; y < 14; y++) { img.Set(4, y, Yel); img.Set(11, y, Yel); }
+        if (open)
+        {
+            for (int x = 2; x < 14; x++) { img.Set(x, 5, C(40, 26, 22)); img.Set(x, 6, C(40, 26, 22)); }
+            for (int y = 0; y < 4; y++) for (int x = 1; x < 15; x++) img.Set(x, y, y == 0 ? Th : Tm);
+            img.Set(7, 5, Yel); img.Set(9, 5, Wht);
+        }
+        else
+        {
+            for (int y = 1; y < 6; y++) for (int x = 1; x < 15; x++) img.Set(x, y, y == 1 ? Th : y == 5 ? Td : Tm);
+            for (int y = 1; y < 6; y++) { img.Set(4, y, Yel); img.Set(11, y, Yel); }
+            img.Set(7, 6, Yel); img.Set(8, 6, Yel); img.Set(7, 7, OrgD); img.Set(8, 7, OrgD);
+        }
+        Outline(img, OWood);
+        return img;
+    }
+
+    static Img BridgeDeck(bool hor)
+    {
+        var img = hor ? new Img(16, 19) : new Img(19, 16);
+        for (int y = 0; y < img.h; y++)
+        for (int x = 0; x < img.w; x++)
+        {
+            int plank = hor ? x % 8 : y % 8;
+            int edge = hor ? y : x, len = hor ? img.h : img.w;
+            Color32 c = plank == 0 ? Td : plank == 1 ? Th : plank < 5 ? Tl : Tm;
+            if (edge == 0 || edge == len - 1) c = OWood;
+            if (edge == len - 2) c = Td;
+            img.Set(x, y, c);
+        }
+        return img;
+    }
+
+    static Img BridgeRail()
+    {
+        var img = new Img(16, 5);
+        for (int x = 0; x < 16; x++) { img.Set(x, 0, OWood); img.Set(x, 1, Th); img.Set(x, 2, Tm); }
+        for (int y = 1; y < 5; y++) { img.Set(2, y, Tm); img.Set(3, y, Td); }
+        img.Set(2, 4, OWood); img.Set(3, 4, OWood);
+        return img;
+    }
+
+    // ---------- secret covers ----------
+    static Img RockCracked()
+    {
+        var img = new Img(48, 40);
+        Oval(img, 24, 24, 22, 15, (dx, dy, q) =>
+        {
+            if (dy < -0.4 && dx < 0.4) return dx < -0.25 && dy < -0.6 ? Rh : Rl;
+            if (dx > 0.45 || dy > 0.5) return Rd;
+            return Rm;
+        });
+        var keep = img.Copy();
+        Oval(img, 18, 13, 12, 4, (dx, dy, q) => dy < 0 ? MossL : Moss);
+        for (int i = 0; i < img.p.Length; i++) if (keep.p[i].a == 0) img.p[i] = Clear;
+        int[] cr = { 24, 25, 24, 23, 24, 26, 27, 26, 25, 26, 27, 28, 27 };
+        for (int t = 0; t < cr.Length; t++) { img.Set(cr[t], 12 + t * 2, C(30, 30, 38)); img.Set(cr[t], 13 + t * 2, C(30, 30, 38)); img.Set(cr[t] + 1, 13 + t * 2, Rd); }
+        Outline(img, ORock);
+        Drift(img, 1, 39, 8); Drift(img, 38, 39, 8);
+        return img;
+    }
+
+    static Img RockRubble()
+    {
+        var img = new Img(48, 18);
+        foreach (var (x, y, r) in new[] { (8, 13, 5.0), (19, 14, 4.0), (30, 12, 5.5), (40, 14, 4.0), (24, 9, 3.0) })
+            Oval(img, x, y, r, r * 0.7, (dx, dy, q) => Ball(dx, dy, Rd, Rm, Rl, Rh));
+        Outline(img, ORock);
+        return img;
+    }
+
+    static Img Sparkle()
+    {
+        var img = new Img(7, 7);
+        img.Set(3, 3, Wht);
+        for (int k = 1; k <= 3; k++) { var c = k == 1 ? Yel : C(252, 214, 88, 180); img.Set(3 - k, 3, c); img.Set(3 + k, 3, c); img.Set(3, 3 - k, c); img.Set(3, 3 + k, c); }
+        img.Set(2, 2, Yel); img.Set(4, 4, Yel); img.Set(2, 4, Yel); img.Set(4, 2, Yel);
+        return img;
+    }
+
+    // ---------- more landmarks (original designs) ----------
+
+    // ---------- more landmarks (original designs) ----------
+    static Img SledWreck()
+    {
+        var img = new Img(80, 40);
+        // tipped cargo sled: two curled runners, a broken deck, spilled crates and a torn hide
+        for (int x = 8; x < 66; x++) { img.Set(x, 34, Td); img.Set(x, 33, Tm); }
+        for (int t = 0; t < 8; t++) { img.Set(66 + t / 2, 33 - t, Tm); img.Set(67 + t / 2, 33 - t, Td); }
+        for (int x = 14; x < 62; x++) { img.Set(x, 28 - (x - 14) / 12, Tl); img.Set(x, 29 - (x - 14) / 12, Td); }
+        foreach (int x in new[] { 18, 34, 50 }) for (int y = 24; y < 33; y++) img.Set(x, y, Tm);
+        for (int y = 14; y < 26; y++) for (int x = 20; x < 34; x++) img.Set(x, y, y == 14 ? Th : x == 20 || x == 33 || y == 25 ? Td : (x + y) % 5 == 0 ? Tm : Tl);
+        for (int y = 18; y < 27; y++) for (int x = 38; x < 50 - (26 - y) / 3; x++) img.Set(x, y, y < 20 ? Hide2 : (x + y) % 6 == 0 ? Hide0 : Hide1);
+        for (int y = 28; y < 36; y++) for (int x = 54; x < 62; x++) img.Set(x + (y - 28) / 3, y, y == 28 ? Th : Tl);
+        Outline(img, OWood);
+        for (int x = 20; x < 34; x++) img.Set(x, 13, Gh);
+        for (int x = 38; x < 46; x++) img.Set(x, 17, Gh);
+        for (int x = 4; x < 76; x++) if (H(x, 1, 5) < 0.6) { img.Set(x, 37, Gl); img.Set(x, 38, Gm); }
+        return img;
+    }
+
+    static Img FrozenShrine()
+    {
+        var img = new Img(90, 80);
+        // stone plinth with steps, two ice-crusted columns, a lintel and a glowing rune stone between them
+        for (int y = 66; y < 78; y++) for (int x = 6; x < 84; x++) img.Set(x, y, y == 66 || y == 72 ? Rh : (x + (y / 6) * 5) % 14 == 0 ? Rd : Rm);
+        foreach (int cx in new[] { 22, 68 })
+            for (int y = 18; y < 66; y++) for (int dx = -5; dx <= 5; dx++) img.Set(cx + dx, y, dx < -3 ? Rl : dx > 3 ? Rd : y % 9 == 0 ? Rd : Rm);
+        for (int y = 10; y < 18; y++) for (int x = 10; x < 80; x++) img.Set(x, y, y == 10 ? Rh : y == 17 ? Rd : Rm);
+        for (int y = 34; y < 66; y++) for (int dx = -9; dx <= 9; dx++) { int half = 9 - Math.Max(0, 40 - y) / 2; if (Math.Abs(dx) <= half) img.Set(45 + dx, y, dx < -half + 3 ? Rl : dx > half - 3 ? Rd : Rm); }
+        var glow = C(130, 220, 255);
+        foreach (var (x, y) in new[] { (45, 44), (44, 45), (46, 45), (45, 46), (45, 47), (43, 50), (47, 50), (45, 52), (44, 53), (46, 53), (45, 56) }) img.Set(x, y, glow);
+        Outline(img, ORock);
+        // ice crust and icicles on the columns and lintel, snow on every top
+        foreach (int cx in new[] { 22, 68 }) for (int y = 22; y < 60; y += 3) if (H(cx, y, 3) < 0.6) { img.Set(cx - 6, y, Il); img.Set(cx - 6, y + 1, Ih); }
+        for (int i = 0; i < 14; i++) { int x = 12 + i * 5, len = 2 + (int)(H(i, 4, 7) * 5); for (int t = 0; t < len; t++) img.Set(x, 18 + t, t == len - 1 ? Wht : Il); }
+        for (int x = 9; x < 81; x++) { img.Set(x, 9, Gh); if (H(x, 9, 2) < 0.7) img.Set(x, 8, Gl); }
+        for (int x = 5; x < 85; x++) img.Set(x, 65, Gh);
+        for (int x = 37; x < 54; x++) img.Set(x, 33 + Math.Abs(x - 45) / 4, Gh);
+        for (int x = 2; x < 88; x++) if (H(x, 1, 6) < 0.6) { img.Set(x, 78, Gl); img.Set(x, 79, Gm); }
+        return img;
+    }
+
+    // ---------- export ----------
+    const string ResDir = Root + "Assets/Resources/World/OutdoorMaps/";
+    const string Twin = "Assets/Resources/World/OutdoorMaps/Tropical/Trees/Tree_Leaf_Canopy.png";
+
+    public static string Kit()
+    {
+        var k = Build();
+        var rows = new List<string> { "file,width,height,frames,frame_w,frame_h,pivot_xy_normalized,note" };
+        var assets = new List<string>();
+        string F(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+        void W(Img img, string rel, int frames, int fw, int fh, double px, double py, string note)
+        {
+            string file = "Frozen/" + rel + ".png";
+            img.Save(ResDir + file, 1);
+            rows.Add(file + "," + img.w + "," + img.h + "," + frames + "," + fw + "," + fh + "," + F(px) + "," + F(py) + "," + note);
+            assets.Add("Assets/Resources/World/OutdoorMaps/" + file);
+        }
+        void One(Img img, string rel, double px, double py, string note) => W(img, rel, 1, img.w, img.h, px, py, note);
+
+        foreach (var (n, kind) in new[] { ("Grass", "grass"), ("Dark", "dark"), ("Forest", "forest"), ("Dirt", "dirt"), ("Water", "shallow"), ("Ice", "ice"), ("Deep", "deep") })
+            W(k.fills[kind], "Ground/Fill_" + n, 4, 16, 16, 0, 0, "4 variants, picked per cell");
+        W(k.duals[0].sheet, "Ground/Dual_GrassToDark", 16, 16, 16, 0, 0, "full tiles; index TL+2TR+4BL+8BR");
+        W(k.duals[1].sheet, "Ground/Dual_DarkToForest_Overlay", 16, 16, 16, 0, 0, "overlay");
+        W(k.duals[2].sheet, "Ground/Dual_GrassToDirt_Overlay", 16, 16, 16, 0, 0, "overlay");
+        W(Dual("shallow", Qh, Ql, Gh, Clear, 207, true), "Ground/Dual_GrassToWater_Overlay", 16, 16, 16, 0, 0, "overlay");
+        W(k.duals[3].sheet, "Ground/Dual_GrassToIce_Overlay", 16, 16, 16, 0, 0, "overlay; dark ice rim + snow lip");
+        W(k.duals[4].sheet, "Ground/Dual_GrassToDeep_Overlay", 16, 16, 16, 0, 0, "overlay; white ice lip round open water");
+        W(TallGrass(), "Ground/TallGrass", 6, 10, 9, 0.5, 0, "dry grass through snow; 0-2 light sway, 3-5 dark sway");
+        W(Decals(), "Ground/Decals", 10, 4, 4, 0.5, 0, "baked specks");
+        W(k.flats, "Ground/Flats", 16, 16, 16, 0.5, 0, "baked flat decor");
+        W(k.flatSheets["Worn"].sheet, "Ground/Worn", 3, 32, 20, 0.5, 0, "baked trampled snow under camps");
+        W(k.flatSheets["Drift"].sheet, "Ground/Drift", 3, 32, 12, 0.5, 0, "baked snow drifts");
+        W(k.flatSheets["Sheen"].sheet, "Ground/Sheen", 3, 32, 12, 0.5, 0, "baked lake sheen and snow dust");
+
+        W(CliffFace(), "Cliff/Cliff_Face", 6, 16, 56, 0, 0, "6 variants; rows 0-5 plateau; 6-8 snow lip; 52-55 shadow cast on snow");
+        int[] vl = { 7, 11, 14, 17 };
+        for (int i = 0; i < 4; i++) One(Icicle(vl[i]), "Cliff/Vine_" + i, 0, 1, "icicle hanging from the lip");
+        W(Icefall(), "Cliff/Waterfall", 6, 20, 48, 0.5, 1, "loop 6 fps; frozen icefall shimmer; tile vertically");
+        W(IceMist(), "Cliff/Waterfall_Foam", 4, 28, 6, 0.5, 0, "loop 6 fps; cold mist");
+        One(CaveMouth(), "Cliff/Cave_Mouth", 0.5, 0, "sits on the cliff base");
+
+        foreach (var t in k.trees)
+        {
+            One(t.Value.t, "Trees/" + t.Key + "_Trunk", 0.5, 0.028, "trunk; canopy shares the frame");
+            One(t.Value.c, "Trees/" + t.Key + "_Canopy", 0.5, 0.028, "sways, fades near the hero");
+        }
+        One(k.trees["Pine_Snowy"].c, "Trees/Tree_TealDark_Canopy", 0.5, 0.028, "canopy secret cover");
+        One(k.shadow, "Trees/Tree_Shadow", 0.5, 0.55, "soft shadow");
+        foreach (var n in new[] { "Bush_Snowberry", "Bush_Frost", "Bush_Heather", "Bush_Reeds" }) One(k.props[n], "Trees/" + n, 0.5, 0, "sways");
+        One(Bush(0), "Trees/Bush_Leaf", 0.5, 0, "bush secret cover");
+
+        foreach (var n in new[] { "Rock_Snow_L", "Rock_Snow_M", "Ice_Pillar", "Bone_Totem", "Ice_Shard" }) One(k.props[n], "Props/" + n, 0.5, 0, "");
+        One(RockCracked(), "Props/Rock_Cracked", 0.5, 0, "crack secret cover");
+        One(RockRubble(), "Props/Rock_Rubble", 0.5, 0, "opened crack");
+        One(Sparkle(), "Props/Sparkle", 0.5, 0.5, "secret hint");
+        One(PortalFrame(), "Props/Portal_Frame", 0.5, 0, "");
+        W(PortalSwirl(), "Props/Portal_Swirl", 6, 24, 30, 0.5, 0.5, "loop 10 fps");
+        One(Signpost(), "Props/Signpost", 0.5, 0, "");
+        One(Chest(false), "Props/Chest_Closed", 0.5, 0, "");
+        One(Chest(true), "Props/Chest_Open", 0.5, 0, "");
+        One(BridgeDeck(true), "Props/Bridge_Deck_H", 0, 0, "tile every 16 px");
+        One(BridgeRail(), "Props/Bridge_Rail_H", 0, 0, "tile every 16 px");
+        One(BridgeDeck(false), "Props/Bridge_Deck_V", 0, 0, "tile every 16 px");
+        var px = new Img(1, 1); px.Set(0, 0, Wht); One(px, "Props/Px_White", 0.5, 0.5, "particles");
+        var fps = new Dictionary<string, int> { { "Snowbird", 4 }, { "Hare", 4 }, { "Ice_Glint", 5 }, { "Wind_Wisp", 6 } };
+        foreach (var a in k.anim)
+        {
+            bool mid = a.Key == "Ice_Glint" || a.Key == "Wind_Wisp";
+            W(a.Value.sheet, "Props/" + a.Key, a.Value.frames, a.Value.fw, a.Value.sheet.h, 0.5, mid ? 0.5 : 0, "loop " + fps[a.Key] + " fps");
+        }
+
+        foreach (var n in new[] { "Abandoned_Camp", "Mammoth_Bones", "Ice_Spire" }) One(k.props[n], "Landmarks/" + n, 0.5, 0, "");
+        One(SledWreck(), "Landmarks/Sled_Wreck", 0.5, 0, "");
+        One(FrozenShrine(), "Landmarks/Frozen_Shrine", 0.5, 0, "");
+
+        File.WriteAllText(ResDir + "Frozen_ArtKit_Manifest.txt", string.Join("\n", rows) + "\n");
+        UnityEditor.AssetDatabase.Refresh(UnityEditor.ImportAssetOptions.ForceSynchronousImport);
+        var src = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(Twin);
+        if (src == null) throw new Exception("twin importer missing");
+        var s = new UnityEditor.TextureImporterSettings();
+        src.ReadTextureSettings(s);
+        var plat = src.GetDefaultPlatformTextureSettings();
+        foreach (var asset in assets)
+        {
+            var dst = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(asset);
+            if (dst == null) throw new Exception("importer missing " + asset);
+            dst.SetTextureSettings(s);
+            dst.SetPlatformTextureSettings(plat);
+            dst.SaveAndReimport();
+        }
+        UnityEditor.AssetDatabase.ImportAsset("Assets/Resources/World/OutdoorMaps/Frozen_ArtKit_Manifest.txt", UnityEditor.ImportAssetOptions.ForceUpdate);
+        return "kit " + (rows.Count - 1) + " files";
     }
 
     // ---------- minimal GIF89a writer (global palette ≤ 256, LZW) ----------

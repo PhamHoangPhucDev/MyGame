@@ -680,6 +680,7 @@ namespace GameplayPrototype
                 if (!_training) return;
                 WorldSave.AddExp(exp);
                 ScrollDrops.OnMobKilled(mob.boss);
+                if (mob.boss) EntryRules.OnFieldBoss();
                 _return.Add(mob);
                 _returnAt.Add(Time.time + (mob.boss ? 600f : 45f));
             };

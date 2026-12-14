@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace GameplayPrototype
 {
     /// <summary>Kim cương shop (Việc 3), opened from the gem plate on the HUD. Tab VẬT PHẨM sells the teleport scroll pack
-    /// (x10 for 3) and the forever VIP scroll (799). Tab NẠP lists 60 / 300 / 980 packs behind a grey "SẮP CÓ" that never adds gems.
+    /// (x10 for 3), the forever VIP scroll (799) and the dungeon ticket (5, Việc 4). Tab NẠP lists 60 / 300 / 980 packs behind a grey "SẮP CÓ" that never adds gems.
     /// All buying goes through ScrollRules; this panel only shows state.</summary>
     public class GemShopPanel : MonoBehaviour
     {
@@ -66,7 +66,7 @@ namespace GameplayPrototype
             dim.gameObject.AddComponent<Button>().onClick.AddListener(Close);
 
             var panel = UiKit.Panel(parent, "Panel", "UI_Panel_Main", true);
-            UiKit.Place(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -6f), new Vector2(360f, 196f));
+            UiKit.Place(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -6f), new Vector2(360f, 256f));
             _panel = panel.rectTransform;
             UiKit.Ribbon(panel.transform, Title);
 
@@ -80,7 +80,7 @@ namespace GameplayPrototype
             _tabs = UiKit.Rect(panel.transform, "Tabs");
             UiKit.Place(_tabs, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(12f, -12f), new Vector2(200f, 16f));
             _body = UiKit.Rect(panel.transform, "Body");
-            UiKit.Place(_body, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(12f, -32f), new Vector2(336f, 136f));
+            UiKit.Place(_body, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(12f, -32f), new Vector2(336f, 196f));
 
             var close = UiKit.Button(panel.transform, "Close", "Secondary", "ĐÓNG", new Vector2(70f, 16f), Close);
             UiKit.Place(close, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-12f, 8f), new Vector2(70f, 16f));
@@ -124,6 +124,12 @@ namespace GameplayPrototype
             Row(1, "Vip", ScrollRules.VipId, "PHÙ DỊCH CHUYỂN VIP", owned ? "ĐÃ SỞ HỮU" : "CHƯA CÓ", "BAY KHÔNG GIỚI HẠN, DÙNG MÃI",
                 ScrollRules.VipPrice, owned ? "ĐÃ SỞ HỮU" : "MUA", !owned && !shortVip, !owned && shortVip ? "THIẾU KIM CƯƠNG" : "",
                 () => { if (ScrollRules.BuyVip()) Refresh(); });
+            // Việc 4: dungeon ticket, +1 entry for a dungeon or the training cave.
+            bool fullTicket = EntryRules.Tickets >= 99;
+            bool shortTicket = Gems.Count < EntryRules.TicketPrice;
+            Row(2, "Ticket", EntryRules.TicketId, "VÉ PHÓ BẢN", "ĐANG CÓ " + EntryRules.Tickets, "+1 LƯỢT VÀO PHÓ BẢN HOẶC HANG",
+                EntryRules.TicketPrice, fullTicket ? "ĐÃ ĐẦY" : "MUA", !fullTicket && !shortTicket, !fullTicket && shortTicket ? "THIẾU KIM CƯƠNG" : "",
+                () => { if (EntryRules.BuyTicket()) Refresh(); });
         }
 
         void Row(int r, string key, string itemId, string name, string have, string desc, int price, string buyLabel, bool canBuy, string warn, UnityEngine.Events.UnityAction buy)

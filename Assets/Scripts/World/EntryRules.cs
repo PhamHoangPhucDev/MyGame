@@ -59,5 +59,17 @@ namespace GameplayPrototype
         }
 
         public static bool DropRoll(float roll) => roll < TicketChance;
+
+        /// <summary>Roll seam for tests.</summary>
+        public static Func<float> Roll = () => UnityEngine.Random.value;
+
+        /// <summary>An outdoor-map boss died while training: 5% for one ticket (not in dungeons or the cave).</summary>
+        public static void OnFieldBoss()
+        {
+            if (!CampMap.IsOn || DungeonRun.Active || CampMap.LiveId == "Cave") return;
+            if (Tickets >= 99 || !DropRoll(Roll())) return;
+            WorldSave.AddItem(TicketId, 1);
+            HudToast.Show("+1 VÉ PHÓ BẢN", UiKit.Get(UiKit.ItemIcon(TicketId)));
+        }
     }
 }

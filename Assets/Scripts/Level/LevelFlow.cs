@@ -814,6 +814,13 @@ namespace GameplayPrototype
 
         public void Retry()
         {
+            // Việc 4: replaying a dungeon stage is a new attempt and takes an entry; none left sends the hero home.
+            if (DungeonRun.Active && !EntryRules.TrySpend(EntryRules.Place(DungeonRun.Dungeon)))
+            {
+                HudToast.Show("HẾT LƯỢT");
+                WorldNavigator.Instance?.ReturnFromDungeon();
+                return;
+            }
             if (_activeLevel == null) _activeLevel = level1;
             StartLevel(_activeLevel, fromMenu: false);
         }

@@ -32,8 +32,8 @@ Hiện trạng: 3 phó bản × 5 ải (Trại Goblin; Đầm Lầy Mục và H�
 ## Hành vi
 
 **Độ khó**
-- Cấp quái của ải = max(cấp gợi ý ải, cấp hero) + (số ải − 1) + 5 × (số phó bản − 1). Phó bản 1 = Trại Goblin.
-  Ví dụ hero 18: Trại Goblin ải 1 → 18, ải 5 → 22; Đầm Lầy ải 1 → 23; Hẻm Núi ải 5 → 32.
+- Cấp quái của ải = max(cấp gợi ý ải, cấp hero + (số ải − 1) + 5 × (số phó bản − 1)). Phó bản 1 = Trại Goblin. (Sửa khi lập kế hoạch: bản cũ cộng hai lần, mâu thuẫn ví dụ.)
+  Ví dụ hero 18: Trại Goblin ải 1 → 18, ải 5 → 22; Đầm Lầy ải 1 → 23; Hẻm Núi ải 5 → 42 (cấp gợi ý cao hơn; hero 40 thì 54).
 - Cấp gợi ý mới: Trại Goblin 3/5/8/11/14, Đầm Lầy 17/19/22/25/28, Hẻm Núi 31/33/36/39/42.
 - Máu, sát thương theo cấp bằng cùng hệ số quái map ngoài (`max(0.75, cấp/3)`); tinh nhuệ, cyclops, boss giữ hệ số riêng nhân thêm.
 - Tên quái hiện "… Lv.N" như map ngoài.

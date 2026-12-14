@@ -19,7 +19,67 @@ namespace GameplayPrototype
             GroundsPerMap();
             PxToWorld();
             HeadsExist();
+            StraightPath();
+            WallDetour();
+            NoCornerCut();
+            NoPathReturnsNull();
+            PathToBlockedTargetUsesNearestOpen();
             return "PASS";
+        }
+
+        static List<Vector2Int> Path(bool[] b, int n, Vector2Int a, Vector2Int z) => AutoWalk.FindPath(b, n, n, a, z);
+
+        static void NoBlocked(List<Vector2Int> p, bool[] b, int n, string name)
+        {
+            foreach (var c in p) Check(!b[c.y * n + c.x], name + " stepped on blocked " + c);
+            for (int i = 1; i < p.Count; i++)
+                Check(Mathf.Abs(p[i].x - p[i - 1].x) <= 1 && Mathf.Abs(p[i].y - p[i - 1].y) <= 1, name + " jump " + p[i - 1] + "->" + p[i]);
+        }
+
+        static void StraightPath()
+        {
+            var b = new bool[100];
+            var p = Path(b, 10, new Vector2Int(0, 0), new Vector2Int(9, 0));
+            Check(p != null && p.Count == 10, "straight count " + (p == null ? -1 : p.Count));
+            foreach (var c in p) Check(c.y == 0, "straight row " + c);
+        }
+
+        static void WallDetour()
+        {
+            var b = new bool[100];
+            for (int y = 0; y <= 8; y++) b[y * 10 + 5] = true;
+            var p = Path(b, 10, new Vector2Int(0, 0), new Vector2Int(9, 0));
+            Check(p != null && p[p.Count - 1] == new Vector2Int(9, 0), "detour reaches");
+            NoBlocked(p, b, 10, "detour");
+            Check(p.Exists(c => c.x == 5 && c.y == 9), "detour goes round the wall end");
+        }
+
+        static void NoCornerCut()
+        {
+            var b = new bool[100];
+            b[0 * 10 + 1] = true;
+            b[1 * 10 + 0] = true;
+            b[1 * 10 + 2] = true;
+            var p = Path(b, 10, new Vector2Int(0, 0), new Vector2Int(5, 5));
+            Check(p == null, "boxed-in corner must not slip out diagonally");
+        }
+
+        static void NoPathReturnsNull()
+        {
+            var b = new bool[100];
+            for (int i = 0; i < 10; i++) { b[3 * 10 + i] = true; }
+            Check(Path(b, 10, new Vector2Int(0, 0), new Vector2Int(0, 9)) == null, "walled off target");
+        }
+
+        static void PathToBlockedTargetUsesNearestOpen()
+        {
+            var b = new bool[100];
+            b[5 * 10 + 5] = true;
+            var p = Path(b, 10, new Vector2Int(0, 5), new Vector2Int(5, 5));
+            Check(p != null, "blocked target gets a path");
+            var end = p[p.Count - 1];
+            Check(!b[end.y * 10 + end.x] && Mathf.Abs(end.x - 5) <= 1 && Mathf.Abs(end.y - 5) <= 1, "ends next to blocked target " + end);
+            NoBlocked(p, b, 10, "near");
         }
 
         static void GroundsPerMap()

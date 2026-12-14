@@ -145,6 +145,38 @@ namespace GameplayPrototype
         }
 
         /// <summary>Minimap colours of the live map, one per 16 px cell, row 0 at the top; false when none is live.</summary>
+        bool[] _walkGrid;
+
+        /// <summary>Cells a walker may not enter: minimap-blocked terrain plus every solid collider the map spawned
+        /// (tree trunks, rocks, walls), grown by 0.2 so the hero's body clears them. Cached per live map.</summary>
+        public static bool TryLiveWalkGrid(out bool[] blocked, out int nx, out int ny)
+        {
+            blocked = null;
+            nx = ny = 0;
+            if (_live == null) return false;
+            nx = _live.NX;
+            ny = _live.NY;
+            if (_live._walkGrid == null)
+            {
+                _live.MinimapCells(out _, out var terrain);
+                var grid = (bool[])terrain.Clone();
+                foreach (var col in _live.GetComponentsInChildren<Collider2D>())
+                {
+                    if (col.isTrigger || !col.enabled || col is EdgeCollider2D) continue; // an edge's box spans the whole cliff
+                    if (col.attachedRigidbody != null && col.attachedRigidbody.bodyType == RigidbodyType2D.Dynamic) continue;
+                    var b = col.bounds;
+                    int x0 = Mathf.FloorToInt(b.min.x - 0.2f), x1 = Mathf.FloorToInt(b.max.x + 0.2f);
+                    int y0 = Mathf.FloorToInt(-(b.max.y + 0.2f)), y1 = Mathf.FloorToInt(-(b.min.y - 0.2f));
+                    for (int y = Mathf.Max(0, y0); y <= Mathf.Min(ny - 1, y1); y++)
+                        for (int x = Mathf.Max(0, x0); x <= Mathf.Min(nx - 1, x1); x++)
+                            grid[y * nx + x] = true;
+                }
+                _live._walkGrid = grid;
+            }
+            blocked = _live._walkGrid;
+            return true;
+        }
+
         public static bool TryLiveMinimap(out Color32[] cells, out bool[] blocked, out int nx, out int ny)
         {
             cells = null;

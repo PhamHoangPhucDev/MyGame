@@ -20,6 +20,7 @@ namespace GameplayPrototype
             PxToWorld();
             HeadsExist();
             BossPerMap();
+            AtlasThumbsBaked();
             StraightPath();
             WallDetour();
             NoCornerCut();
@@ -110,6 +111,20 @@ namespace GameplayPrototype
         {
             Check(CampMap.PxToWorld(new Vector2(32f, 48f)) == new Vector2(2f, -3f), "px to world " + CampMap.PxToWorld(new Vector2(32f, 48f)));
             Check(CampMap.CellToWorld(7, 9) == new Vector2(7.5f, -9.5f), "cell to world " + CampMap.CellToWorld(7, 9));
+        }
+
+        static void AtlasThumbsBaked()
+        {
+            foreach (var p in TravelDialog.Places)
+            {
+                var s = Resources.Load<Sprite>("UI/MapTravel/Atlas/Thumb_" + p.id);
+                Check(s != null, "thumb " + p.id);
+                bool field = p.id != "Camp";
+                Check(!field || (s.texture.width == 200 && s.texture.height == 140), "thumb size " + p.id + " " + s.texture.width + "x" + s.texture.height);
+                if (field) Check(Resources.Load<Sprite>("UI/MapTravel/Atlas/Fog_" + p.id) != null, "fog " + p.id);
+            }
+            Check(Resources.Load<Sprite>("UI/MapTravel/Atlas/Fog_Camp") != null, "fog Camp");
+            Check(Resources.Load<Sprite>("UI/MapTravel/Atlas/Atlas_Continent") != null, "continent");
         }
 
         static void BossPerMap()

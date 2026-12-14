@@ -49,6 +49,17 @@ namespace GameplayPrototype
         static CampMap _live;
 
         public static bool IsOn => _live != null;
+
+        /// <summary>Home stands the hero just below NPC Map, so the next trip is one step away (gate home and revive home).</summary>
+        public static void StandBesideNpcMap(GameObject hero)
+        {
+            var npc = GameObject.Find("npc_map");
+            if (npc == null || hero == null) return;
+            Vector2 at = (Vector2)npc.transform.position + new Vector2(0f, -1.2f);
+            var rb = hero.GetComponent<Rigidbody2D>();
+            if (rb != null) { rb.linearVelocity = Vector2.zero; rb.position = at; }
+            hero.transform.position = new Vector3(at.x, at.y, hero.transform.position.z);
+        }
         static readonly List<UnityEngine.Object> Owned = new List<UnityEngine.Object>();
 
         readonly Dictionary<string, Art> _art = new Dictionary<string, Art>();
@@ -76,6 +87,7 @@ namespace GameplayPrototype
         public static void Show(Transform hero, string mapId)
         {
             Hide();
+            ReviveRules.ResetRun();
             var def = OutdoorMaps.Find(mapId);
             if (string.IsNullOrEmpty(def.id)) def = OutdoorMaps.Find("Camp");
             var root = new GameObject(def.id == "Camp" ? "CampMap" : def.id + "Map");
@@ -732,7 +744,7 @@ namespace GameplayPrototype
             var spawner = LevelFlow.Instance != null ? LevelFlow.Instance.Spawner : null;
             if (hero == null || spawner == null) return;
             var hp = hero.GetComponent<Health>();
-            if (hp != null && hp.IsDead)
+            if (hp != null && hp.IsDead && !ReviveDialog.Handles)
             {
                 hp.ReviveFull();
                 hero.transform.position = new Vector3(_portal.x / Ppu, -_portal.y / Ppu, hero.transform.position.z);
@@ -1915,13 +1927,7 @@ namespace GameplayPrototype
             var nav = WorldNavigator.Instance;
             if (nav == null) return;
             nav.Show(WorldZone.Hub);
-            // Home stands the hero just below NPC Map, so the next trip is one step away.
-            var npc = GameObject.Find("npc_map");
-            if (npc == null) return;
-            Vector2 at = (Vector2)npc.transform.position + new Vector2(0f, -1.2f);
-            var rb = hero.GetComponent<Rigidbody2D>();
-            if (rb != null) { rb.linearVelocity = Vector2.zero; rb.position = at; }
-            hero.transform.position = new Vector3(at.x, at.y, hero.transform.position.z);
+            CampMap.StandBesideNpcMap(hero);
         }
     }
 }

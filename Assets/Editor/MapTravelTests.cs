@@ -18,6 +18,7 @@ namespace GameplayPrototype
         {
             GroundsPerMap();
             PxToWorld();
+            HeadsExist();
             return "PASS";
         }
 
@@ -48,6 +49,19 @@ namespace GameplayPrototype
         {
             Check(CampMap.PxToWorld(new Vector2(32f, 48f)) == new Vector2(2f, -3f), "px to world " + CampMap.PxToWorld(new Vector2(32f, 48f)));
             Check(CampMap.CellToWorld(7, 9) == new Vector2(7.5f, -9.5f), "cell to world " + CampMap.CellToWorld(7, 9));
+        }
+
+        static void HeadsExist()
+        {
+            foreach (var map in new[] { "Camp", "Tropical", "Frozen", "Volcanic", "Aquatic", "Sky" })
+                foreach (var g in MapGrounds.For(map))
+                {
+                    if (g.mob == "Pixie") continue;
+                    var s = MapHeads.Get(g.mob);
+                    Check(s != null && s.name != "Head_Unknown", "head " + map + " " + g.mob);
+                }
+            var u = MapHeads.Get("Xyz");
+            Check(u != null && u.name == "Head_Unknown", "unknown head");
         }
 
         static void Check(bool ok, string name)

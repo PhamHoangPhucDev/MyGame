@@ -113,7 +113,9 @@ namespace GameplayPrototype
             {
                 string map = Regions[i, 0];
                 Check(CampMap.BakeMinimap(map, out var cells, out var blocked, out int nx, out int ny), "minimap bake " + map);
-                Check(nx == 100 && ny == 70 && cells.Length == nx * ny && blocked.Length == cells.Length, "minimap size " + map);
+                // v2 maps are 200×140 cells; the ones not rebuilt yet stay 100×70.
+                var size = System.Text.RegularExpressions.Regex.Match(Resources.Load<TextAsset>(OutdoorMaps.Find(map).layoutRes).text, "\"size\":\\s*\\[\\s*(\\d+),\\s*(\\d+)");
+                Check(nx == int.Parse(size.Groups[1].Value) / 16 && ny == int.Parse(size.Groups[2].Value) / 16 && (nx == 100 || nx == 200) && cells.Length == nx * ny && blocked.Length == cells.Length, "minimap size " + map);
                 var colours = new System.Collections.Generic.HashSet<Color32>();
                 int open = 0, wet = -1;
                 for (int k = 0; k < cells.Length; k++)
@@ -122,7 +124,9 @@ namespace GameplayPrototype
                     if (!blocked[k]) open++;
                 }
                 Check(colours.Count >= 4, "minimap has terrain " + map + " colours=" + colours.Count);
-                Check(blocked[0] && open > cells.Length / 2, "minimap cliff top blocked, ground open " + map);
+                // v2 maps without a cliff wall the frame off instead ("border": true), so their top row is open ground.
+                bool border = System.Text.RegularExpressions.Regex.IsMatch(Resources.Load<TextAsset>(OutdoorMaps.Find(map).layoutRes).text, "\"border\":\\s*true");
+                Check((blocked[0] || border) && open > cells.Length / 2, "minimap cliff top blocked, ground open " + map);
                 for (int k = nx * 20; k < cells.Length && wet < 0; k++)
                     if (blocked[k]) wet = k;
                 Check(wet >= 0, "minimap has water below the cliff " + map);
@@ -145,7 +149,7 @@ namespace GameplayPrototype
                 var chart = AreaCharts.PaintOutdoor("zone_test_" + map, map, cells, blocked, nx, ny);
                 int free = System.Array.IndexOf(blocked, false, nx * 20);
                 var at = new Vector2(free % nx + 0.5f, -(free / nx) - 0.5f);
-                Check(chart.Walkable(at) && !chart.Walkable(new Vector2(0.5f, -0.5f)), "chart walkable follows cells " + map);
+                Check(chart.Walkable(at) && (border || !chart.Walkable(new Vector2(0.5f, -0.5f))), "chart walkable follows cells " + map);
                 chart.WorldToTex(at, out int tx, out int ty);
                 Check(((Color)cells[free]) == chart.tex.GetPixel(tx, ty), "chart colour follows cells " + map);
                 Object.DestroyImmediate(chart.tex);

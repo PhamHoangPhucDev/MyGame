@@ -29,6 +29,7 @@ namespace GameplayPrototype
         bool _border;
         int _flats;
         double _tallGrass = 0.045;
+        bool _cleanEdges;
         readonly List<(string name, int f, int x, int y)> _flatList = new List<(string name, int f, int x, int y)>();
         static readonly Kind[] NewKinds = { Kind.Sand, Kind.Ice, Kind.Shallow, Kind.Deep, Kind.Lava, Kind.Void };
         string _json;
@@ -231,10 +232,11 @@ namespace GameplayPrototype
             public bool[] blocked;
             public List<Rect> blockers;
             public float open;
+            public Color32[] ground; // top-down rows, nx*16 wide; only when BakeStats(..., keepGround: true)
         }
 
         /// <summary>Edit-mode check: builds a map off screen (layoutJson null = its own layout file). Refused while a map is live.</summary>
-        public static bool BakeStats(string mapId, string layoutJson, out MapStats stats)
+        public static bool BakeStats(string mapId, string layoutJson, out MapStats stats, bool keepGround = false)
         {
             stats = default;
             var def = OutdoorMaps.Find(mapId);
@@ -250,6 +252,12 @@ namespace GameplayPrototype
             stats.ny = map.NY;
             stats.objects = root.GetComponentsInChildren<Transform>(true).Length - 1;
             stats.flats = map._flats;
+            if (keepGround)
+            {
+                stats.ground = new Color32[map._buf.Length];
+                int gw = map.NX * 16, gh = map._buf.Length / gw;
+                for (int y = 0; y < gh; y++) System.Array.Copy(map._buf, (gh - 1 - y) * gw, stats.ground, y * gw, gw);
+            }
             stats.missing = map._missing;
             stats.kinds = new string[map._kind.Length];
             for (int i = 0; i < stats.kinds.Length; i++) stats.kinds[i] = ((Kind)map._kind[i]).ToString();
@@ -485,6 +493,8 @@ namespace GameplayPrototype
             js = new Js(json);
             if (js.Seek("tallGrass")) _tallGrass = js.Num();
             js = new Js(json);
+            if (js.Seek("cleanEdges")) _cleanEdges = js.Bool();
+            js = new Js(json);
             if (js.Seek("zones")) ReadZones(js);
             // "flats": [{"flat":"Decals","f":4,"x":..,"y":..}] are baked into the ground; the key is never "sprite",
             // so the item regex below cannot turn them into GameObjects.
@@ -649,13 +659,7 @@ namespace GameplayPrototype
             for (int cy = 0; cy < NY; cy++)
             for (int cx = 0; cx < NX; cx++)
             {
-                Kind k = (Kind)_kind[cy * NX + cx];
-                string fill = k == Kind.Dirt ? "Fill_Dirt"
-                    : k == Kind.Water ? "Fill_Water"
-                    : k == Kind.Forest ? "Fill_Forest"
-                    : k == Kind.Dark || k == Kind.Plateau ? "Fill_Dark"
-                    : k == Kind.Grass ? "Fill_Grass"
-                    : k >= Kind.Sand ? "Fill_" + k : null;
+                string fill = FillName((Kind)_kind[cy * NX + cx]);
                 if (fill == null || !_art.TryGetValue(fill, out var sheet)) continue;
                 int frame = (int)(Hash01(cx, cy, 3) * Math.Max(1, sheet.frames)) % Math.Max(1, sheet.frames);
                 Stamp(cx * 16, cy * 16, sheet, frame);
@@ -690,11 +694,37 @@ namespace GameplayPrototype
             sr.sortingOrder = 0;
         }
 
+        static string FillName(Kind k) =>
+            k == Kind.Dirt ? "Fill_Dirt"
+            : k == Kind.Water ? "Fill_Water"
+            : k == Kind.Forest ? "Fill_Forest"
+            : k == Kind.Dark || k == Kind.Plateau ? "Fill_Dark"
+            : k == Kind.Grass ? "Fill_Grass"
+            : k >= Kind.Sand ? "Fill_" + k : null;
+
+        // Layer order for "cleanEdges": a dual tile is underpainted with its lowest kind.
+        static int Rank(Kind k) =>
+            k == Kind.Grass ? 0 : k == Kind.Dark || k == Kind.Plateau ? 1 : k == Kind.Forest ? 2 : k == Kind.Dirt ? 3
+            : k == Kind.Water ? 4 : k == Kind.Sand ? 5 : k == Kind.Ice ? 6 : k == Kind.Shallow ? 7 : k == Kind.Deep ? 8
+            : k == Kind.Lava ? 9 : k == Kind.Void ? 10 : 11;
+
         void StampDual(int i, int j)
         {
             Kind a = At(i, j), b = At(i + 1, j), c = At(i, j + 1), d = At(i + 1, j + 1);
             if (a == Kind.Cliff || b == Kind.Cliff || c == Kind.Cliff || d == Kind.Cliff) return;
             int dx = 8 + 16 * i, dy = 8 + 16 * j;
+            if (_cleanEdges && !(a == b && b == c && c == d))
+            {
+                // Paint the lowest layer under the whole dual tile first, so the base squares of the
+                // higher kinds cannot show through the transparent side of their overlays.
+                Kind low = a;
+                if (Rank(b) < Rank(low)) low = b;
+                if (Rank(c) < Rank(low)) low = c;
+                if (Rank(d) < Rank(low)) low = d;
+                string fill = FillName(low);
+                if (fill != null && _art.TryGetValue(fill, out var under))
+                    Stamp(dx, dy, under, (int)(Hash01(i, j, 3) * Math.Max(1, under.frames)) % Math.Max(1, under.frames));
+            }
             int dark = Mask(a, b, c, d, k => k == Kind.Dark || k == Kind.Forest || k == Kind.Plateau);
             int forest = Mask(a, b, c, d, k => k == Kind.Forest);
             int dirt = Mask(a, b, c, d, k => k == Kind.Dirt);

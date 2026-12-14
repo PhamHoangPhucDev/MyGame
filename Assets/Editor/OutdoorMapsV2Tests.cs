@@ -26,6 +26,7 @@ namespace GameplayPrototype
             MinimapKnowsNewKinds();
             FlatsAreBakedNotSpawned();
             TallGrassRate();
+            CleanEdgesRoundCorners();
             var baked = new Dictionary<string, CampMap.MapStats>();
             foreach (var d in Done) MapContract(d.map, d.prefix, d.strictArt, baked);
             return "PASS";
@@ -217,6 +218,19 @@ namespace GameplayPrototype
             Check(s1.objects < s0.objects, "tallGrass 0 spawns none " + s1.objects + "/" + s0.objects);
         }
 
+        static void CleanEdgesRoundCorners()
+        {
+            // one dirt cell (10,7) in grass; its top-left corner pixel shows whether the base square leaks
+            const string dirt = "\"terrain\":{\"patches\":[{\"x\":168,\"y\":120,\"rx\":6,\"ry\":6}]},\"zones\":[{\"kind\":\"grass\",\"ell\":[168,120,90,70]}]";
+            var hard = BakeGround(With(Bare, dirt));
+            var soft = BakeGround(With(Bare, dirt + ",\"cleanEdges\":true"));
+            Check(hard.kinds[Cell(10, 7)] == "Dirt" && hard.kinds[Cell(9, 7)] != "Dirt", "patch makes one dirt cell");
+            Color32 dirtMean = Mean(hard, 165, 117, 6), grassMean = Mean(hard, 128, 96, 8);
+            bool Grassy(CampMap.MapStats s) => Dist(s.ground[113 * 320 + 161], grassMean) < Dist(s.ground[113 * 320 + 161], dirtMean);
+            Check(!Grassy(hard), "without cleanEdges the dirt cell stays square");
+            Check(Grassy(soft), "cleanEdges rounds the dirt cell corner off");
+        }
+
         // ---- helpers ----
 
         static CampMap.MapStats Bake(string json)
@@ -224,6 +238,22 @@ namespace GameplayPrototype
             Check(CampMap.BakeStats(Kit, json, out var s), "bake refused (map live?)");
             return s;
         }
+
+        static CampMap.MapStats BakeGround(string json)
+        {
+            Check(CampMap.BakeStats(Kit, json, out var s, true) && s.ground != null, "bake with ground refused");
+            return s;
+        }
+
+        static Color32 Mean(CampMap.MapStats s, int x0, int y0, int n)
+        {
+            long r = 0, g = 0, b = 0;
+            for (int y = y0; y < y0 + n; y++) for (int x = x0; x < x0 + n; x++) { var c = s.ground[y * s.nx * 16 + x]; r += c.r; g += c.g; b += c.b; }
+            int k = n * n;
+            return new Color32((byte)(r / k), (byte)(g / k), (byte)(b / k), 255);
+        }
+
+        static int Dist(Color32 a, Color32 b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b);
 
         static string With(string json, string keys) => json.Substring(0, json.Length - 1) + "," + keys + "}";
 

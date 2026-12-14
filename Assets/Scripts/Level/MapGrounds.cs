@@ -59,6 +59,22 @@ namespace GameplayPrototype
             return list;
         }
 
+        /// <summary>The map's region boss from the layout's "boss" key; false when the map has none.</summary>
+        public static bool Boss(string mapId, out MapGround boss)
+        {
+            boss = default;
+            if (string.IsNullOrEmpty(mapId)) return false;
+            var def = OutdoorMaps.Find(mapId);
+            string text = !string.IsNullOrEmpty(def.layoutRes) ? Resources.Load<TextAsset>(def.layoutRes)?.text : null;
+            if (string.IsNullOrEmpty(text)) return false;
+            var data = ExploreLayout.Parse(text);
+            if (data == null) return false;
+            var b = data.boss;
+            if (!b.present || string.IsNullOrEmpty(b.mob)) return false;
+            boss = new MapGround { world = CampMap.PxToWorld(b.px), mob = b.mob, minLv = b.lv, maxLv = b.lv, count = 1 };
+            return true;
+        }
+
         public static string Label(MapGround g) => g.minLv == g.maxLv ? g.mob + " Lv " + g.minLv : g.mob + " Lv " + g.minLv + "-" + g.maxLv;
     }
 }

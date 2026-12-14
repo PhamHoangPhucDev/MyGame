@@ -19,6 +19,7 @@ namespace GameplayPrototype
             GroundsPerMap();
             PxToWorld();
             HeadsExist();
+            BossPerMap();
             StraightPath();
             WallDetour();
             NoCornerCut();
@@ -109,6 +110,16 @@ namespace GameplayPrototype
         {
             Check(CampMap.PxToWorld(new Vector2(32f, 48f)) == new Vector2(2f, -3f), "px to world " + CampMap.PxToWorld(new Vector2(32f, 48f)));
             Check(CampMap.CellToWorld(7, 9) == new Vector2(7.5f, -9.5f), "cell to world " + CampMap.CellToWorld(7, 9));
+        }
+
+        static void BossPerMap()
+        {
+            foreach (var kv in Boss)
+            {
+                Check(MapGrounds.Boss(kv.Key, out var b), "boss found " + kv.Key);
+                Check(b.mob == kv.Value && b.count == 1, "boss " + kv.Key + " " + b.mob);
+            }
+            Check(!MapGrounds.Boss("Nope", out _), "no boss for unknown map");
         }
 
         static void HeadsExist()

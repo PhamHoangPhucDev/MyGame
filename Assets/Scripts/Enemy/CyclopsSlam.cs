@@ -26,6 +26,9 @@ namespace GameplayPrototype
 
         public bool Enraged => _angry;
 
+        /// <summary>Dungeon scaling (Việc 4): multiplies the slam damage.</summary>
+        public void Scale(float mul) => _damage = Mathf.Max(1, Mathf.RoundToInt(_damage * mul));
+
         public void Configure(R2CMonsterDef def)
         {
             _ring = def.telegraph;

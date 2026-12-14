@@ -88,6 +88,14 @@ namespace GameplayPrototype
         public event System.Action<BossPhase> PhaseChanged;
         public event System.Action Died;
 
+        /// <summary>Dungeon scaling (Việc 4): multiplies melee, charge and area damage.</summary>
+        public void Scale(float mul)
+        {
+            meleeDamage = Mathf.Max(1, Mathf.RoundToInt(meleeDamage * mul));
+            chargeDamage = Mathf.Max(1, Mathf.RoundToInt(chargeDamage * mul));
+            areaDamage = Mathf.Max(1, Mathf.RoundToInt(areaDamage * mul));
+        }
+
         public void Configure(EnemySpawner spawner, string nameLabel, int hp)
         {
             _spawner = spawner;

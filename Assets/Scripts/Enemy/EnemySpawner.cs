@@ -503,6 +503,9 @@ namespace GameplayPrototype
             return sp.z > 0f && sp.x > -0.02f && sp.x < 1.02f && sp.y > -0.02f && sp.y < 1.02f;
         }
 
+        /// <summary>A dungeon stat scaled by the running stage (Việc 4); unchanged outside dungeons.</summary>
+        static int Scaled(int v) => DungeonScaling.Active ? Mathf.RoundToInt(v * DungeonScaling.Mul(DungeonScaling.Current)) : v;
+
         public GameObject SpawnR2C(R2CMonsterDef def, Vector2 pos, bool countTowardWave = false)
         {
             if (def == null) return null;
@@ -511,14 +514,15 @@ namespace GameplayPrototype
                 null, Color.white, def.colliderSize);
             var enemy = go.GetComponent<EnemyController>();
             enemy.SetHitDelay(0.1f);
-            if (def.chargeDamage > 0) enemy.SetChargeDamage(def.chargeDamage);
+            if (def.chargeDamage > 0) enemy.SetChargeDamage(Scaled(def.chargeDamage));
             go.GetComponent<EnemyVisual>().UseAnimator(def.controller, true);
             if (def.ranged)
-                go.AddComponent<R2CMonsterShot>().Configure(def, def.damage);
+                go.AddComponent<R2CMonsterShot>().Configure(def, Scaled(def.damage));
             if (def.telegraph != null && def.telegraph.Length >= 6)
             {
                 enemy.SetHitDelay(1.2f);
                 go.AddComponent<CyclopsSlam>().Configure(def);
+                if (DungeonScaling.Active) go.GetComponent<CyclopsSlam>().Scale(DungeonScaling.Mul(DungeonScaling.Current));
             }
             if (def.bossBar)
                 go.AddComponent<R2CBossMark>();
@@ -637,10 +641,12 @@ namespace GameplayPrototype
             col.size = new Vector2(0.9f, 0.8f);
 
             var health = go.AddComponent<Health>();
-            health.Configure(400, true);
+            int bossHp = Scaled(400);
+            health.Configure(bossHp, true);
 
             var boss = go.AddComponent<BossWarlordController>();
-            boss.Configure(this, BossWarlordController.BossDisplayName, 400);
+            boss.Configure(this, BossWarlordController.BossDisplayName, bossHp);
+            if (DungeonScaling.Active) boss.Scale(DungeonScaling.Mul(DungeonScaling.Current));
 
             go.AddComponent<EnemyWorldUI>();
             // Temporary Gobrider body — dedicated Warlord art is listed as missing.
@@ -701,6 +707,15 @@ namespace GameplayPrototype
         GameObject CreateEnemy(Vector2 pos, EnemyKind kind, string label, int hp, float speed,
             float aggro, float range, int damage, float cooldown, Sprite sprite, Color tint, Vector2 colliderSize)
         {
+            if (DungeonScaling.Active)
+            {
+                // Việc 4: dungeon monsters take the stage level (hero-based) and the outdoor-map multiplier.
+                int lv = DungeonScaling.Current;
+                float mul = DungeonScaling.Mul(lv);
+                hp = Mathf.RoundToInt(hp * mul);
+                damage = Mathf.RoundToInt(damage * mul);
+                label = System.Text.RegularExpressions.Regex.Replace(label ?? "", @" Lv\.\d+$", "") + " Lv." + lv;
+            }
             if (_enemyRoot == null)
                 _enemyRoot = new GameObject("Enemies").transform;
 

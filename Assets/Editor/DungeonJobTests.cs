@@ -39,6 +39,8 @@ namespace GameplayPrototype
                 BuyTicket();
                 DayRollover();
                 DropRate();
+                ScaleFormula();
+                RecLevels();
             }
             catch (Exception e) { return "FAIL " + e.Message; }
             finally
@@ -122,6 +124,23 @@ namespace GameplayPrototype
             Check(EntryRules.Left("dg0") == 0, "day1 spent");
             Fresh(Day2);
             Check(EntryRules.Left("dg0") == 3, "day2 reset");
+        }
+
+        static void ScaleFormula()
+        {
+            Check(DungeonScaling.Level(0, 1, 3, 18) == 18 && DungeonScaling.Level(0, 5, 14, 18) == 22, "camp levels");
+            Check(DungeonScaling.Level(1, 1, 17, 18) == 23, "marsh 1");
+            Check(DungeonScaling.Level(2, 5, 42, 18) == 42 && DungeonScaling.Level(2, 5, 42, 40) == 54, "pass 5");
+            Check(DungeonScaling.Level(0, 1, 3, 1) == 3, "low hero gets rec");
+            Check(DungeonScaling.Mul(3) == 1f && DungeonScaling.Mul(1) == 0.75f && DungeonScaling.Mul(18) == 6f, "mul");
+        }
+
+        static void RecLevels()
+        {
+            var want = new[] { new[] { 3, 5, 8, 11, 14 }, new[] { 17, 19, 22, 25, 28 }, new[] { 31, 33, 36, 39, 42 } };
+            for (int d = 0; d < 3; d++)
+                for (int s = 1; s <= 5; s++)
+                    Check(DungeonCatalog.StageAt(d, s).level == want[d][s - 1], "rec level d" + d + " s" + s + " = " + DungeonCatalog.StageAt(d, s).level);
         }
 
         static void DropRate()

@@ -136,8 +136,8 @@ namespace GameplayPrototype
                 _dungeons = new[]
                 {
                     new DungeonDef { id = "goblin_camp", name = "Trại Goblin", hasBoard = true, stages = camp },
-                    new DungeonDef { id = "murk_marsh", name = "Đầm Lầy Mục", hasBoard = false, stages = CopyShape(camp, "Đầm") },
-                    new DungeonDef { id = "bone_pass", name = "Hẻm Núi Xương", hasBoard = false, stages = CopyShape(camp, "Hẻm") }
+                    new DungeonDef { id = "murk_marsh", name = "Đầm Lầy Mục", hasBoard = false, stages = CopyShape(camp, "Đầm", new[] { 17, 19, 22, 25, 28 }) },
+                    new DungeonDef { id = "bone_pass", name = "Hẻm Núi Xương", hasBoard = false, stages = CopyShape(camp, "Hẻm", new[] { 31, 33, 36, 39, 42 }) }
                 };
                 return _dungeons;
             }
@@ -347,13 +347,14 @@ namespace GameplayPrototype
             };
         }
 
-        static DungeonStage[] CopyShape(DungeonStage[] src, string prefix)
+        static DungeonStage[] CopyShape(DungeonStage[] src, string prefix, int[] levels)
         {
             var copy = new DungeonStage[src.Length];
             for (int i = 0; i < src.Length; i++)
             {
                 copy[i] = src[i];
                 copy[i].name = prefix + " " + (i + 1);
+                copy[i].level = levels[i];
             }
             return copy;
         }

@@ -21,6 +21,7 @@ namespace GameplayPrototype
                 SpendTakes();
                 StarterOnlyOnce();
                 ResetRunResetsPrice();
+                GemIconExists();
             }
             finally
             {
@@ -86,6 +87,13 @@ namespace GameplayPrototype
             Check(ReviveRules.UsedThisRun == 2 && ReviveRules.Price(ReviveRules.UsedThisRun) == 20, "two revives -> 20");
             ReviveRules.ResetRun();
             Check(ReviveRules.Price(ReviveRules.UsedThisRun) == 5, "reset -> 5");
+        }
+
+        static void GemIconExists()
+        {
+            var s = Resources.Load<Sprite>("UI/Gems/UI_Icon_Gem");
+            Check(s != null, "gem icon");
+            Check(s.texture.width == 16 && s.texture.height == 16, "gem icon 16x16");
         }
 
         static void Check(bool ok, string name)

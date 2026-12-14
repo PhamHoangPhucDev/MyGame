@@ -1199,6 +1199,332 @@ public static class VolcanicKitV2
         return dir + "v2_candidate_scene.gif";
     }
 
+    // ---------- basalt cliff, lavafall, cave ----------
+    // Cliff_Face: 6 columns of 16×56. Rows 0-5 ash plateau, 6-8 dark lip, 9-51 basalt columns, 52-55 soft shadow on the ground.
+    static Img CliffFace()
+    {
+        var img = new Img(96, 56);
+        for (int v = 0; v < 6; v++)
+        {
+            int ox = v * 16;
+            for (int y = 0; y < 56; y++)
+            for (int x = 0; x < 16; x++)
+            {
+                int gx = ox + x;
+                Color32 c;
+                if (y < 6) c = H(gx, y, 3) < 0.08 ? Hl : Hm;
+                else if (y == 6) c = Rh;
+                else if (y == 7) c = H(gx, y, 4) < 0.3 ? Moss : Rl;
+                else if (y == 8) c = ORock;
+                else if (y < 52)
+                {
+                    // hexagonal basalt columns: each 4 px wide, lit left edge, dark seam, staggered joints
+                    int col = (gx + 1) / 4, cx = (gx + 1) % 4, joint = (y - 9 + col * 7) % 14;
+                    c = cx == 0 ? Rl : cx == 3 ? Rd : Rm;
+                    if (joint == 0) c = ORock;
+                    else if (joint == 1) c = cx == 3 ? Rm : Rh;
+                    if (y > 44) c = cx == 0 ? Rm : Rd;
+                }
+                else c = C(20, 10, 16, y == 52 ? 170 : y == 53 ? 120 : y == 54 ? 80 : 40);
+                img.Set(gx, y, c);
+            }
+            // one glowing seam per variant, some variants a fern in a crack
+            int sx = 2 + (int)(H(v, 1, 6) * 12), sy = 14 + (int)(H(v, 5, 6) * 20);
+            for (int t = 0; t < 7; t++) img.Set(ox + sx + (t / 3) % 2, sy + t, t == 3 ? Vh : Vl);
+            if (v % 3 == 1) { int fx = 3 + (int)(H(v, 7, 6) * 10), fy = 30 + (int)(H(v, 8, 6) * 10); img.Set(ox + fx, fy, Pl); img.Set(ox + fx + 1, fy - 1, Pm); img.Set(ox + fx - 1, fy - 1, Pm); }
+        }
+        return img;
+    }
+
+    // Ember vines hanging from the lip (same names as the engine's vines): dark tendrils with glowing flowers.
+    static Img EmberVine(int len)
+    {
+        var img = new Img(3, len);
+        for (int y = 0; y < len; y++)
+        {
+            img.Set(1, y, y % 4 == 3 ? Pd : Pm);
+            if (y % 5 == 2) img.Set(y % 2 == 0 ? 0 : 2, y, Pl);
+        }
+        img.Set(1, len - 1, Vh);
+        if (len > 9) img.Set(0, len / 2, Vl);
+        return img;
+    }
+
+    // Lavafall: molten rock pouring down the cliff, bright streaks running down (6 frames of 20×48).
+    static Img Lavafall()
+    {
+        var img = new Img(120, 48);
+        for (int f = 0; f < 6; f++)
+            for (int y = 0; y < 48; y++)
+            for (int x = 0; x < 20; x++)
+            {
+                int lane = (x * 5 + 3) % 7;
+                Color32 c = x == 0 || x == 19 ? Crust : x == 1 || x == 18 ? Vd : lane < 2 ? Vl : Vm;
+                int run = (y - f * 8 + 96 + x * 3 % 11) % 48;
+                if (run < 6 && x > 2 && x < 17 && (x % 4 == 1 || x % 4 == 2)) c = run < 2 ? Wht : Vh;
+                img.Set(f * 20 + x, y, c);
+            }
+        return img;
+    }
+
+    // Splash and spatter where the lavafall lands (4 frames of 28×6).
+    static Img LavaSplash()
+    {
+        var img = new Img(112, 6);
+        for (int f = 0; f < 4; f++)
+            for (int x = 0; x < 28; x++)
+            {
+                int h = 2 + (int)Math.Round(1.5 + 1.5 * Math.Sin(x * 0.8 + f * 1.6));
+                for (int y = 6 - h; y < 6; y++) img.Set(f * 28 + x, y, y == 6 - h ? Vh : Vl);
+                if ((x + f * 3) % 7 == 0) img.Set(f * 28 + x, Math.Max(0, 6 - h - 2), Vh);
+            }
+        return img;
+    }
+
+    static Img CaveMouth()
+    {
+        var img = new Img(40, 36);
+        Oval(img, 20, 30, 18, 26, (dx, dy, q) => dy > 0.25 ? Clear : q > 0.72 ? (dx < 0 ? Rl : Rd) : q > 0.55 ? ORock : dy > 0 ? C(70, 24, 16) : C(22, 14, 20));
+        for (int y = 0; y < 36; y++) for (int x = 0; x < 40; x++) if (y > 32) img.Set(x, y, Clear);
+        Outline(img, ORock);
+        for (int x = 12; x < 28; x += 3) { img.Set(x, 31, Vl); img.Set(x + 1, 31, OrgD); }
+        return img;
+    }
+
+    static Img TallGrass()
+    {
+        var img = new Img(60, 9);
+        for (int f = 0; f < 6; f++)
+        {
+            bool dark = f >= 3;
+            int lean = f % 3 - 1;
+            Color32 d = dark ? Dd : Gd, m = dark ? Dm : Gm, l = dark ? Dl : Gl, h = dark ? Gl : Gh;
+            int[] bx = { 1, 3, 5, 7, 9 }, bh = { 5, 8, 6, 8, 4 };
+            for (int b = 0; b < 5; b++)
+                for (int t = 0; t < bh[b]; t++)
+                {
+                    int x = bx[b] + (t > bh[b] / 2 ? lean : 0) - 1 + f * 10;
+                    img.Set(x, 8 - t, t == 0 ? d : t == bh[b] - 1 ? h : t > bh[b] / 2 ? l : m);
+                }
+            if (f % 3 == 1) img.Set(f * 10 + 6, 0, Org);
+        }
+        return img;
+    }
+
+    static Img Decals()
+    {
+        var img = new Img(40, 4);
+        void P(int f, int x, int y, Color32 c) => img.Set(f * 4 + x, y, c);
+        P(0, 1, 1, Gh); P(0, 1, 2, Gd);
+        P(1, 2, 1, Yel); P(1, 2, 2, Gd);
+        P(2, 1, 2, Rl); P(2, 2, 2, Rm); P(2, 1, 3, Rd);
+        P(3, 0, 2, Gl); P(3, 1, 1, Gh); P(3, 2, 2, Gl);
+        P(4, 1, 1, Red); P(4, 1, 2, Gd);
+        P(5, 1, 2, Dd); P(5, 2, 2, Dd);
+        P(6, 0, 1, Org); P(6, 1, 1, OrgD);
+        P(7, 2, 2, Gh); P(7, 1, 3, Gl);
+        P(8, 1, 1, Vl); P(8, 2, 2, OrgD);
+        P(9, 1, 2, Gd); P(9, 2, 1, Gl);
+        return img;
+    }
+
+    // ---------- portal, sign, chest ----------
+    static Img PortalFrame()
+    {
+        var img = new Img(44, 46);
+        Color32 S(int x, int y) => (y / 5 + x / 7) % 2 == 0 ? Rm : Rl;
+        for (int y = 6; y < 46; y++) for (int x = 2; x < 10; x++) img.Set(x, y, x < 4 ? Rl : x > 7 ? Rd : S(x, y));
+        for (int y = 6; y < 46; y++) for (int x = 34; x < 42; x++) img.Set(x, y, x < 36 ? Rl : x > 39 ? Rd : S(x, y));
+        for (int y = 2; y < 10; y++) for (int x = 0; x < 44; x++) img.Set(x, y, y < 4 ? Rh : y > 7 ? Rd : S(x, y));
+        Oval(img, 22, 4, 6, 4, (dx, dy, q) => q < 0.4 ? Vh : Vl);
+        foreach (var (x, y0) in new[] { (5, 16), (37, 24), (6, 34) }) for (int t = 0; t < 6; t++) img.Set(x + (t / 3) % 2, y0 + t, t == 2 ? Vh : Vl);
+        Outline(img, ORock);
+        for (int x = 1; x < 43; x += 5) { img.Set(x, 1, Moss); img.Set(x + 1, 1, MossD); }
+        return img;
+    }
+
+    static Img PortalSwirl()
+    {
+        var img = new Img(144, 30);
+        for (int f = 0; f < 6; f++)
+            for (int y = 0; y < 30; y++)
+            for (int x = 0; x < 24; x++)
+            {
+                double dx = (x - 11.5) / 12, dy = (y - 14.5) / 15, r = Math.Sqrt(dx * dx + dy * dy);
+                if (r > 1) continue;
+                double a = Math.Atan2(dy, dx) + r * 5 - f * Math.PI / 3;
+                double s = Math.Sin(a * 2);
+                Color32 c = r > 0.9 ? Vd : s > 0.6 ? Vh : s > 0 ? Vl : s > -0.6 ? Vm : C(150, 40, 30);
+                img.Set(f * 24 + x, y, c);
+            }
+        return img;
+    }
+
+    static Img Signpost()
+    {
+        var img = new Img(24, 30);
+        for (int y = 8; y < 30; y++) { img.Set(11, y, Tl); img.Set(12, y, Tm); img.Set(13, y, Td); }
+        for (int y = 3; y < 12; y++) for (int x = 1; x < 22; x++) img.Set(x, y, y == 3 ? Th : y == 11 ? Td : Tl);
+        img.Set(22, 6, Tl); img.Set(22, 7, Tl); img.Set(23, 7, Td); img.Set(22, 8, Tl);
+        for (int x = 4; x < 18; x += 3) img.Set(x, 7, Td);
+        Outline(img, OWood);
+        img.Set(3, 2, Red); img.Set(4, 2, Yel);
+        AshFoot(img, 7, 29, 10);
+        return img;
+    }
+
+    static Img Chest(bool open)
+    {
+        var img = new Img(16, 14);
+        for (int y = 5; y < 14; y++) for (int x = 1; x < 15; x++) img.Set(x, y, y == 5 ? Th : y == 13 ? Td : x == 1 || x == 14 ? Td : Tl);
+        for (int y = 5; y < 14; y++) { img.Set(4, y, Yel); img.Set(11, y, Yel); }
+        if (open)
+        {
+            for (int x = 2; x < 14; x++) { img.Set(x, 5, C(40, 26, 22)); img.Set(x, 6, C(40, 26, 22)); }
+            for (int y = 0; y < 4; y++) for (int x = 1; x < 15; x++) img.Set(x, y, y == 0 ? Th : Tm);
+            img.Set(7, 5, Yel); img.Set(9, 5, Wht);
+        }
+        else
+        {
+            for (int y = 1; y < 6; y++) for (int x = 1; x < 15; x++) img.Set(x, y, y == 1 ? Th : y == 5 ? Td : Tm);
+            for (int y = 1; y < 6; y++) { img.Set(4, y, Yel); img.Set(11, y, Yel); }
+            img.Set(7, 6, Yel); img.Set(8, 6, Yel); img.Set(7, 7, OrgD); img.Set(8, 7, OrgD);
+        }
+        Outline(img, OWood);
+        return img;
+    }
+
+    // ---------- secret covers ----------
+    static Img RockCracked()
+    {
+        var img = new Img(48, 40);
+        Oval(img, 24, 24, 22, 15, (dx, dy, q) =>
+        {
+            if (dy < -0.4 && dx < 0.4) return dx < -0.25 && dy < -0.6 ? Rh : Rl;
+            if (dx > 0.45 || dy > 0.5) return Rd;
+            return Rm;
+        });
+        var keep = img.Copy();
+        Oval(img, 18, 13, 12, 4, (dx, dy, q) => dy < 0 ? C(150, 170, 90) : Moss);
+        for (int i = 0; i < img.p.Length; i++) if (keep.p[i].a == 0) img.p[i] = Clear;
+        int[] cr = { 24, 25, 24, 23, 24, 26, 27, 26, 25, 26, 27, 28, 27 };
+        for (int t = 0; t < cr.Length; t++) { img.Set(cr[t], 12 + t * 2, Cd); img.Set(cr[t], 13 + t * 2, Cd); img.Set(cr[t] + 1, 13 + t * 2, Rd); }
+        Outline(img, ORock);
+        AshFoot(img, 1, 39, 8); AshFoot(img, 38, 39, 8);
+        return img;
+    }
+
+    static Img RockRubble()
+    {
+        var img = new Img(48, 18);
+        foreach (var (x, y, r) in new[] { (8, 13, 5.0), (19, 14, 4.0), (30, 12, 5.5), (40, 14, 4.0), (24, 9, 3.0) })
+            Oval(img, x, y, r, r * 0.7, (dx, dy, q) => Ball(dx, dy, Rd, Rm, Rl, Rh));
+        Outline(img, ORock);
+        return img;
+    }
+
+    static Img Sparkle()
+    {
+        var img = new Img(7, 7);
+        img.Set(3, 3, Wht);
+        for (int k = 1; k <= 3; k++) { var c = k == 1 ? Yel : C(252, 214, 88, 180); img.Set(3 - k, 3, c); img.Set(3 + k, 3, c); img.Set(3, 3 - k, c); img.Set(3, 3 + k, c); }
+        img.Set(2, 2, Yel); img.Set(4, 4, Yel); img.Set(2, 4, Yel); img.Set(4, 2, Yel);
+        return img;
+    }
+
+    // ---------- export ----------
+    const string ResDir = Root + "Assets/Resources/World/OutdoorMaps/";
+    const string Twin = "Assets/Resources/World/OutdoorMaps/Tropical/Trees/Tree_Leaf_Canopy.png";
+
+    public static string Kit()
+    {
+        var k = Build();
+        var rows = new List<string> { "file,width,height,frames,frame_w,frame_h,pivot_xy_normalized,note" };
+        var assets = new List<string>();
+        string F(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+        void W(Img img, string rel, int frames, int fw, int fh, double px, double py, string note)
+        {
+            string file = "Volcanic/" + rel + ".png";
+            img.Save(ResDir + file, 1);
+            rows.Add(file + "," + img.w + "," + img.h + "," + frames + "," + fw + "," + fh + "," + F(px) + "," + F(py) + "," + note);
+            assets.Add("Assets/Resources/World/OutdoorMaps/" + file);
+        }
+        void One(Img img, string rel, double px, double py, string note) => W(img, rel, 1, img.w, img.h, px, py, note);
+
+        foreach (var (n, kind) in new[] { ("Grass", "grass"), ("Dark", "dark"), ("Forest", "forest"), ("Dirt", "dirt"), ("Sand", "sand"), ("Ice", "ice"), ("Lava", "lava") })
+            W(k.fills[kind], "Ground/Fill_" + n, 4, 16, 16, 0, 0, "4 variants, picked per cell");
+        W(k.duals[0].sheet, "Ground/Dual_GrassToDark", 16, 16, 16, 0, 0, "full tiles; index TL+2TR+4BL+8BR");
+        W(k.duals[1].sheet, "Ground/Dual_DarkToForest_Overlay", 16, 16, 16, 0, 0, "overlay");
+        W(k.duals[2].sheet, "Ground/Dual_GrassToDirt_Overlay", 16, 16, 16, 0, 0, "overlay");
+        W(k.duals[3].sheet, "Ground/Dual_GrassToSand_Overlay", 16, 16, 16, 0, 0, "overlay; cinder field");
+        W(k.duals[4].sheet, "Ground/Dual_GrassToIce_Overlay", 16, 16, 16, 0, 0, "overlay; ash plain");
+        W(k.duals[5].sheet, "Ground/Dual_GrassToLava_Overlay", 16, 16, 16, 0, 0, "overlay; glowing rim + cooled crust");
+        W(TallGrass(), "Ground/TallGrass", 6, 10, 9, 0.5, 0, "meadow grass; 0-2 light sway, 3-5 dark sway");
+        W(Decals(), "Ground/Decals", 10, 4, 4, 0.5, 0, "baked specks");
+        W(k.flats, "Ground/Flats", 16, 16, 16, 0.5, 0, "baked flat decor");
+        W(k.flatSheets["Worn"].sheet, "Ground/Worn", 3, 32, 20, 0.5, 0, "baked trodden earth under camps");
+        W(k.flatSheets["Ash"].sheet, "Ground/Ash", 3, 32, 12, 0.5, 0, "baked ash drifts");
+        W(k.flatSheets["Scorch"].sheet, "Ground/Scorch", 3, 32, 12, 0.5, 0, "baked scorch");
+        W(k.flatSheets["Crust"].sheet, "Ground/Crust", 5, 32, 12, 0.5, 0, "baked lava crust, swirls and flow streaks");
+
+        W(CliffFace(), "Cliff/Cliff_Face", 6, 16, 56, 0, 0, "6 variants; rows 0-5 plateau; 6-8 lip; 52-55 shadow cast on the ground");
+        int[] vl = { 7, 11, 14, 17 };
+        for (int i = 0; i < 4; i++) One(EmberVine(vl[i]), "Cliff/Vine_" + i, 0, 1, "ember vine hanging from the lip");
+        W(Lavafall(), "Cliff/Waterfall", 6, 20, 48, 0.5, 1, "loop 8 fps; lavafall; tile vertically");
+        W(LavaSplash(), "Cliff/Waterfall_Foam", 4, 28, 6, 0.5, 0, "loop 8 fps; lava splash");
+        One(CaveMouth(), "Cliff/Cave_Mouth", 0.5, 0, "sits on the cliff base");
+
+        foreach (var t in k.trees)
+        {
+            One(t.Value.t, "Trees/" + t.Key + "_Trunk", 0.5, 0.028, "trunk; canopy shares the frame");
+            One(t.Value.c, "Trees/" + t.Key + "_Canopy", 0.5, 0.028, "sways, fades near the hero");
+        }
+        One(k.trees["Tree_Fireleaf"].c, "Trees/Tree_TealDark_Canopy", 0.5, 0.028, "canopy secret cover");
+        One(k.shadow, "Trees/Tree_Shadow", 0.5, 0.55, "soft shadow");
+        foreach (var n in new[] { "Bush_Ember", "Bush_Thorn", "Bush_Ashfern" }) One(k.props[n], "Trees/" + n, 0.5, 0, "sways");
+        One(Bush(0), "Trees/Bush_Leaf", 0.5, 0, "bush secret cover");
+
+        foreach (var n in new[] { "Rock_Basalt_L", "Rock_Basalt_M", "Obsidian_Shard", "Obsidian_Spike", "Basalt_Pillar" }) One(k.props[n], "Props/" + n, 0.5, 0, "");
+        One(RockCracked(), "Props/Rock_Cracked", 0.5, 0, "crack secret cover");
+        One(RockRubble(), "Props/Rock_Rubble", 0.5, 0, "opened crack");
+        One(Sparkle(), "Props/Sparkle", 0.5, 0.5, "secret hint");
+        One(PortalFrame(), "Props/Portal_Frame", 0.5, 0, "");
+        W(PortalSwirl(), "Props/Portal_Swirl", 6, 24, 30, 0.5, 0.5, "loop 10 fps");
+        One(Signpost(), "Props/Signpost", 0.5, 0, "");
+        One(Chest(false), "Props/Chest_Closed", 0.5, 0, "");
+        One(Chest(true), "Props/Chest_Open", 0.5, 0, "");
+        One(k.deckH, "Props/Bridge_Deck_H", 0, 0, "stone causeway; tile every 16 px");
+        One(k.rail, "Props/Bridge_Rail_H", 0, 0, "tile every 16 px");
+        One(k.deckV, "Props/Bridge_Deck_V", 0.5, 0, "stone causeway; tile every 16 px, centred");
+        var px = new Img(1, 1); px.Set(0, 0, Wht); One(px, "Props/Px_White", 0.5, 0.5, "particles");
+        var fps = new Dictionary<string, int> { { "Ember_Moth", 6 }, { "Lava_Bubble", 6 }, { "Lava_Glint", 5 }, { "Ember_Float", 6 }, { "Salamander", 4 }, { "Smoke_Puff", 5 } };
+        foreach (var a in k.anim)
+        {
+            bool mid = Ground(a.Key);
+            W(a.Value.sheet, "Props/" + a.Key, a.Value.frames, a.Value.fw, a.Value.sheet.h, 0.5, mid ? 0.5 : 0, "loop " + fps[a.Key] + " fps");
+        }
+
+        foreach (var n in new[] { "Ancient_Emberwood", "Old_Forge", "Fallen_Golem", "Ash_Shrine", "Smoke_Vent" }) One(k.props[n], "Landmarks/" + n, 0.5, 0, "");
+
+        File.WriteAllText(ResDir + "Volcanic_ArtKit_Manifest.txt", string.Join("\n", rows) + "\n");
+        UnityEditor.AssetDatabase.Refresh(UnityEditor.ImportAssetOptions.ForceSynchronousImport);
+        var src = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(Twin);
+        if (src == null) throw new Exception("twin importer missing");
+        var s = new UnityEditor.TextureImporterSettings();
+        src.ReadTextureSettings(s);
+        var plat = src.GetDefaultPlatformTextureSettings();
+        foreach (var asset in assets)
+        {
+            var dst = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(asset);
+            if (dst == null) throw new Exception("importer missing " + asset);
+            dst.SetTextureSettings(s);
+            dst.SetPlatformTextureSettings(plat);
+            dst.SaveAndReimport();
+        }
+        UnityEditor.AssetDatabase.ImportAsset("Assets/Resources/World/OutdoorMaps/Volcanic_ArtKit_Manifest.txt", UnityEditor.ImportAssetOptions.ForceUpdate);
+        return "kit " + (rows.Count - 1) + " files";
+    }
+
     // ---------- minimal GIF89a writer (global palette ≤ 256, LZW) ----------
     static class Gif
     {

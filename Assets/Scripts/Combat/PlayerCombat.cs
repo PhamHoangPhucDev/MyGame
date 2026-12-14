@@ -576,6 +576,7 @@ namespace GameplayPrototype
 
         void Blink(Vector2 to)
         {
+            to = CampMap.ClampLanding(transform.position, to);
             var rb = Body2D;
             if (rb != null) { rb.position = to; rb.linearVelocity = Vector2.zero; }
             transform.position = to;

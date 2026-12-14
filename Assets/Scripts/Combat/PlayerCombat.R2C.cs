@@ -295,6 +295,7 @@ namespace GameplayPrototype
             if (hit.collider != null && hit.collider.GetComponentInParent<PlayerCombat>() == null && hit.collider.GetComponentInParent<EnemyController>() == null)
                 travel = Mathf.Max(0.2f, hit.distance - 0.25f);
             Vector2 to = from + dir * travel;
+            to = CampMap.ClampLanding(from, to);
             if (d.vfxFrames != null && d.vfxFrames.Length >= 4)
             {
                 KitVfx.Play(d.vfxFrames, from, 20f, false, 30);

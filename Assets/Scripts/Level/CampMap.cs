@@ -579,10 +579,66 @@ namespace GameplayPrototype
             };
         }
 
+        /// <summary>True when a world point of the live map is on blocking ground (deep water, lava, void) off every bridge — the same cells the blocker boxes cover.</summary>
+        public static bool LiveBlocked(Vector2 world)
+        {
+            if (_live == null) return false;
+            int cx = Mathf.FloorToInt(world.x), cy = Mathf.FloorToInt(-world.y);
+            if (cx < 0 || cy < 0 || cx >= _live.NX || cy >= _live.NY) return false;
+            return Blocks((Kind)_live._kind[cy * _live.NX + cx]) && !_live.OnBridge(cx * 16 + 8, cy * 16 + 8);
+        }
+
+        /// <summary>Blink landing on the live map: stops on the near bank instead of in lava or deep water.</summary>
+        public static Vector2 ClampLanding(Vector2 from, Vector2 to) => _live == null ? to : SafeLanding(from, to, LiveBlocked);
+
+        const float LandBody = 0.45f;
+
+        /// <summary>The farthest point from `from` towards `to` whose way, and one body width past it, stays off blocked ground.</summary>
+        public static Vector2 SafeLanding(Vector2 from, Vector2 to, Func<Vector2, bool> blocked)
+        {
+            Vector2 d = to - from;
+            float len = d.magnitude;
+            if (blocked == null || len < 0.001f) return to;
+            Vector2 dir = d / len;
+            for (float t = 0.15f; t <= len + LandBody; t += 0.15f)
+                if (blocked(from + dir * t)) return from + dir * Mathf.Clamp(t - LandBody, 0f, len);
+            return blocked(to + dir * LandBody) ? from + dir * Mathf.Max(0f, len - LandBody) : to;
+        }
+
+        /// <summary>Nearest point to p with a body width and the drawn rim of open ground round it; p itself when it is open.</summary>
+        public static bool NearestOpen(Vector2 p, Func<Vector2, bool> blocked, out Vector2 q)
+        {
+            const float room = 0.8f; // body plus the lava rim drawn into the open cell
+            q = p;
+            if (blocked == null || !blocked(p)) return true;
+            for (float r = 0.25f; r <= 8f; r += 0.25f)
+                for (int a = 0; a < 24; a++)
+                {
+                    float ang = a * Mathf.PI / 12f;
+                    var c = p + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * r;
+                    if (blocked(c) || blocked(c + Vector2.right * room) || blocked(c + Vector2.left * room)
+                        || blocked(c + Vector2.up * room) || blocked(c + Vector2.down * room)) continue;
+                    q = c;
+                    return true;
+                }
+            return false;
+        }
+
+        // A teleport, knockback or spawn can still drop the hero inside a blocked cell: push it back onto open ground.
+        static void KeepOffBlocked(GameObject hero)
+        {
+            Vector2 p = hero.transform.position;
+            if (!LiveBlocked(p) || !NearestOpen(p, LiveBlocked, out var q)) return;
+            hero.transform.position = new Vector3(q.x, q.y, hero.transform.position.z);
+            var rb = hero.GetComponent<Rigidbody2D>();
+            if (rb != null) { rb.position = q; rb.linearVelocity = Vector2.zero; }
+        }
+
         void Update()
         {
+            var hero = _live == this ? GameObject.FindGameObjectWithTag("Player") : null;
+            if (hero != null) KeepOffBlocked(hero);
             if (!_training || _return.Count == 0) return;
-            var hero = GameObject.FindGameObjectWithTag("Player");
             var spawner = LevelFlow.Instance != null ? LevelFlow.Instance.Spawner : null;
             if (hero == null || spawner == null) return;
             var hp = hero.GetComponent<Health>();

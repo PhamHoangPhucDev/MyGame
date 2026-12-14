@@ -22,6 +22,7 @@ namespace GameplayPrototype
             PathDoesNotCrossBlockers();
             BlockersCoverBlockedCells();
             BridgeOpensBlocker();
+            LandingStopsBeforeLava();
             BorderBoxes();
             MinimapKnowsNewKinds();
             FlatsAreBakedNotSpawned();
@@ -185,6 +186,19 @@ namespace GameplayPrototype
             var s = Bake(With(Bare, "\"zones\":[" + Lava + "],\"bridges\":[{\"x0\":120,\"x1\":200,\"y0\":104,\"y1\":120,\"hor\":true}]"));
             Check(s.kinds[Cell(10, 7)] == "Lava" && !Covered(s, Centre(Cell(10, 7))), "bridge opens lava");
             Check(Covered(s, Centre(Cell(10, 5))), "lava off the bridge still blocks");
+        }
+
+        // A blink must not land the hero in lava or deep water, and a hero found inside one is pushed to open ground.
+        static void LandingStopsBeforeLava()
+        {
+            var s = Bake(With(Bare, "\"zones\":[" + Lava + "]"));
+            System.Func<Vector2, bool> lava = p => Covered(s, p);
+            var from = new Vector2(4f, -7f);
+            var end = CampMap.SafeLanding(from, new Vector2(10f, -7f), lava);
+            Check(!lava(end) && !lava(end + Vector2.right * 0.3f) && end.x > from.x + 1f, "blink stops on the bank " + end);
+            var open = new Vector2(2f, -7f);
+            Check(CampMap.SafeLanding(from, open, lava) == open, "open blink untouched");
+            Check(CampMap.NearestOpen(new Vector2(10f, -7f), lava, out var q) && !lava(q) && Vector2.Distance(q, new Vector2(10f, -7f)) < 4f, "stuck hero pushed out " + q);
         }
 
         static void BorderBoxes()

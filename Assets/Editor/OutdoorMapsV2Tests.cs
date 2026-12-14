@@ -23,6 +23,7 @@ namespace GameplayPrototype
             BridgeOpensBlocker();
             BorderBoxes();
             MinimapKnowsNewKinds();
+            FlatsAreBakedNotSpawned();
             return "PASS";
         }
 
@@ -105,6 +106,15 @@ namespace GameplayPrototype
             var s = Bake(With(Bare, "\"zones\":[" + Lava + ",{\"kind\":\"sand\",\"ell\":[60,170,30,20]}]"));
             Check(s.kinds[Cell(3, 10)] == "Sand" && !s.blocked[Cell(3, 10)], "sand open");
             Check(s.blocked[Cell(10, 7)], "lava blocked on the minimap");
+        }
+
+        static void FlatsAreBakedNotSpawned()
+        {
+            var s0 = Bake(Bare);
+            var s1 = Bake(With(Bare, "\"flats\":[{\"flat\":\"Decals\",\"f\":4,\"x\":160,\"y\":112}]"));
+            Check(s1.flats == 1 && s1.objects == s0.objects && s1.missing == s0.missing, "flat baked, no object flats=" + s1.flats + " objects=" + s1.objects + "/" + s0.objects);
+            var s2 = Bake(With(Bare, "\"flats\":[{\"flat\":\"NoSuchArt\",\"x\":160,\"y\":112}]"));
+            Check(s2.flats == 0 && s2.missing == s0.missing + 1, "missing flat counted");
         }
 
         // ---- helpers ----

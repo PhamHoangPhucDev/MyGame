@@ -28,6 +28,8 @@ namespace GameplayPrototype
         bool _cliff = true;
         bool _border;
         int _flats;
+        readonly List<(string name, int f, int x, int y)> _flatList = new List<(string name, int f, int x, int y)>();
+        static readonly Kind[] NewKinds = { Kind.Sand, Kind.Ice, Kind.Shallow, Kind.Deep, Kind.Lava, Kind.Void };
         string _json;
 
         struct Ell { public double x, y, rx, ry; public bool isl; }
@@ -481,6 +483,11 @@ namespace GameplayPrototype
             if (js.Seek("border")) _border = js.Bool();
             js = new Js(json);
             if (js.Seek("zones")) ReadZones(js);
+            // "flats": [{"flat":"Decals","f":4,"x":..,"y":..}] are baked into the ground; the key is never "sprite",
+            // so the item regex below cannot turn them into GameObjects.
+            foreach (Match m in Regex.Matches(json, "\"flat\"\\s*:\\s*\"([^\"]+)\"\\s*,\\s*(?:\"f\"\\s*:\\s*(\\d+)\\s*,\\s*)?\"x\"\\s*:\\s*(-?\\d+)\\s*,\\s*\"y\"\\s*:\\s*(-?\\d+)"))
+                _flatList.Add((m.Groups[1].Value, m.Groups[2].Success ? int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture) : 0,
+                    int.Parse(m.Groups[3].Value, CultureInfo.InvariantCulture), int.Parse(m.Groups[4].Value, CultureInfo.InvariantCulture)));
             foreach (Match m in Regex.Matches(json, "\"sprite\"\\s*:\\s*\"([^\"]+)\"\\s*,\\s*\"x\"\\s*:\\s*(-?\\d+)\\s*,\\s*\"y\"\\s*:\\s*(-?\\d+)"))
             {
                 _itemNames.Add(m.Groups[1].Value);
@@ -654,6 +661,7 @@ namespace GameplayPrototype
             for (int j = -1; j < NY; j++)
                 StampDual(i, j);
             ScatterDecals();
+            StampFlats();
             if (_cliff && _art.TryGetValue("Cliff_Face", out var cliff))
             {
                 for (int col = 0; col < NX; col++)
@@ -696,6 +704,31 @@ namespace GameplayPrototype
                 Stamp(dx, dy, dirtSheet, dirt);
             if (water > 0 && water < 15 && _art.TryGetValue("Dual_GrassToWater_Overlay", out var waterSheet))
                 Stamp(dx, dy, waterSheet, water);
+            for (int n = 0; n < NewKinds.Length; n++)
+            {
+                var kind = NewKinds[n];
+                int mask = Mask(a, b, c, d, k => k == kind);
+                if (mask > 0 && mask < 15 && _art.TryGetValue("Dual_GrassTo" + kind + "_Overlay", out var sheet))
+                    Stamp(dx, dy, sheet, mask);
+            }
+        }
+
+        void StampFlats()
+        {
+            for (int i = 0; i < _flatList.Count; i++)
+            {
+                var (name, f, x, y) = _flatList[i];
+                if (!_art.TryGetValue(name, out var art) || art.pix == null)
+                {
+                    _missing++;
+                    if (_missingNames.Length < 80 && !_missingNames.Contains(name))
+                        _missingNames += (_missingNames.Length == 0 ? "" : ",") + name;
+                    continue;
+                }
+                int frame = Math.Max(1, art.frames) == 1 ? 0 : f % art.frames;
+                Stamp((int)Math.Round(x - art.pivX * art.fw), (int)Math.Round(y - (1f - art.pivY) * art.fh), art, frame);
+                _flats++;
+            }
         }
 
         void ScatterDecals()

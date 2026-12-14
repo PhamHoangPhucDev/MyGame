@@ -124,7 +124,8 @@ namespace GameplayPrototype
             new ItemDef { id = "mystery_pet_egg", displayName = "Mystery Pet Egg", kind = ItemKind.Consumable, stack = 99 },
             new ItemDef { id = "pet_egg_shard", displayName = "Pet Egg Shard", kind = ItemKind.Material, stack = 999 },
             new ItemDef { id = "teleport_scroll", displayName = "Phù dịch chuyển", kind = ItemKind.Consumable, stack = 99 },
-            new ItemDef { id = "teleport_scroll_vip", displayName = "Phù dịch chuyển VIP", kind = ItemKind.Consumable, stack = 1 }
+            new ItemDef { id = "teleport_scroll_vip", displayName = "Phù dịch chuyển VIP", kind = ItemKind.Consumable, stack = 1 },
+            new ItemDef { id = "dungeon_ticket", displayName = "Vé phó bản", kind = ItemKind.Consumable, stack = 99 }
         };
 
         public static readonly NpcDef[] Npcs =

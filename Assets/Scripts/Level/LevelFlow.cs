@@ -409,6 +409,7 @@ namespace GameplayPrototype
             CampMap.Hide();
             DungeonRun.Leave();
             DungeonHud.End();
+            DungeonTraps.Clear();
             ResolveRefs();
             if (playerHealth != null && playerHealth.IsDead)
                 playerHealth.ReviveFull();
@@ -454,6 +455,7 @@ namespace GameplayPrototype
             LockGameplay(true);
             DungeonRun.Leave();
             DungeonHud.End();
+            DungeonTraps.Clear();
             SetState(LevelState.MainMenu);
             ui?.ShowMainMenu();
             Pets.Appear();
@@ -539,6 +541,8 @@ namespace GameplayPrototype
             }
             if (DungeonRun.Active) DungeonHud.Begin(config);
             else DungeonHud.End();
+            if (DungeonRun.Active) DungeonTraps.Build(config);
+            else DungeonTraps.Clear();
 
             ui?.HideAllPopups();
             SetState(LevelState.Preparing);

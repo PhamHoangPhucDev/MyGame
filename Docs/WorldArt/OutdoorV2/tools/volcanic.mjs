@@ -34,8 +34,8 @@ function lineY(pts, x) {
   }
   return pts[pts.length - 1][1];
 }
-// Vertical stone bridges over the rivers: two cell columns wide (x0 = 16k, x1 = 16k + 24).
-const vBridge = (x, y, half) => { const x0 = Math.floor(x / 16) * 16; map.bridges.push({ x0, x1: x0 + 24, y0: y - half, y1: y + half, hor: false }); return x0 + 12; };
+// Vertical stone bridges over the rivers: centred on a cell seam, so the two cells under them (32 px) are walkable.
+const vBridge = (x, y, half) => { const x0 = Math.floor(x / 16) * 16 + 4; map.bridges.push({ x0, x1: x0 + 24, y0: y - half, y1: y + half, hor: false }); return x0 + 12; };
 const bS1 = vBridge(640, lineY(riverS, 652), 60), bS2 = vBridge(1700, lineY(riverS, 1712), 60);
 const bN1 = vBridge(1000, lineY(riverN, 1012), 60), bN2 = vBridge(2600, lineY(riverN, 2612), 60);
 const bC = vBridge(2820, 505, 50); // through the south of the caldera ring
@@ -173,13 +173,35 @@ for (const line of [riverN, riverS, channel])
       const px = ax + ((bx - ax) * t) / len, py = ay + ((by - ay) * t) / len, nx = -(by - ay) / len, ny = (bx - ax) / len;
       for (const side of [-1, 1]) {
         const x = Math.round(px + nx * side * 58), y = Math.round(py + ny * side * 58);
-        if (map.kind(x, y) === "grass" && !map.blockedNear(x, y, 6) && hash(x, y, S + 62) < 0.7) flats.push({ x, y, flat: "Scorch", s: String(Math.floor(hash(y, x, S + 63) * 3)) });
+        if (map.kind(x, y) === "grass" && !map.blockedNear(x, y, 6) && hash(x, y, S + 62) < 0.3) flats.push({ x, y, flat: "Scorch", s: String(Math.floor(hash(y, x, S + 63) * 3)) });
       }
       // bubbles and glints on the lava itself
       const r = hash(Math.round(px), Math.round(py), S + 64);
       if (r < 0.45 && offBridge(px, py)) life.push({ x: Math.round(px + (r - 0.22) * 60), y: Math.round(py), s: r < 0.22 ? "Lava_Bubble" : "Lava_Glint" });
     }
   }
+// Cooled crust rafts and bright swirls drifting on all the lava (baked flats, no tile grid).
+for (const f of scatter(map, {
+  step: 30, seed: S + 90, free: () => true,
+  pick: (x, y, h, k) => (k === "lava" && offBridge(x, y) && h < 0.62 ? String(h < 0.12 ? 0 : h < 0.2 ? 1 : h < 0.27 ? 2 : h < 0.46 ? 3 : 4) : null),
+})) flats.push({ ...f, flat: "Crust" });
+// The caldera: a ring of obsidian spikes and basalt pillars round the arena, embers off the rim, bubbles in the ring.
+for (let i = 0; i < 12; i++) {
+  const a = (i / 12) * Math.PI * 2 + 0.2;
+  const x = Math.round(cal.x + Math.cos(a) * 214), y = Math.round(cal.y + Math.sin(a) * 118);
+  if (Math.abs(x - bC) < 50 && y > cal.y) continue;
+  marksAt.push([i % 3 === 1 ? "Basalt_Pillar" : "Obsidian_Spike", x, y]);
+}
+for (let i = 0; i < 20; i++) {
+  const a = (i / 20) * Math.PI * 2, x = Math.round(cal.x + Math.cos(a) * 290), y = Math.round(cal.y + Math.sin(a) * 176);
+  if (Math.abs(x - bC) < 40 && y > cal.y) continue;
+  life.push({ x, y, s: i % 2 ? "Lava_Bubble" : "Lava_Glint" });
+  if (i % 3 === 0) life.push({ x: Math.round(cal.x + Math.cos(a) * 236), y: Math.round(cal.y + Math.sin(a) * 140), s: "Ember_Float" });
+}
+for (let i = 0; i < 14; i++) {
+  const a = hash(i, 1, S + 95) * Math.PI * 2, r = 0.35 + hash(i, 2, S + 95) * 0.5;
+  flats.push({ x: Math.round(cal.x + Math.cos(a) * 230 * r), y: Math.round(cal.y + Math.sin(a) * 125 * r), flat: "Scorch", s: String(i % 3) });
+}
 for (const [x, y, rx] of pools) life.push({ x, y, s: "Lava_Bubble" }, { x: x + Math.round(rx / 2), y: y - 6, s: "Lava_Glint" });
 // Embers rising off the banks and vents, salamanders on warm stones, smoke from the forge and vent.
 for (const p of scatter(map, {

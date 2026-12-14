@@ -1,106 +1,68 @@
 file,width,height,frames,frame_w,frame_h,pivot_xy_normalized,note
-Aquatic/Cliff/Cliff_Face.png,96,56,6,16,56,0,0,6 variants; rows 0-5 plateau; 6-8 grass lip; 52-55 shadow cast on grass; offset tiles 1-3px vertically to jag the rim
+Aquatic/Ground/Fill_Grass.png,64,16,4,16,16,0,0,4 variants, picked per cell
+Aquatic/Ground/Fill_Dark.png,64,16,4,16,16,0,0,4 variants, picked per cell
+Aquatic/Ground/Fill_Forest.png,64,16,4,16,16,0,0,4 variants, picked per cell
+Aquatic/Ground/Fill_Dirt.png,64,16,4,16,16,0,0,4 variants, picked per cell
+Aquatic/Ground/Fill_Sand.png,64,16,4,16,16,0,0,4 variants, picked per cell
+Aquatic/Ground/Fill_Ice.png,64,16,4,16,16,0,0,4 variants, picked per cell
+Aquatic/Ground/Fill_Shallow.png,64,16,4,16,16,0,0,4 variants, picked per cell
+Aquatic/Ground/Fill_Deep.png,64,16,4,16,16,0,0,4 variants, picked per cell
+Aquatic/Ground/Dual_GrassToDark.png,64,64,16,16,16,0,0,full tiles; index TL+2TR+4BL+8BR
+Aquatic/Ground/Dual_DarkToForest_Overlay.png,64,64,16,16,16,0,0,overlay
+Aquatic/Ground/Dual_GrassToDirt_Overlay.png,64,64,16,16,16,0,0,overlay
+Aquatic/Ground/Dual_GrassToSand_Overlay.png,64,64,16,16,16,0,0,overlay; beach
+Aquatic/Ground/Dual_GrassToIce_Overlay.png,64,64,16,16,16,0,0,overlay; wet tidal sand
+Aquatic/Ground/Dual_GrassToShallow_Overlay.png,64,64,16,16,16,0,0,overlay; foam lip + wet band on the beach side
+Aquatic/Ground/Dual_GrassToDeep_Overlay.png,64,64,16,16,16,0,0,overlay; drop-off
+Aquatic/Ground/TallGrass.png,60,9,6,10,9,0.5,0,salt meadow grass; 0-2 light sway, 3-5 dark sway
+Aquatic/Ground/Decals.png,40,4,10,4,4,0.5,0,baked specks
+Aquatic/Ground/Flats.png,256,16,16,16,16,0.5,0,baked flat decor
+Aquatic/Ground/Worn.png,96,20,3,32,20,0.5,0,baked trodden earth under camps
+Aquatic/Ground/Ripple.png,96,12,3,32,12,0.5,0,baked wet-sand ripples
+Aquatic/Ground/Coral.png,128,16,4,32,16,0.5,0,baked coral reefs in the shallows
+Aquatic/Cliff/Cliff_Face.png,96,56,6,16,56,0,0,6 variants; rows 0-5 plateau; 6-8 lip; 52-55 shadow cast on the ground
 Aquatic/Cliff/Vine_0.png,3,7,1,3,7,0,1,hang from the lip
 Aquatic/Cliff/Vine_1.png,3,11,1,3,11,0,1,hang from the lip
 Aquatic/Cliff/Vine_2.png,3,14,1,3,14,0,1,hang from the lip
 Aquatic/Cliff/Vine_3.png,3,17,1,3,17,0,1,hang from the lip
-Aquatic/Cliff/Waterfall.png,120,48,6,20,48,0.5,1,loop 12 fps; tile vertically for taller cliffs
-Aquatic/Cliff/Waterfall_Foam.png,112,6,4,28,6,0.5,0,loop 10 fps at the waterfall base
+Aquatic/Cliff/Waterfall.png,120,48,6,20,48,0.5,1,loop 12 fps; tile vertically
+Aquatic/Cliff/Waterfall_Foam.png,112,6,4,28,6,0.5,0,loop 10 fps
 Aquatic/Cliff/Cave_Mouth.png,40,36,1,40,36,0.5,0,sits on the cliff base
-Shared/Fire/Fire_Big.png,66,9,6,11,9,0.5,0,10 fps; pivot at fire base
-Shared/Fire/Fire_Small.png,42,7,6,7,7,0.5,0,10 fps; braziers and rest-point fires
-Shared/Fire/FireRing_Big.png,44,28,1,44,28,0.5,0.5,ground decal under Fire_Big
-Shared/Fire/FireRing_Small.png,28,18,1,28,18,0.5,0.5,
-Shared/Fire/Brazier.png,12,16,1,12,16,0.5,0,Fire_Small sits 14px above the pivot
-Shared/Fire/Glow_Warm.png,64,64,1,64,64,0.5,0.5,additive; flicker 0.85-1.0
-Shared/Fire/Glow_Violet.png,64,64,1,64,64,0.5,0.5,additive; sacred tree
-Shared/Particles/Px_White.png,1,1,1,1,1,0.5,0.5,tint per particle: sparks #ffd36a #ff9a3c #fff0b0; twinkle; motes #f4f2d0; dust
-Shared/Particles/Smoke.png,28,7,4,7,7,0.5,0.5,grow over 3s; alpha 0.35 to 0
-Shared/Particles/Leaf.png,8,1,4,2,1,0.5,0.5,fall 6-12px/s with sine sway
-Shared/Particles/Ripple.png,68,9,4,17,9,0.5,0.5,1.6s per ripple
-Shared/Particles/Firefly.png,3,3,1,3,3,0.5,0.5,additive; blink with sin
-Shared/Particles/Wind_Streak.png,32,9,1,32,9,0,0,moves 150;38 px/s; alpha max 0.22
-Shared/Particles/Mist_Blob.png,64,40,1,64,40,0.5,0.5,scale x3-5; alpha 0.16
-Shared/Particles/Cloud_Shadow.png,64,40,1,64,40,0.5,0.5,scale x3-5; alpha 0.14; drift 9;3 px/s
-Shared/Portal/Portal_Frame.png,44,46,1,44,46,0.5,0,colliders on both pillars
-Shared/Portal/Portal_Swirl.png,144,30,6,24,30,0.5,0.5,additive; 8 fps; centre 22px above the frame pivot
-Shared/Props/Chest_Closed.png,16,14,1,16,14,0.5,0,
-Shared/Props/Chest_Open.png,16,14,1,16,14,0.5,0,
-Shared/Props/Bench.png,32,20,1,32,20,0.5,0,
-Shared/Props/Signpost.png,24,30,1,24,30,0.5,0,
-Shared/Props/Barrel.png,14,18,1,14,18,0.5,0,
-Shared/Props/Crate.png,16,14,1,16,14,0.5,0,
-Shared/Props/Crate_Herbs.png,20,16,1,20,16,0.5,0,
-Shared/Props/Sacks.png,24,18,1,24,18,0.5,0,
-Shared/Props/Hay.png,24,18,1,24,18,0.5,0,
-Shared/Props/Log_Fallen.png,42,16,1,42,16,0.5,0,sprout on top; collider 36x8
-Shared/Props/Log_Seat.png,22,8,1,22,8,0.5,0,
-Shared/Props/Boulder_M.png,20,13,1,20,13,0.5,0,
-Shared/Props/Boulder_S.png,14,10,1,14,10,0.5,0,
-Shared/Props/Boulder_L.png,26,15,1,26,15,0.5,0,
-Shared/Bridge/Bridge_Deck_H.png,16,19,1,16,19,0,0,tile horizontally across the water
-Shared/Bridge/Bridge_Rail_H.png,16,5,1,16,5,0,0,top edge of the deck; posts every 16px
-Shared/Bridge/Bridge_Deck_V.png,19,16,1,19,16,0,0,
-Shared/Bridge/Stepping_Stone.png,13,10,1,13,10,0.5,0.5,
-Shared/Nodes/Wood_Full.png,26,18,1,26,18,0.5,0,gatherable
-Shared/Nodes/Wood_Depleted.png,26,18,1,26,18,0.5,0,shown while respawning
-Shared/Nodes/Hide_Full.png,26,22,1,26,22,0.5,0,gatherable
-Shared/Nodes/Hide_Depleted.png,26,22,1,26,22,0.5,0,shown while respawning
-Shared/Nodes/Herb_Full.png,14,14,1,14,14,0.5,0,gatherable
-Shared/Nodes/Herb_Depleted.png,10,6,1,10,6,0.5,0,shown while respawning
-Shared/Nodes/Mushroom_Full.png,16,14,1,16,14,0.5,0,gatherable
-Shared/Nodes/Mushroom_Depleted.png,10,6,1,10,6,0.5,0,shown while respawning
-Shared/Nodes/Sap_Full.png,18,30,1,18,30,0.5,0,gatherable
-Shared/Nodes/Sap_Depleted.png,18,30,1,18,30,0.5,0,shown while respawning
-Shared/Nodes/SpiritFlower_Full.png,14,16,1,14,16,0.5,0,gatherable
-Shared/Nodes/SpiritFlower_Depleted.png,10,6,1,10,6,0.5,0,shown while respawning
-Shared/Nodes/Stone_Full.png,16,24,1,16,24,0.5,0,gatherable
-Shared/Nodes/Stone_Depleted.png,14,6,1,14,6,0.5,0,shown while respawning
-Shared/Nodes/IronOre_Full.png,20,15,1,20,15,0.5,0,gatherable
-Shared/Nodes/IronOre_Depleted.png,14,6,1,14,6,0.5,0,shown while respawning
-Shared/Nodes/IronScrap_Full.png,24,15,1,24,15,0.5,0,gatherable
-Shared/Nodes/IronScrap_Depleted.png,24,15,1,24,15,0.5,0,shown while respawning
-Shared/Nodes/Spoils_Full.png,26,18,1,26,18,0.5,0,gatherable
-Shared/Nodes/Spoils_Depleted.png,26,18,1,26,18,0.5,0,shown while respawning
-Aquatic/Ground/Fill_Grass.png,64,16,4,16,16,0,0,4 seamless fill variants
-Aquatic/Ground/Fill_Dark.png,64,16,4,16,16,0,0,4 seamless fill variants
-Aquatic/Ground/Fill_Forest.png,64,16,4,16,16,0,0,4 seamless fill variants
-Aquatic/Ground/Fill_Dirt.png,64,16,4,16,16,0,0,4 seamless fill variants
-Aquatic/Ground/Fill_Water.png,64,16,4,16,16,0,0,4 seamless fill variants
-Aquatic/Ground/Fill_Pave.png,64,16,4,16,16,0,0,4 seamless fill variants
-Aquatic/Ground/Dual_GrassToDark.png,64,64,16,16,16,0,0,dual-grid; index = TL + 2*TR + 4*BL + 8*BR (1 = dark); laid out 4 per row
-Aquatic/Ground/Dual_DarkToForest.png,64,64,16,16,16,0,0,dual-grid; index = TL + 2*TR + 4*BL + 8*BR (1 = forest); laid out 4 per row
-Aquatic/Ground/Dual_GrassToDirt.png,64,64,16,16,16,0,0,dual-grid; index = TL + 2*TR + 4*BL + 8*BR (1 = dirt); laid out 4 per row
-Aquatic/Ground/Dual_GrassToWater.png,64,64,16,16,16,0,0,dual-grid; index = TL + 2*TR + 4*BL + 8*BR (1 = water); laid out 4 per row
-Aquatic/Ground/Dual_DirtToPave.png,64,64,16,16,16,0,0,dual-grid; index = TL + 2*TR + 4*BL + 8*BR (1 = pave); laid out 4 per row
-Aquatic/Ground/TallGrass.png,30,18,6,10,9,0.5,0,row 0 light / row 1 dark; frames lean L; up; R; drive with a wind wave
-Aquatic/Ground/Decals.png,40,4,10,4,4,0.5,0,0-2 grass tufts; 3-6 flowers (cluster 4-9); 7 mushroom; 8 pebble; 9 bone
-Aquatic/Ground/Deco_0.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Aquatic/Ground/Deco_1.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Aquatic/Ground/Deco_2.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Aquatic/Ground/Deco_3.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Aquatic/Ground/Deco_4.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Aquatic/Ground/Deco_5.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Aquatic/Ground/Deco_6.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Aquatic/Ground/Deco_7.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Aquatic/Ground/Deco_8.png,16,16,1,16,16,0.5,0,village deco recoloured for Camp
-Aquatic/Trees/Tree_Teal_Canopy.png,80,72,1,80,72,0.5,0.028,sways <=0.55px; fades to 42% when the hero stands behind
-Aquatic/Trees/Tree_Teal_Trunk.png,80,72,1,80,72,0.5,0.028,static; collider r7 at the base
-Aquatic/Trees/Tree_Leaf_Canopy.png,80,72,1,80,72,0.5,0.028,sways <=0.55px; fades to 42% when the hero stands behind
-Aquatic/Trees/Tree_Leaf_Trunk.png,80,72,1,80,72,0.5,0.028,static; collider r7 at the base
-Aquatic/Trees/Tree_TealDark_Canopy.png,80,72,1,80,72,0.5,0.028,sways <=0.55px; fades to 42% when the hero stands behind
-Aquatic/Trees/Tree_TealDark_Trunk.png,80,72,1,80,72,0.5,0.028,static; collider r7 at the base
-Aquatic/Trees/Tree_LeafDark_Canopy.png,80,72,1,80,72,0.5,0.028,sways <=0.55px; fades to 42% when the hero stands behind
-Aquatic/Trees/Tree_LeafDark_Trunk.png,80,72,1,80,72,0.5,0.028,static; collider r7 at the base
-Aquatic/Trees/Tree_TealCool_Canopy.png,80,72,1,80,72,0.5,0.028,sways <=0.55px; fades to 42% when the hero stands behind
-Aquatic/Trees/Tree_TealCool_Trunk.png,80,72,1,80,72,0.5,0.028,static; collider r7 at the base
-Aquatic/Trees/Tree_Shadow.png,52,18,1,52,18,0.5,0.55,
-Aquatic/Trees/Bush_Teal.png,36,26,1,36,26,0.5,0,top part sways 0.35px; bottom 8 rows static
-Aquatic/Trees/Bush_Leaf.png,36,26,1,36,26,0.5,0,top part sways 0.35px; bottom 8 rows static
-Aquatic/Trees/Bush_Dark.png,36,26,1,36,26,0.5,0,top part sways 0.35px; bottom 8 rows static
-Aquatic/Trees/Stump.png,24,18,1,24,18,0.5,0,
-Aquatic/Ground/Dual_GrassToDark_Overlay.png,64,64,16,16,16,0,0,same as Dual_GrassToDark but side A transparent: use for layers painted over another layer
-Aquatic/Ground/Dual_DarkToForest_Overlay.png,64,64,16,16,16,0,0,same as Dual_DarkToForest but side A transparent: use for layers painted over another layer
-Aquatic/Ground/Dual_GrassToDirt_Overlay.png,64,64,16,16,16,0,0,same as Dual_GrassToDirt but side A transparent: use for layers painted over another layer
-Aquatic/Ground/Dual_GrassToWater_Overlay.png,64,64,16,16,16,0,0,same as Dual_GrassToWater but side A transparent: use for layers painted over another layer
-Aquatic/Ground/Dual_DirtToPave_Overlay.png,64,64,16,16,16,0,0,same as Dual_DirtToPave but side A transparent: use for layers painted over another layer
+Aquatic/Trees/Tree_Seapine_Trunk.png,80,72,1,80,72,0.5,0.028,trunk; canopy shares the frame
+Aquatic/Trees/Tree_Seapine_Canopy.png,80,72,1,80,72,0.5,0.028,sways, fades near the hero
+Aquatic/Trees/Tree_Pandanus_Trunk.png,80,72,1,80,72,0.5,0.028,trunk; canopy shares the frame
+Aquatic/Trees/Tree_Pandanus_Canopy.png,80,72,1,80,72,0.5,0.028,sways, fades near the hero
+Aquatic/Trees/Tree_Mangrove_Trunk.png,80,72,1,80,72,0.5,0.028,trunk; canopy shares the frame
+Aquatic/Trees/Tree_Mangrove_Canopy.png,80,72,1,80,72,0.5,0.028,sways, fades near the hero
+Aquatic/Trees/Tree_TealDark_Canopy.png,80,72,1,80,72,0.5,0.028,canopy secret cover
+Aquatic/Trees/Tree_Shadow.png,52,18,1,52,18,0.5,0.55,soft shadow
+Aquatic/Trees/Bush_Seagrape.png,36,26,1,36,26,0.5,0,sways
+Aquatic/Trees/Bush_Hibiscus.png,36,26,1,36,26,0.5,0,sways
+Aquatic/Trees/Bush_Beachgrass.png,36,26,1,36,26,0.5,0,sways
+Aquatic/Trees/Bush_Leaf.png,36,26,1,36,26,0.5,0,bush secret cover
+Aquatic/Props/Rock_Sea_L.png,32,22,1,32,22,0.5,0,
+Aquatic/Props/Rock_Sea_M.png,24,17,1,24,17,0.5,0,
+Aquatic/Props/Driftwood.png,40,14,1,40,14,0.5,0,
+Aquatic/Props/Coral_Spire.png,26,30,1,26,30,0.5,0,
+Aquatic/Props/Rock_Cracked.png,48,40,1,48,40,0.5,0,crack secret cover
+Aquatic/Props/Rock_Rubble.png,48,18,1,48,18,0.5,0,opened crack
+Aquatic/Props/Sparkle.png,7,7,1,7,7,0.5,0.5,secret hint
+Aquatic/Props/Portal_Frame.png,44,46,1,44,46,0.5,0,
+Aquatic/Props/Portal_Swirl.png,144,30,6,24,30,0.5,0.5,loop 10 fps
+Aquatic/Props/Signpost.png,24,30,1,24,30,0.5,0,
+Aquatic/Props/Chest_Closed.png,16,14,1,16,14,0.5,0,
+Aquatic/Props/Chest_Open.png,16,14,1,16,14,0.5,0,
+Aquatic/Props/Bridge_Deck_H.png,16,24,1,16,24,0,0,wooden boardwalk; tile every 16 px
+Aquatic/Props/Bridge_Rail_H.png,16,8,1,16,8,0,0,tile every 16 px
+Aquatic/Props/Bridge_Deck_V.png,32,16,1,32,16,0.5,0,wooden boardwalk; tile every 16 px, centred
+Aquatic/Props/Px_White.png,1,1,1,1,1,0.5,0.5,particles
+Aquatic/Props/Butterfly.png,40,10,4,10,10,0.5,0,loop 8 fps
+Aquatic/Props/Crab.png,56,10,4,14,10,0.5,0,loop 5 fps
+Aquatic/Props/Seagull.png,64,12,4,16,12,0.5,0,loop 3 fps
+Aquatic/Props/Fish_Jump.png,108,14,6,18,14,0.5,0.5,loop 6 fps
+Aquatic/Props/Water_Glint.png,48,5,4,12,5,0.5,0.5,loop 5 fps
+Aquatic/Landmarks/Shipwreck.png,140,80,1,140,80,0.5,0,
+Aquatic/Landmarks/Lighthouse.png,64,120,1,64,120,0.5,0,
+Aquatic/Landmarks/Tide_Shrine.png,80,72,1,80,72,0.5,0,
+Aquatic/Landmarks/Whale_Bones.png,120,60,1,120,60,0.5,0,
+Aquatic/Landmarks/Coral_Arch.png,76,60,1,76,60,0.5,0,

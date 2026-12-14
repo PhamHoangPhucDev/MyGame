@@ -39,6 +39,7 @@ namespace GameplayPrototype
             ("Tropical", "trop_", true),
             ("Frozen", "frost_", true),
             ("Volcanic", "volc_", true),
+            ("Aquatic", "aqua_", false),
         };
 
         // The boss and its gear stay as they were before v2.

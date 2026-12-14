@@ -691,13 +691,20 @@ namespace GameplayPrototype
                 _kind[cy * NX + cx] = (byte)k;
             }
             // Zones paint over the noise base in list order; paths and clears stay on walkable zones only.
+            // The road test is the same for every zone that covers a cell, so it is worked out once per cell.
+            var onRoad = new sbyte[NX * NY];
             for (int z = 0; z < _zones.Count; z++)
             for (int cy = 0; cy < NY; cy++)
             for (int cx = 0; cx < NX; cx++)
             {
                 if (!InZone(_zones[z], cx * 16 + 8, cy * 16 + 8)) continue;
                 var k = _zones[z].kind;
-                if (!Blocks(k) && k != Kind.Water && k != Kind.Cliff && k != Kind.Plateau && Any(cx, cy, DirtAt)) k = Kind.Dirt;
+                if (!Blocks(k) && k != Kind.Water && k != Kind.Cliff && k != Kind.Plateau)
+                {
+                    int ci = cy * NX + cx;
+                    if (onRoad[ci] == 0) onRoad[ci] = (sbyte)(Any(cx, cy, DirtAt) ? 1 : -1);
+                    if (onRoad[ci] > 0) k = Kind.Dirt;
+                }
                 _kind[cy * NX + cx] = (byte)k;
             }
             for (int i = 0; i < _kind.Length; i++)

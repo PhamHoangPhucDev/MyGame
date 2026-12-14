@@ -82,6 +82,10 @@ namespace GameplayPrototype
         /// <summary>Id of the outdoor map on screen, or empty.</summary>
         public static string LiveId => _live != null ? _live._def.id : "";
 
+        /// <summary>Việc 4: the training cave map; its mobs match the hero level.</summary>
+        bool IsCave => _def.id == CaveRun.MapId;
+        static int CaveLevel() => Mathf.Max(1, WorldSave.Level);
+
         /// <summary>World point of the live map's gate (where the hero lands on entry). Zero when no map is up.</summary>
         public static Vector2 LivePortal => _live == null ? Vector2.zero : new Vector2(_live._portal.x / Ppu, -_live._portal.y / Ppu);
 
@@ -143,6 +147,7 @@ namespace GameplayPrototype
         {
             if (_live != null)
             {
+                if (_live._def.id == CaveRun.MapId) CaveRun.End(false);
                 Destroy(_live.gameObject);
                 _live = null;
             }
@@ -606,6 +611,7 @@ namespace GameplayPrototype
                 if (m.name.IndexOf("Archer", StringComparison.Ordinal) >= 0)
                     _live.Place("Archer_Platform", m.x, m.y + 30f, -1);
                 var pos = new Vector2(m.x / Ppu, -m.y / Ppu);
+                if (_live.IsCave) m.lv = CaveLevel();
                 var go = spawner.SpawnCampMob(m.name, pos, m.lv, m.boss, m.leash);
                 if (go == null) continue;
                 _live.HookFoe(go, m);
@@ -673,16 +679,18 @@ namespace GameplayPrototype
             var sr = go.GetComponent<SpriteRenderer>();
             if (sr != null && tint != Color.white) sr.color = tint;
             if (mob.boss && ExploreRegion.Live != null) health.Died += _ => { if (ExploreRegion.Live != null) ExploreRegion.Live.BossDefeated(); };
-            if (mob.boss) health.Died += _ => GemDrops.FieldBoss(UnityEngine.Random.value, UnityEngine.Random.Range(0, 3));
-            int exp = mob.boss ? 25 : 6 + mob.lv * 2;
+            bool cave = IsCave;
+            if (mob.boss && !cave) health.Died += _ => GemDrops.FieldBoss(UnityEngine.Random.value, UnityEngine.Random.Range(0, 3));
+            int exp = (mob.boss ? 25 : 6 + mob.lv * 2) * (cave ? CaveRun.ExpMul : 1);
             health.Died += _ =>
             {
                 if (!_training) return;
                 WorldSave.AddExp(exp);
-                ScrollDrops.OnMobKilled(mob.boss);
-                if (mob.boss) EntryRules.OnFieldBoss();
+                // Việc 4: the training cave gives double exp, no drops, and brings mobs back in 15 s.
+                if (!cave) ScrollDrops.OnMobKilled(mob.boss);
+                if (mob.boss && !cave) EntryRules.OnFieldBoss();
                 _return.Add(mob);
-                _returnAt.Add(Time.time + (mob.boss ? 600f : 45f));
+                _returnAt.Add(Time.time + (cave ? CaveRun.Respawn : mob.boss ? 600f : 45f));
             };
         }
 
@@ -762,6 +770,7 @@ namespace GameplayPrototype
                 var mob = _return[i];
                 var pos = new Vector2(mob.x / Ppu, -mob.y / Ppu);
                 if (Vector2.Distance(hero.transform.position, pos) < 12f) continue;
+                if (IsCave) mob.lv = CaveLevel();
                 var go = spawner.SpawnCampMob(mob.name, pos, mob.lv, mob.boss, mob.leash);
                 if (go == null) continue;
                 HookFoe(go, mob);

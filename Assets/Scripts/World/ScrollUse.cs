@@ -4,7 +4,7 @@ namespace GameplayPrototype
 {
     /// <summary>Using a teleport scroll (Việc 3): opens the travel board in scroll mode, then pays one scroll (VIP: free)
     /// and flies to the village, a map gate, or back to the named last spot. Closing the board costs nothing.
-    /// Not in a dungeon and not while the revive dialog is up.</summary>
+    /// Not in a dungeon, not in the training cave and not while the revive dialog is up.</summary>
     public static class ScrollUse
     {
         public const string Village = "Village", Back = "Back";
@@ -18,7 +18,7 @@ namespace GameplayPrototype
 
         static GameObject Hero() => GameObject.FindGameObjectWithTag("Player");
 
-        static bool Blocked() => DungeonRun.Active || ReviveDialog.IsOpen;
+        static bool Blocked() => DungeonRun.Active || CaveRun.Active || ReviveDialog.IsOpen;
 
         public static bool TryOpen()
         {

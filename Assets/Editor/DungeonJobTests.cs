@@ -42,6 +42,8 @@ namespace GameplayPrototype
                 ScaleFormula();
                 RecLevels();
                 TicketIconLoads();
+                CaveClock();
+                CaveLayoutDense();
             }
             catch (Exception e) { return "FAIL " + e.Message; }
             finally
@@ -142,6 +144,29 @@ namespace GameplayPrototype
             for (int d = 0; d < 3; d++)
                 for (int s = 1; s <= 5; s++)
                     Check(DungeonCatalog.StageAt(d, s).level == want[d][s - 1], "rec level d" + d + " s" + s + " = " + DungeonCatalog.StageAt(d, s).level);
+        }
+
+        static void CaveClock()
+        {
+            Check(CaveRun.Seconds == 1800f, "cave 30 min");
+            Check(CaveRun.ClockOf(1800f) == "30:00", "clock 1800 = " + CaveRun.ClockOf(1800f));
+            Check(CaveRun.ClockOf(61f) == "01:01", "clock 61 = " + CaveRun.ClockOf(61f));
+            Check(CaveRun.ClockOf(0.4f) == "00:01", "clock rounds up = " + CaveRun.ClockOf(0.4f));
+            Check(EntryRules.Daily(EntryRules.CaveId) == 2, "cave 2 a day");
+        }
+
+        static void CaveLayoutDense()
+        {
+            string volc = Resources.Load<TextAsset>("World/OutdoorMaps/Volcanic_Layout")?.text ?? "";
+            string cave = Resources.Load<TextAsset>("World/OutdoorMaps/Cave_Layout")?.text ?? "";
+            const string entry = "\"mob\"\\s*:\\s*\"[^\"]+\",\\s*\"sheet\"";
+            int a = System.Text.RegularExpressions.Regex.Matches(volc, entry).Count;
+            int b = System.Text.RegularExpressions.Regex.Matches(cave, entry).Count;
+            Check(a > 0 && b == 2 * a, "cave mobs " + b + " want " + (2 * a));
+            Check(!cave.Contains("\"boss\": true") && !cave.Contains("\"boss\": {"), "cave has no boss");
+            Check(System.Text.RegularExpressions.Regex.Matches(cave, "\"mob\"").Count == b, "cave: only mob entries");
+            Check(OutdoorMaps.Find("Cave").layoutRes == "World/OutdoorMaps/Cave_Layout", "cave layout");
+            Check(OutdoorMaps.Find("Cave").manifestRes == "World/OutdoorMaps/Volcanic_ArtKit_Manifest", "cave art = volcanic");
         }
 
         static void TicketIconLoads()

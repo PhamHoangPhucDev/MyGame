@@ -8,12 +8,12 @@ Kim cương đã có (Việc 2) nhưng chưa có chỗ tiêu ngoài hồi sinh. 
 ## Mục tiêu
 - Cửa hàng kim cương mở bằng cách bấm ô kim cương trên HUD (có dấu "+").
 - Tab VẬT PHẨM bán Phù dịch chuyển (gói x10 giá 3 💎) và Phù dịch chuyển VIP (799 💎, dùng mãi); tab NẠP hiện gói nhưng khóa "SẮP CÓ".
-- Phù dịch chuyển: vật phẩm trong túi, dùng từ túi (nút DÙNG) hoặc nút nhanh trên HUD; mở bảng chọn LÀNG / 6 cổng map / QUAY LẠI chỗ cũ có tên.
+- Phù dịch chuyển: nằm trong túi đồ (kho đồ), bấm phù rồi bấm SỬ DỤNG để mở bảng bay; mở bảng chọn LÀNG / 6 cổng map / QUAY LẠI chỗ cũ có tên.
 
 ## Không làm (để sau)
 - Thanh toán thật (SDK cửa hàng, kiểm hoá đơn).
 - Món +1 lượt vào phó bản (Việc 4); gói vàng; vật phẩm kim cương khác.
-- Nút DÙNG cho vật phẩm khác trong túi (bình máu, trứng pet).
+- Nút SỬ DỤNG cho vật phẩm khác trong túi (bình máu, trứng pet).
 
 ## Phản mục tiêu
 - Không trừ kim cương hay phù khi hành động không xảy ra (thiếu tiền, đóng bảng, map khóa, đang ở phó bản).
@@ -38,13 +38,12 @@ Kim cương đã có (Việc 2) nhưng chưa có chỗ tiêu ngoài hồi sinh. 
 
 **Phù dịch chuyển VIP** (thêm theo yêu cầu, kiểu A "dùng mãi"):
 - Dòng thứ hai trong VẬT PHẨM: icon VIP (bản vàng của icon phù), "PHÙ DỊCH CHUYỂN VIP", mô tả "BAY KHÔNG GIỚI HẠN, DÙNG MÃI", giá 💎799, nút MUA. Thiếu kim cương: xám "THIẾU KIM CƯƠNG". Đã mua: nút xám "ĐÃ SỞ HỮU".
-- Mua một lần, lưu cờ trong save (`gw.v1.scroll.vip`); không phải vật phẩm trong túi.
-- Khi có VIP: nút phù HUD luôn hiện, số thay bằng "∞"; mọi lần bay (LÀNG, cổng, QUAY LẠI) không trừ phù thường. Bảng bay giống hệt phù thường. Phù thường vẫn mua được và vẫn nằm trong túi.
+- Mua một lần, lưu cờ trong save (`gw.v1.scroll.vip`); nằm trong túi đồ như một ô riêng "PHÙ DỊCH CHUYỂN VIP" số lượng "∞", có nút SỬ DỤNG.
+- Khi có VIP: mọi lần bay (LÀNG, cổng, QUAY LẠI) không trừ phù thường. Bảng bay giống hệt phù thường. Phù thường vẫn mua được và vẫn nằm trong túi.
 - Các luật khác giữ như phù thường (không dùng trong phó bản / khi hộp hồi sinh mở; map khóa xám).
 
 **Phù dịch chuyển** (`teleport_scroll`, ItemKind.Consumable, stack 99, không bán cho Mira):
-- Túi đồ: chọn phù có nút DÙNG.
-- HUD: khi có ≥1 phù, hiện nút phù nhỏ kèm số cạnh minimap; 0 phù thì ẩn.
+- Dùng từ túi đồ (theo yêu cầu): mở túi, bấm ô phù, bấm SỬ DỤNG. Không có nút phù riêng trên HUD.
 - Dùng → bảng cùng kiểu hộp NPC Map: dòng trên "QUAY LẠI: <NƠI>" rồi LÀNG + 6 cổng map (Camp, Tropical, Frozen, Volcanic, Aquatic, Sky). Map khóa: xám + lý do (như NPC Map). Nút ĐÓNG.
 - Chọn một đích → trừ 1 phù → bay. LÀNG: đứng cạnh NPC Map. Cổng map: như NPC Map (tới cổng). QUAY LẠI: về đúng map và toạ độ đã lưu.
 - Chỗ cũ = nơi hero đứng ngay trước lần bay bằng phù gần nhất, chỉ lưu khi đang ở làng hoặc map ngoài. Tên: map + bãi train gần nhất trong 12 ô ("TROPICAL – BÃI DRYAD"), gần cổng (≤6 ô) thì "TROPICAL – CỔNG", trong làng "LÀNG". Lưu trong save. Chưa có chỗ cũ: dòng xám "QUAY LẠI: CHƯA CÓ". Map của chỗ cũ bị khóa lại: xám.
@@ -59,4 +58,4 @@ Kim cương đã có (Việc 2) nhưng chưa có chỗ tiêu ngoài hồi sinh. 
 
 ## Để người làm quyết
 - Dùng lại `TravelDialog` (thêm chế độ phù) hay bảng riêng cùng kiểu.
-- Vị trí chính xác nút phù HUD và dấu "+".
+- Vị trí chính xác dấu "+" trên ô kim cương và nút SỬ DỤNG trong túi.

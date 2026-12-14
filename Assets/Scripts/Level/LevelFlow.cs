@@ -742,6 +742,7 @@ namespace GameplayPrototype
             {
                 DungeonRecords.Save(DungeonRun.Dungeon, DungeonRun.Stage, score, stars, _runTimer);
                 DungeonCatalog.Grant(DungeonRun.Dungeon, DungeonRun.Stage);
+                GemDrops.Give(GemDrops.DungeonClearReward(DungeonRun.Stage, DungeonProgress.StageCleared(DungeonRun.Dungeon, DungeonRun.Stage)));
                 DungeonRun.NoteClear();
             }
             else

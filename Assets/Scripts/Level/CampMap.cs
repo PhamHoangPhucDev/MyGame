@@ -669,6 +669,7 @@ namespace GameplayPrototype
             var sr = go.GetComponent<SpriteRenderer>();
             if (sr != null && tint != Color.white) sr.color = tint;
             if (mob.boss && ExploreRegion.Live != null) health.Died += _ => { if (ExploreRegion.Live != null) ExploreRegion.Live.BossDefeated(); };
+            if (mob.boss) health.Died += _ => GemDrops.FieldBoss(UnityEngine.Random.value, UnityEngine.Random.Range(0, 3));
             int exp = mob.boss ? 25 : 6 + mob.lv * 2;
             health.Died += _ =>
             {

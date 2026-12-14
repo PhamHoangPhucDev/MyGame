@@ -22,6 +22,8 @@ namespace GameplayPrototype
                 StarterOnlyOnce();
                 ResetRunResetsPrice();
                 GemIconExists();
+                FieldBossRollTenPercent();
+                DungeonClearReward();
             }
             finally
             {
@@ -94,6 +96,23 @@ namespace GameplayPrototype
             var s = Resources.Load<Sprite>("UI/Gems/UI_Icon_Gem");
             Check(s != null, "gem icon");
             Check(s.texture.width == 16 && s.texture.height == 16, "gem icon 16x16");
+        }
+
+        static void FieldBossRollTenPercent()
+        {
+            Check(GemDrops.FieldBossRoll(0.05f, 0) == 1, "roll 0.05,0 -> 1");
+            Check(GemDrops.FieldBossRoll(0.05f, 2) == 3, "roll 0.05,2 -> 3");
+            Check(GemDrops.FieldBossRoll(0.10f, 0) == 0, "roll 0.10 -> 0");
+            Check(GemDrops.FieldBossRoll(0.9f, 1) == 0, "roll 0.9 -> 0");
+            SetGems(0);
+            Check(GemDrops.FieldBoss(0.01f, 1) == 2 && Gems.Count == 2, "field boss adds");
+        }
+
+        static void DungeonClearReward()
+        {
+            Check(GemDrops.DungeonClearReward(5, false) == 5, "first stage 5 clear -> 5");
+            Check(GemDrops.DungeonClearReward(5, true) == 0, "repeat clear -> 0");
+            Check(GemDrops.DungeonClearReward(3, false) == 0, "stage 3 -> 0");
         }
 
         static void Check(bool ok, string name)

@@ -20,7 +20,15 @@ namespace GameplayPrototype
         const float Ppu = 16f;
         OutdoorMapDef _def;
 
-        enum Kind : byte { Grass, Dark, Forest, Dirt, Water, Plateau, Cliff }
+        // New kinds are appended so the old byte values keep their meaning.
+        enum Kind : byte { Grass, Dark, Forest, Dirt, Water, Plateau, Cliff, Sand, Shallow, Deep, Lava, Ice, Void }
+
+        struct Zone { public Kind kind; public int shape; public Ell e; public List<Vector2> pts; public float w; }
+        readonly List<Zone> _zones = new List<Zone>();
+        bool _cliff = true;
+        bool _border;
+        int _flats;
+        string _json;
 
         struct Ell { public double x, y, rx, ry; public bool isl; }
         struct Path { public List<Vector2> pts; public float w; }
@@ -71,7 +79,7 @@ namespace GameplayPrototype
             map._def = def;
             map.Build(true);
             // The cliff face is art only: one edge along its foot keeps the hero on the ground.
-            root.AddComponent<EdgeCollider2D>().points = CliffPoints(map._base, map.W);
+            if (map._cliff) root.AddComponent<EdgeCollider2D>().points = CliffPoints(map._base, map.W);
             _live = map;
             if (def.id == "Camp") HideOldCamp();
             if (!string.IsNullOrEmpty(def.regionId))
@@ -188,8 +196,10 @@ namespace GameplayPrototype
                     : k == Kind.Forest ? forest
                     : k == Kind.Dirt ? dirt
                     : k == Kind.Water ? water
-                    : k == Kind.Cliff ? cliff : plateau;
-                blocked[i] = k == Kind.Water || k == Kind.Cliff || k == Kind.Plateau;
+                    : k == Kind.Cliff ? cliff
+                    : k == Kind.Plateau ? plateau
+                    : Mean("Fill_" + k, NewKindFallback(k));
+                blocked[i] = k == Kind.Water || k == Kind.Cliff || k == Kind.Plateau || Blocks(k);
             }
             for (int b = 0; b < _bridges.Count; b++)
             {
@@ -201,6 +211,57 @@ namespace GameplayPrototype
                     blocked[cy * NX + cx] = false;
                 }
             }
+        }
+
+        static Color32 NewKindFallback(Kind k)
+        {
+            int rgb = k == Kind.Sand ? 0xE0C890 : k == Kind.Shallow ? 0x5AA8C8 : k == Kind.Deep ? 0x2A5A8A
+                : k == Kind.Lava ? 0xC8582A : k == Kind.Ice ? 0xC8E0F0 : 0x1A1A22;
+            return new Color32((byte)(rgb >> 16), (byte)(rgb >> 8 & 255), (byte)(rgb & 255), 255);
+        }
+
+        public struct MapStats
+        {
+            public int nx, ny, objects, flats, missing;
+            public long ms;
+            public string[] kinds;
+            public bool[] blocked;
+            public List<Rect> blockers;
+            public float open;
+        }
+
+        /// <summary>Edit-mode check: builds a map off screen (layoutJson null = its own layout file). Refused while a map is live.</summary>
+        public static bool BakeStats(string mapId, string layoutJson, out MapStats stats)
+        {
+            stats = default;
+            var def = OutdoorMaps.Find(mapId);
+            if (_live != null || string.IsNullOrEmpty(def.id)) return false;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var root = new GameObject("CampMapStats");
+            var map = root.AddComponent<CampMap>();
+            map._def = def;
+            map._json = layoutJson;
+            map.Build(false);
+            stats.ms = clock.ElapsedMilliseconds;
+            stats.nx = map.NX;
+            stats.ny = map.NY;
+            stats.objects = root.GetComponentsInChildren<Transform>(true).Length - 1;
+            stats.flats = map._flats;
+            stats.missing = map._missing;
+            stats.kinds = new string[map._kind.Length];
+            for (int i = 0; i < stats.kinds.Length; i++) stats.kinds[i] = ((Kind)map._kind[i]).ToString();
+            map.MinimapCells(out _, out stats.blocked);
+            int open = 0;
+            for (int i = 0; i < stats.blocked.Length; i++) if (!stats.blocked[i]) open++;
+            stats.open = stats.blocked.Length == 0 ? 0f : open / (float)stats.blocked.Length;
+            stats.blockers = new List<Rect>();
+            var host = root.transform.Find("Blockers");
+            if (host != null)
+                foreach (var box in host.GetComponents<BoxCollider2D>())
+                    stats.blockers.Add(new Rect(box.offset - box.size / 2f, box.size));
+            DestroyImmediate(root);
+            ClearOwned(true);
+            return true;
         }
 
         Color32 Mean(string name, Color32 fallback)
@@ -288,11 +349,12 @@ namespace GameplayPrototype
         {
             var clock = System.Diagnostics.Stopwatch.StartNew();
             if (string.IsNullOrEmpty(_def.id)) _def = OutdoorMaps.Find("Camp");
-            string layout = Resources.Load<TextAsset>(_def.layoutRes)?.text ?? "";
+            string layout = _json ?? Resources.Load<TextAsset>(_def.layoutRes)?.text ?? "";
             ReadSize(layout);
             LoadArt();
             Parse(layout);
             BakeGround();
+            BuildBlockers();
             PlaceProps();
             PlaceExtras();
             if (live) Debug.Log("CampMap " + Report() + " ms=" + clock.ElapsedMilliseconds);
@@ -412,6 +474,13 @@ namespace GameplayPrototype
                     if (js.Next() == ',') js.Eat(',');
                 }
             }
+            // v2 keys: each optional; a layout without them renders as before.
+            js = new Js(json);
+            if (js.Seek("cliff")) _cliff = js.Bool();
+            js = new Js(json);
+            if (js.Seek("border")) _border = js.Bool();
+            js = new Js(json);
+            if (js.Seek("zones")) ReadZones(js);
             foreach (Match m in Regex.Matches(json, "\"sprite\"\\s*:\\s*\"([^\"]+)\"\\s*,\\s*\"x\"\\s*:\\s*(-?\\d+)\\s*,\\s*\"y\"\\s*:\\s*(-?\\d+)"))
             {
                 _itemNames.Add(m.Groups[1].Value);
@@ -518,7 +587,7 @@ namespace GameplayPrototype
 
         void BakeGround()
         {
-            for (int x = 0; x < W; x++)
+            for (int x = 0; x < W && _cliff; x++)
             {
                 _rim[x] = 24 + (int)Math.Floor(Fbm(x / 46.0, 3.3, 1) * 14.0);
                 _base[x] = _rim[x] + 46 + (int)Math.Floor(Fbm(x / 21.0, 7.1, 2) * 9.0);
@@ -536,6 +605,7 @@ namespace GameplayPrototype
                 else
                 {
                     double edge = Math.Min(px, Math.Min(W - px, H - py));
+                    if (!_cliff) edge = Math.Min(edge, py);
                     double forest = Math.Clamp((120.0 - edge) / 70.0, 0, 1);
                     double wx = (Fbm(px / 38.0, py / 38.0, 41) - 0.5) * 1.5;
                     double wy = (Fbm(px / 38.0 + 9.0, py / 38.0, 42) - 0.5) * 1.5;
@@ -543,6 +613,20 @@ namespace GameplayPrototype
                     k = forest > 0.55 ? Kind.Forest : n < 0.42 ? Kind.Dark : Kind.Grass;
                 }
                 _kind[cy * NX + cx] = (byte)k;
+            }
+            // Zones paint over the noise base in list order; paths and clears stay on walkable zones only.
+            for (int z = 0; z < _zones.Count; z++)
+            for (int cy = 0; cy < NY; cy++)
+            for (int cx = 0; cx < NX; cx++)
+            {
+                if (!InZone(_zones[z], cx * 16 + 8, cy * 16 + 8)) continue;
+                var k = _zones[z].kind;
+                if (!Blocks(k) && k != Kind.Water && k != Kind.Cliff && k != Kind.Plateau && Any(cx, cy, DirtAt)) k = Kind.Dirt;
+                _kind[cy * NX + cx] = (byte)k;
+            }
+            for (int i = 0; i < _kind.Length; i++)
+            {
+                var k = (Kind)_kind[i];
                 if (k == Kind.Water) _water++;
                 else if (k == Kind.Dirt) _dirt++;
                 else if (k == Kind.Dark) _dark++;
@@ -560,7 +644,8 @@ namespace GameplayPrototype
                     : k == Kind.Water ? "Fill_Water"
                     : k == Kind.Forest ? "Fill_Forest"
                     : k == Kind.Dark || k == Kind.Plateau ? "Fill_Dark"
-                    : k == Kind.Grass ? "Fill_Grass" : null;
+                    : k == Kind.Grass ? "Fill_Grass"
+                    : k >= Kind.Sand ? "Fill_" + k : null;
                 if (fill == null || !_art.TryGetValue(fill, out var sheet)) continue;
                 int frame = (int)(Hash01(cx, cy, 3) * Math.Max(1, sheet.frames)) % Math.Max(1, sheet.frames);
                 Stamp(cx * 16, cy * 16, sheet, frame);
@@ -569,7 +654,7 @@ namespace GameplayPrototype
             for (int j = -1; j < NY; j++)
                 StampDual(i, j);
             ScatterDecals();
-            if (_art.TryGetValue("Cliff_Face", out var cliff))
+            if (_cliff && _art.TryGetValue("Cliff_Face", out var cliff))
             {
                 for (int col = 0; col < NX; col++)
                 {
@@ -647,22 +732,30 @@ namespace GameplayPrototype
                 Place("Fire_Big", _fires[i].x, _fires[i].y, 2);
                 Place("Glow_Warm", _fires[i].x, _fires[i].y, 1);
             }
-            int top = _rim[Mathf.Clamp(_fallX, 0, W - 1)];
-            int bot = _base[Mathf.Clamp(_fallX, 0, W - 1)];
-            for (int y = top; y < bot; y += 40)
-                Place("Waterfall", _fallX, y, 1);
-            Place("Waterfall_Foam", _fallX, bot, 2);
+            if (_cliff)
+            {
+                int top = _rim[Mathf.Clamp(_fallX, 0, W - 1)];
+                int bot = _base[Mathf.Clamp(_fallX, 0, W - 1)];
+                for (int y = top; y < bot; y += 40)
+                    Place("Waterfall", _fallX, y, 1);
+                Place("Waterfall_Foam", _fallX, bot, 2);
+            }
             for (int i = 0; i < _bridges.Count; i++)
             {
                 var b = _bridges[i];
-                if (!b.hor) continue;
+                if (!b.hor)
+                {
+                    for (int y = b.y0; y < b.y1; y += 16)
+                        Place("Bridge_Deck_V", (b.x0 + b.x1) / 2, y, 1);
+                    continue;
+                }
                 for (int x = b.x0; x < b.x1; x += 16)
                 {
                     Place("Bridge_Deck_H", x, b.y1, 1);
                     Place("Bridge_Rail_H", x, b.y0, 2);
                 }
             }
-            for (int col = 1; col < NX; col += 3)
+            for (int col = 1; col < NX && _cliff; col += 3)
             {
                 if (Hash01(col, 9, 6) > 0.55) continue;
                 int vine = (int)(Hash01(col, 8, 6) * 4) % 4;
@@ -824,7 +917,7 @@ namespace GameplayPrototype
 
         Kind At(int cx, int cy)
         {
-            if (cy < 0) return Kind.Plateau;
+            if (cy < 0) return _cliff ? Kind.Plateau : At(cx, 0);
             if (cx < 0 || cx >= NX || cy >= NY) return Kind.Grass;
             return (Kind)_kind[cy * NX + cx];
         }
@@ -1008,6 +1101,109 @@ namespace GameplayPrototype
                 if (js.Next() == ',') js.Eat(',');
             }
             js.Eat(']');
+        }
+
+        /// <summary>"zones": [{"kind":"lava","ell":[x,y,rx,ry]} | {"kind":..,"poly":[[x,y],..]} | {"kind":..,"path":[[x,y],..],"w":48}].</summary>
+        void ReadZones(Js js)
+        {
+            js.Eat('[');
+            while (js.Next() == '{')
+            {
+                var z = new Zone { shape = -1 };
+                bool known = false;
+                js.Eat('{');
+                while (js.Next() != '}' && js.Next() != '\0')
+                {
+                    string key = js.Str();
+                    js.Eat(':');
+                    if (key == "kind")
+                    {
+                        string name = js.Str();
+                        foreach (Kind k in Enum.GetValues(typeof(Kind)))
+                            if (string.Equals(k.ToString(), name, StringComparison.OrdinalIgnoreCase)) { z.kind = k; known = true; }
+                    }
+                    else if (key == "ell")
+                    {
+                        js.Eat('[');
+                        z.e.x = js.Num(); js.Eat(',');
+                        z.e.y = js.Num(); js.Eat(',');
+                        z.e.rx = js.Num(); js.Eat(',');
+                        z.e.ry = js.Num();
+                        js.Eat(']');
+                        z.shape = 0;
+                    }
+                    else if (key == "poly") { z.pts = ReadPairs(js); z.shape = 1; }
+                    else if (key == "path") { z.pts = ReadPairs(js); z.shape = 2; }
+                    else if (key == "w") z.w = js.Num();
+                    else js.SkipValue();
+                    if (js.Next() == ',') js.Eat(',');
+                }
+                js.Eat('}');
+                if (known && z.shape >= 0) _zones.Add(z);
+                if (js.Next() == ',') js.Eat(',');
+            }
+            js.Eat(']');
+        }
+
+        bool InZone(Zone z, double x, double y)
+        {
+            if (z.shape == 0) return EllipseDist(x, y, z.e) < 0;
+            if (z.shape == 2) return z.pts.Count > 1 && Poly(x, y, z.pts) <= z.w / 2;
+            bool inside = false;
+            var p = z.pts;
+            for (int i = 0, j = p.Count - 1; i < p.Count; j = i++)
+                if ((p[i].y > y) != (p[j].y > y) && x < (p[j].x - p[i].x) * (y - p[i].y) / (p[j].y - p[i].y) + p[i].x)
+                    inside = !inside;
+            return inside;
+        }
+
+        static bool Blocks(Kind k) => k == Kind.Deep || k == Kind.Lava || k == Kind.Void;
+
+        bool OnBridge(int px, int py)
+        {
+            for (int i = 0; i < _bridges.Count; i++)
+            {
+                var b = _bridges[i];
+                if (px >= b.x0 && px <= b.x1 && py >= b.y0 && py <= b.y1) return true;
+            }
+            return false;
+        }
+
+        /// <summary>One box per horizontal run of blocking cells (deep, lava, void), plus the map frame when "border" is on.</summary>
+        void BuildBlockers()
+        {
+            GameObject host = null;
+            BoxCollider2D Box(float x, float y, float w, float h)
+            {
+                if (host == null)
+                {
+                    host = new GameObject("Blockers");
+                    host.transform.SetParent(transform, false);
+                }
+                var box = host.AddComponent<BoxCollider2D>();
+                box.offset = new Vector2(x + w / 2f, y + h / 2f);
+                box.size = new Vector2(w, h);
+                return box;
+            }
+            for (int cy = 0; cy < NY; cy++)
+            {
+                int run = -1;
+                for (int cx = 0; cx <= NX; cx++)
+                {
+                    bool b = cx < NX && Blocks((Kind)_kind[cy * NX + cx]) && !OnBridge(cx * 16 + 8, cy * 16 + 8);
+                    if (b && run < 0) run = cx;
+                    if (!b && run >= 0)
+                    {
+                        Box(run, -(cy + 1), cx - run, 1f);
+                        run = -1;
+                    }
+                }
+            }
+            if (!_border) return;
+            Box(-1f, -NY, 1f, NY);
+            Box(NX, -NY, 1f, NY);
+            Box(-1f, 0f, NX + 2f, 1f);
+            Box(-1f, -NY - 1f, NX + 2f, 1f);
         }
 
         static List<Vector2> ReadPairs(Js js)

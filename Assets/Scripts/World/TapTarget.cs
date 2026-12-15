@@ -151,8 +151,29 @@ namespace GameplayPrototype
             if (_down && held) { _lastPos = pos; return; }
             if (!_down || held) return;
             _down = false;
-            if (AcceptTap(_downOverUi, Time.unscaledTime - _downAt, (_lastPos - _downPos).magnitude))
+            if (AcceptTap(TapOverUi(_downOverUi, UiAt(_downPos)), Time.unscaledTime - _downAt, (_lastPos - _downPos).magnitude))
                 OnTap(_lastPos);
+        }
+
+        /// <summary>A tap counts as on the UI when either end of it lands on a raycast UI element.</summary>
+        public static bool TapOverUi(bool atPress, bool atRelease) => atPress || atRelease;
+
+        static readonly System.Collections.Generic.List<RaycastResult> _uiHits = new System.Collections.Generic.List<RaycastResult>();
+
+        /// <summary>
+        /// Raycasts the UI at a screen point. Unlike IsPointerOverGameObject this does not depend on
+        /// the UI module having already handled a finger that touched down this frame.
+        /// </summary>
+        static bool UiAt(Vector2 screen)
+        {
+            var es = EventSystem.current;
+            if (es == null) return false;
+            var data = new PointerEventData(es) { position = screen };
+            _uiHits.Clear();
+            es.RaycastAll(data, _uiHits);
+            bool hit = _uiHits.Count > 0;
+            _uiHits.Clear();
+            return hit;
         }
 
         void StartPress(Vector2 pos, bool overUi)

@@ -461,6 +461,8 @@ namespace GameplayPrototype
         public void SetSkillsVisible(bool show)
         {
             _controlsHidden = !show;
+            // A hidden button never gets its PointerUp (build mode opens from an R press): let go now.
+            if (!show) RUp();
             if (_skillBar != null) _skillBar.SetActive(show);
             if (_attackGo != null) _attackGo.SetActive(show);
             if (_stickGo != null) _stickGo.SetActive(show && UiKit.IsMobile);

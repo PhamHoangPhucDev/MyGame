@@ -26,6 +26,8 @@ namespace GameplayPrototype
             ModeUseForConfirmAndFarm();
             ActionIconTalk();
             ModeUseForExternal();
+            HidingControlsReleasesR();
+            TapOverUiAtRelease();
             return "PASS";
         }
 
@@ -44,6 +46,28 @@ namespace GameplayPrototype
         {
             Check(SkillHotbarUI.ModeFor(true, false, false, false) == SkillHotbarUI.RMode.Use, "pending spend confirm: use");
             Check(SkillHotbarUI.ModeFor(false, true, false, false) == SkillHotbarUI.RMode.Use, "farm mode: use");
+        }
+
+        static void HidingControlsReleasesR()
+        {
+            var go = new GameObject("BarTest");
+            try
+            {
+                var bar = go.AddComponent<SkillHotbarUI>();
+                typeof(SkillHotbarUI).GetField("_rHeld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(bar, true);
+                MobileTouch.SetInteractHeld(true);
+                bar.SetSkillsVisible(false);
+                Check(!MobileTouch.InteractHeld, "hiding the controls mid-press releases the R hold");
+                Check(!(bool)typeof(SkillHotbarUI).GetField("_rHeld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(bar), "R not held after hide");
+            }
+            finally { MobileTouch.SetInteractHeld(false); MobileTouch.ConsumeInteract(); Object.DestroyImmediate(go); }
+        }
+
+        static void TapOverUiAtRelease()
+        {
+            Check(!TapTarget.TapOverUi(false, false), "ground both ends: not UI");
+            Check(TapTarget.TapOverUi(true, false), "UI at press: UI");
+            Check(TapTarget.TapOverUi(false, true), "UI found only at release (press frame not yet raycast): UI");
         }
 
         static void ModeUseForExternal()

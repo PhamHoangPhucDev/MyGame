@@ -205,7 +205,7 @@ namespace GameplayPrototype
             _infoText = Lbl(_info, "Text", TextAnchor.UpperLeft);
             UiKit.Fill(_infoText, 4f);
 
-            // Recentre on the hero (pan exists; zoom waits on TODO(C7)).
+            // Recentre on the hero: ClearPan also resets the C7 zoom (wheel / pinch in YardHand.Tick).
             _aim = BuildMode.IconButton(s, "Recentre", "Aim", Color.white, Recentre);
         }
 
@@ -318,7 +318,7 @@ namespace GameplayPrototype
                 Haptic();
                 return;
             }
-            // TODO(C1): with a pointer on this button HomeDecor.CursorRaw() reads the button's spot, not the ghost's.
+            // C1: the ghost follows BuildAim, which ignores a pointer over UI, so this button places at the ghost.
             YardHand.Confirm();
         }
 
@@ -471,17 +471,62 @@ namespace GameplayPrototype
             _spot.enabled = hand;
         }
 
+        static readonly Color FootOk = new Color(0.49f, 0.84f, 0.49f, 0.55f);
+        static readonly Color FootBad = new Color(0.88f, 0.28f, 0.28f, 0.55f);
+        readonly List<SpriteRenderer> _footCells = new List<SpriteRenderer>();
+        readonly List<Rect> _footSlices = new List<Rect>();
+        readonly List<bool> _footBad = new List<bool>();
+
+        /// <summary>
+        /// C2: the ghost foot drawn one grid cell at a time. A placeable ghost is all green. A refused one colours each
+        /// cell by BuildMode.GhostCellWhy; when no cell is at fault (level or cost), the whole foot is red.
+        /// </summary>
         void PaintFoot()
         {
             if (_foot == null) return;
             bool on = BuildMode.GhostShown && BuildMode.GhostFoot != Vector2.zero && _root != null;
-            _foot.enabled = on;
-            if (!on) return;
-            // TODO(C2): per-cell colours need HomeDecor.CellWhy / BuildMode.FootOf; one colour for the whole foot until then.
-            bool ok = (BuildMode.GhostWhy ?? "").Length == 0;
-            _foot.transform.position = _root.TransformPoint(BuildMode.GhostLocal);
-            _foot.transform.localScale = new Vector3(BuildMode.GhostFoot.x, BuildMode.GhostFoot.y, 1f);
-            _foot.color = ok ? new Color(0.49f, 0.84f, 0.49f, 0.55f) : new Color(0.88f, 0.28f, 0.28f, 0.55f);
+            _footSlices.Clear();
+            _footBad.Clear();
+            if (on)
+            {
+                var foot = new Rect(BuildMode.GhostLocal - BuildMode.GhostFoot * 0.5f, BuildMode.GhostFoot);
+                bool ok = (BuildMode.GhostWhy ?? "").Length == 0;
+                bool anyBad = false;
+                for (int x = Mathf.FloorToInt(foot.xMin); x < Mathf.CeilToInt(foot.xMax); x++)
+                    for (int y = Mathf.FloorToInt(foot.yMin); y < Mathf.CeilToInt(foot.yMax); y++)
+                    {
+                        float x0 = Mathf.Max(foot.xMin, x), x1 = Mathf.Min(foot.xMax, x + 1f);
+                        float y0 = Mathf.Max(foot.yMin, y), y1 = Mathf.Min(foot.yMax, y + 1f);
+                        if (x1 - x0 < 0.05f || y1 - y0 < 0.05f) continue;
+                        var slice = Rect.MinMaxRect(x0, y0, x1, y1);
+                        bool bad = !ok && BuildMode.GhostCellWhy(slice).Length > 0;
+                        anyBad |= bad;
+                        _footSlices.Add(slice);
+                        _footBad.Add(bad);
+                    }
+                if (!ok && !anyBad)
+                    for (int i = 0; i < _footBad.Count; i++) _footBad[i] = true;
+            }
+            if (_footCells.Count == 0) _footCells.Add(_foot);
+            while (_footCells.Count < _footSlices.Count)
+            {
+                var sr = new GameObject("BuildFoot").AddComponent<SpriteRenderer>();
+                sr.sprite = _foot.sprite;
+                sr.sortingOrder = _foot.sortingOrder;
+                _footCells.Add(sr);
+            }
+            for (int i = 0; i < _footCells.Count; i++)
+            {
+                var sr = _footCells[i];
+                if (sr == null) continue;
+                bool show = i < _footSlices.Count;
+                sr.enabled = show;
+                if (!show) continue;
+                var s = _footSlices[i];
+                sr.transform.position = _root.TransformPoint(s.center);
+                sr.transform.localScale = new Vector3(s.width, s.height, 1f);
+                sr.color = _footBad[i] ? FootBad : FootOk;
+            }
         }
 
         void ParentTo(Transform t)
@@ -494,6 +539,9 @@ namespace GameplayPrototype
             if (_grid != null) _grid.enabled = on;
             if (_spot != null) _spot.enabled = on;
             if (_foot != null) _foot.enabled = on;
+            if (!on)
+                for (int i = 0; i < _footCells.Count; i++)
+                    if (_footCells[i] != null) _footCells[i].enabled = false;
         }
 
         static SpriteRenderer MakeTiled(string name, Sprite sprite, int order)

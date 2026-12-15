@@ -599,7 +599,12 @@ namespace GameplayPrototype
         {
             if (def.id == "nha_go") return "";
             var size = FootSize(def);
-            var r = new Rect(pos.x - size.x * 0.5f, pos.y - size.y * 0.5f, size.x, size.y);
+            return FitRect(new Rect(pos.x - size.x * 0.5f, pos.y - size.y * 0.5f, size.x, size.y));
+        }
+
+        /// <summary>Rules of <see cref="Fit"/> on any zone-local rectangle (a whole foot or one cell of it).</summary>
+        static string FitRect(Rect r)
+        {
             string fix = HomeDecor.FixedBlock(r);
             if (fix.Length > 0) return fix;
             string fog = HomeArea.Block(r);
@@ -634,7 +639,12 @@ namespace GameplayPrototype
         static string FitMove(Def def, Vector2 pos, int ignore)
         {
             var size = FootSize(def);
-            var r = new Rect(pos.x - size.x * 0.5f, pos.y - size.y * 0.5f, size.x, size.y);
+            return FitMoveRect(new Rect(pos.x - size.x * 0.5f, pos.y - size.y * 0.5f, size.x, size.y), ignore);
+        }
+
+        /// <summary>Rules of <see cref="FitMove"/> on any zone-local rectangle.</summary>
+        static string FitMoveRect(Rect r, int ignore)
+        {
             string fix = HomeDecor.FixedBlock(r);
             if (fix.Length > 0) return fix;
             string fog = HomeArea.Block(r);
@@ -941,6 +951,15 @@ namespace GameplayPrototype
         internal static Bounds GhostBounds { get; private set; }
         internal static Vector2 GhostLocal { get; private set; }
         internal static Vector2 GhostFoot { get; private set; }
+        /// <summary>True while the ghost is a placed building being moved (relocate rules apply).</summary>
+        internal static bool GhostMoving { get; private set; }
+
+        /// <summary>
+        /// C2: "" when this slice of the ghost foot (one grid cell's part of it) breaks no placement rule, otherwise the
+        /// reason. Same rules as the whole-foot check; level and cost are not per cell and stay in GhostWhy.
+        /// </summary>
+        internal static string GhostCellWhy(Rect slice)
+            => GhostMoving ? FitMoveRect(slice, YardHand.MovingSite) : FitRect(slice);
         internal static bool SheetCollapsed { get; private set; }
         internal RectTransform Panel => _panel;
         internal RectTransform Safe => _safe;
@@ -1046,7 +1065,7 @@ namespace GameplayPrototype
             var done = UiKit.Button(panel.transform, "Done", "Positive", "XONG", touch ? new Vector2(44f, 20f) : new Vector2(34f, 14f), Close);
             Lay(done, touch ? At(1f, 1f, -4f, -3f, 44f, 20f) : At(1f, 1f, -4f, -4f, 34f, 14f), At(1f, 1f, -4f, -4f, 34f, 14f));
             UiKit.Reach(done, 48f, 30f);
-            // TODO(C5): grey out while YardHand has nothing to undo (needs YardHand.CanUndo).
+            // C5: shown on every tab, greyed in RefreshUi while YardHand.CanUndo is false.
             _undoBtn = IconButton(panel.transform, "Undo", "Undo", Pal.TextW, YardHand.Undo);
             Lay(_undoBtn, touch ? At(1f, 1f, -52f, -3f, 22f, 20f) : At(1f, 1f, -42f, -4f, 16f, 14f), At(1f, 1f, -42f, -4f, 16f, 14f));
             UiKit.Reach(_undoBtn, 26f, 30f);
@@ -1378,7 +1397,11 @@ namespace GameplayPrototype
                     _panel.anchoredPosition = new Vector2(_panel.anchoredPosition.x, (256f - tall) * 0.5f * px);
                 }
             }
-            _undoBtn.gameObject.SetActive(Tab == 3);
+            bool canUndo = YardHand.CanUndo;
+            _undoBtn.interactable = canUndo;
+            var undoIcon = _undoBtn.transform.Find("Icon");
+            if (undoIcon != null && undoIcon.TryGetComponent<Image>(out var undoImg))
+                undoImg.color = new Color(undoImg.color.r, undoImg.color.g, undoImg.color.b, canUndo ? 1f : 0.35f);
             _sheetBtn.gameObject.SetActive(portrait && (hand || picked));
             _sheetArrow.sprite = Ux(SheetCollapsed ? "Up" : "Down");
             _viewport.gameObject.SetActive(!SheetCollapsed);
@@ -1553,6 +1576,7 @@ namespace GameplayPrototype
                 GhostBounds = _ghost.bounds;
                 GhostLocal = spot;
                 GhostFoot = FootSize(def);
+                GhostMoving = true;
                 return;
             }
             if (Tab != 0 || _pick < 0 || Taken(Defs[_pick].slot)) { HideGhost(); return; }
@@ -1590,6 +1614,7 @@ namespace GameplayPrototype
             GhostBounds = _ghost.bounds;
             GhostLocal = house ? Vector2.zero : Aim(d);
             GhostFoot = house ? Vector2.zero : FootSize(d);
+            GhostMoving = false;
         }
 
         void HideGhost()

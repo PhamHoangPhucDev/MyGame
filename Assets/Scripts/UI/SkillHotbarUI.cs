@@ -117,6 +117,7 @@ namespace GameplayPrototype
             bool stick = UiKit.IsMobile && !_controlsHidden;
             if (_stickGo != null && _stickGo.activeSelf != stick) _stickGo.SetActive(stick);
             TickMobileActions();
+            TickRButton();
             TickZoneControls();
             RefreshCooldowns();
             TickSlotGlows();
@@ -341,7 +342,6 @@ namespace GameplayPrototype
             _mobile.transform.SetParent(_safeRoot, false);
             // Fill the safe area so corner anchors on the buttons mean the screen corners.
             UiKit.Fill(_mobile.AddComponent<RectTransform>());
-            BuildUseButton();
             // No floating XAY button: build mode opens from the XAY DUNG button on the housing plate.
             _eraseBtn = MakeAction("EraseButton", "XOA", MobileActionButton.Kind.Erase, new Vector2(-120f, 114f), new Vector2(48f, 32f));
             _mobile.SetActive(UiKit.IsMobile);
@@ -357,43 +357,15 @@ namespace GameplayPrototype
             return button;
         }
 
-        GameObject _useGo;
-        Image _useIcon;
-        string _useIconName;
+        public enum RMode { Attack, Use }
 
-        /// <summary>Round interact button left of the attack button. Its icon follows what E would do right now.</summary>
-        void BuildUseButton()
-        {
-            var img = UiKit.Rect(_mobile.transform, "UseButton").gameObject.AddComponent<Image>();
-            UiKit.Put(img, "UI_InteractButton_Normal", false);
-            img.preserveAspect = true;
-            var btn = img.gameObject.AddComponent<Button>();
-            btn.targetGraphic = img;
-            btn.transition = Selectable.Transition.SpriteSwap;
-            var state = btn.spriteState;
-            state.pressedSprite = UiKit.Get("UI_InteractButton_Pressed");
-            btn.spriteState = state;
-            img.gameObject.AddComponent<MobileActionButton>().kind = MobileActionButton.Kind.Interact;
-            UiKit.Place(img, new Vector2(1f, 0f), new Vector2(1f, 0f), Touch ? new Vector2(-146f, 12f) : new Vector2(-56f, 12f), Touch ? new Vector2(38f, 38f) : new Vector2(30f, 30f))
-                .Portrait(UiLayout.Spec.At(new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-146f, 12f), new Vector2(38f, 38f)));
-            _useIcon = UiKit.Rect(img.transform, "Icon").gameObject.AddComponent<Image>();
-            _useIcon.raycastTarget = false;
-            _useIcon.preserveAspect = true;
-            // 16 px icons drawn at x3 in both profiles (16 kit px landscape, 24 kit px portrait).
-            UiKit.Place(_useIcon, UiKit.Center, UiKit.Center, Vector2.zero, Touch ? new Vector2(21.33f, 21.33f) : new Vector2(16f, 16f))
-                .Portrait(UiLayout.Spec.At(UiKit.Center, UiKit.Center, Vector2.zero, new Vector2(24f, 24f)));
-            _useGo = img.gameObject;
-            _useGo.SetActive(false);
-        }
+        /// <summary>The R button acts (talk, pick up, confirm, sow...) instead of attacking only when one of these holds.</summary>
+        public static RMode ModeFor(bool confirmPending, bool farmActive, bool hasTarget, bool inReach)
+            => confirmPending || farmActive || (hasTarget && inReach) ? RMode.Use : RMode.Attack;
 
-        /// <summary>Icon for what E does now; null hides the button. UI-only guess from the target's components.</summary>
-        static string UseIcon()
+        /// <summary>Icon for what interacting with <paramref name="t"/> does. UI-only guess from its components.</summary>
+        public static string ActionIcon(WorldInteractable t)
         {
-            if (SpendConfirm.Pending) return "UI_Icon_Confirm";
-            // Farm mode owns E (sow / water / harvest on the aimed cell); the world target is cleared meanwhile.
-            if (HomeFarm.Active) return string.IsNullOrEmpty(FarmMode.InteractIcon) ? "@IC_Sow" : FarmMode.InteractIcon;
-            var nav = WorldNavigator.Instance;
-            var t = nav != null ? nav.Target : null;
             if (t == null) return null;
             var go = t.gameObject;
             string name = (t.DisplayName ?? "").ToUpperInvariant();
@@ -408,16 +380,58 @@ namespace GameplayPrototype
             return "UI_Icon_Talk";
         }
 
-        void TickUseButton()
+        /// <summary>Icon for the R button in its action mode; null while it attacks.</summary>
+        static string RIcon()
         {
-            if (_useGo == null) return;
-            string icon = UseIcon();
-            bool show = icon != null;
-            if (_useGo.activeSelf != show) _useGo.SetActive(show);
-            if (!show || icon == _useIconName) return;
-            _useIconName = icon;
-            _useIcon.sprite = icon[0] == '@' ? Resources.Load<Sprite>("UI/Interact/" + icon.Substring(1)) : UiKit.Get(icon);
-            _useIcon.enabled = _useIcon.sprite != null;
+            bool pending = SpendConfirm.Pending, farm = HomeFarm.Active;
+            if (ModeFor(pending, farm, TapTarget.Selected != null, TapTarget.InReach) == RMode.Attack) return null;
+            if (pending) return "UI_Icon_Confirm";
+            // Farm mode owns E (sow / water / harvest on the aimed cell).
+            if (farm) return string.IsNullOrEmpty(FarmMode.InteractIcon) ? "@IC_Sow" : FarmMode.InteractIcon;
+            return ActionIcon(TapTarget.Selected);
+        }
+
+        bool _rUse, _rHeld;
+        string _rIconName;
+
+        Slot AttackSlot => _slots[_slots.Length - 1];
+
+        /// <summary>Swaps the R button between attack and the selected target's action.</summary>
+        void TickRButton()
+        {
+            if (_slots == null || _controlsHidden) return;
+            // Clearing Home clutter needs the interact press held every frame (as the old use button did).
+            if (_rHeld) HomeClear.RequestHold();
+            string icon = RIcon();
+            bool use = icon != null;
+            if (use != _rUse)
+            {
+                // Release whatever the old mode was holding before the button changes meaning.
+                combat?.SetSwordHeld(false);
+                MobileTouch.SetInteractHeld(false);
+                _rHeld = false;
+                _rUse = use;
+                _rIconName = null;
+                if (!use) ApplyClassIcons();
+            }
+            if (!use || icon == _rIconName) return;
+            _rIconName = icon;
+            var s = AttackSlot;
+            var sprite = icon[0] == '@' ? Resources.Load<Sprite>("UI/Interact/" + icon.Substring(1)) : UiKit.Get(icon);
+            if (sprite != null) s.icon.sprite = sprite;
+        }
+
+        void RDown()
+        {
+            if (_rUse) { _rHeld = true; MobileTouch.SetInteractHeld(true); return; }
+            combat?.SetSwordHeld(true);
+            combat?.TryCast(SkillId.Sword);
+        }
+
+        void RUp()
+        {
+            if (_rHeld) { _rHeld = false; MobileTouch.SetInteractHeld(false); }
+            combat?.SetSwordHeld(false);
         }
 
         void TickMobileActions()
@@ -427,7 +441,6 @@ namespace GameplayPrototype
             bool mobile = UiKit.IsMobile && !_controlsHidden;
             if (_mobile.activeSelf != mobile) _mobile.SetActive(mobile);
             if (!mobile) return;
-            TickUseButton();
             bool housing = WorldNavigator.Instance != null && WorldNavigator.Instance.Current == WorldZone.Housing;
             if (_buildBtn != null && _buildBtn.gameObject.activeSelf != housing) _buildBtn.gameObject.SetActive(housing);
             bool erase = false;
@@ -758,19 +771,18 @@ namespace GameplayPrototype
             {
                 _attackPunch = 0.12f;
                 UiKit.Put(slot.frame, "UI_AttackButton_Pressed", false);
-                combat?.SetSwordHeld(true);
-                combat?.TryCast(SkillId.Sword);
+                RDown();
             });
             var up = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
             up.callback.AddListener(_ =>
             {
-                combat?.SetSwordHeld(false);
+                RUp();
                 UiKit.Put(slot.frame, "UI_AttackButton_Normal", false);
             });
             var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
             exit.callback.AddListener(_ =>
             {
-                combat?.SetSwordHeld(false);
+                RUp();
                 UiKit.Put(slot.frame, "UI_AttackButton_Normal", false);
             });
             trigger.triggers.Add(down);
@@ -973,7 +985,8 @@ namespace GameplayPrototype
                 _slots[i].cooldownOverlay.fillAmount = n;
                 _slots[i].cooldownText.text = rem > 0.05f ? rem.ToString("0.0") : "";
                 // Key label and cooldown number share the slot; show one at a time.
-                if (_slots[i].keyText != null) _slots[i].keyText.enabled = rem <= 0.05f;
+                // The R key label hides while the button stands for an action (keyboard R still attacks).
+                if (_slots[i].keyText != null) _slots[i].keyText.enabled = rem <= 0.05f && !(_rUse && _slots[i].isPrimary);
                 if (_slots[i].icon != null)
                     _slots[i].icon.color = ready ? Color.white : new Color(0.75f, 0.75f, 0.75f, 1f);
 

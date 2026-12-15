@@ -20,7 +20,36 @@ namespace GameplayPrototype
             DropRules();
             DestroyedTargetClears();
             TapOverUiIgnored();
+            ModeAttackByDefault();
+            ModeAttackUntilInRange();
+            ModeUseInRange();
+            ModeUseForConfirmAndFarm();
+            ActionIconTalk();
             return "PASS";
+        }
+
+        // ------------------------------------------------------------------ Task 3: R button mode
+
+        static void ModeAttackByDefault()
+            => Check(SkillHotbarUI.ModeFor(false, false, false, false) == SkillHotbarUI.RMode.Attack, "nothing selected: attack");
+
+        static void ModeAttackUntilInRange()
+            => Check(SkillHotbarUI.ModeFor(false, false, true, false) == SkillHotbarUI.RMode.Attack, "selected but far: attack");
+
+        static void ModeUseInRange()
+            => Check(SkillHotbarUI.ModeFor(false, false, true, true) == SkillHotbarUI.RMode.Use, "selected and in reach: use");
+
+        static void ModeUseForConfirmAndFarm()
+        {
+            Check(SkillHotbarUI.ModeFor(true, false, false, false) == SkillHotbarUI.RMode.Use, "pending spend confirm: use");
+            Check(SkillHotbarUI.ModeFor(false, true, false, false) == SkillHotbarUI.RMode.Use, "farm mode: use");
+        }
+
+        static void ActionIconTalk()
+        {
+            var t = Make("Lark", Vector2.zero);
+            try { Check(SkillHotbarUI.ActionIcon(t) == "UI_Icon_Talk", "a plain NPC talks, got " + SkillHotbarUI.ActionIcon(t)); }
+            finally { Object.DestroyImmediate(t.gameObject); }
         }
 
         // ------------------------------------------------------------------ Task 2: tap target

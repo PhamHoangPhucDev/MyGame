@@ -14,7 +14,90 @@ namespace GameplayPrototype
             GoalInsideTargetCollider();
             StartCellAlwaysOpen();
             CellRoundTrip();
+            TapThresholds();
+            DragIsNotTap();
+            PickNearestSeekable();
+            DropRules();
+            DestroyedTargetClears();
+            TapOverUiIgnored();
             return "PASS";
+        }
+
+        // ------------------------------------------------------------------ Task 2: tap target
+
+        static void TapThresholds()
+        {
+            Check(TapTarget.IsTap(0.2f, 5f), "short still press is a tap");
+            Check(!TapTarget.IsTap(0.5f, 5f), "long press is not a tap");
+        }
+
+        static void DragIsNotTap() => Check(!TapTarget.IsTap(0.2f, 40f), "a drag is not a tap");
+
+        static WorldInteractable Make(string name, Vector2 at, bool seekable = true)
+        {
+            var go = new GameObject(name);
+            go.transform.position = at;
+            var wi = go.AddComponent<WorldInteractable>();
+            wi.DisplayName = name;
+            wi.Seekable = seekable;
+            return wi;
+        }
+
+        static void PickNearestSeekable()
+        {
+            var near = Make("near", new Vector2(0.3f, 0f));
+            var far = Make("far", new Vector2(0.6f, 0f));
+            var hidden = Make("hidden", new Vector2(0.1f, 0f), false);
+            var away = Make("away", new Vector2(5f, 0f));
+            try
+            {
+                var all = new List<WorldInteractable> { far, hidden, near, away };
+                Check(TapTarget.PickAt(Vector2.zero, all) == near, "nearest seekable wins");
+                Check(TapTarget.PickAt(new Vector2(3f, 0f), all) == null, "nothing within 0.9");
+            }
+            finally
+            {
+                Object.DestroyImmediate(near.gameObject);
+                Object.DestroyImmediate(far.gameObject);
+                Object.DestroyImmediate(hidden.gameObject);
+                Object.DestroyImmediate(away.gameObject);
+            }
+        }
+
+        static void DropRules()
+        {
+            Check(TapTarget.ShouldDrop(false, false, 0f, 1.15f, false), "gone target drops");
+            Check(TapTarget.ShouldDrop(true, true, 2.4f, 1.15f, false), "walked away past 2x radius drops");
+            Check(!TapTarget.ShouldDrop(true, true, 2.2f, 1.15f, false), "inside 2x radius keeps");
+            Check(TapTarget.ShouldDrop(true, false, 5f, 1.15f, true), "player takes over the walk drops");
+            Check(!TapTarget.ShouldDrop(true, false, 5f, 1.15f, false), "still walking keeps");
+        }
+
+        static void DestroyedTargetClears()
+        {
+            var t = Make("doomed", Vector2.zero);
+            TapTarget.Select(t);
+            Check(TapTarget.Selected == t, "selected");
+            Object.DestroyImmediate(t.gameObject);
+            TapTarget.Validate();
+            Check(TapTarget.Selected == null, "destroyed target cleared");
+        }
+
+        static void TapOverUiIgnored()
+        {
+            var t = Make("keep", Vector2.zero);
+            try
+            {
+                TapTarget.Select(t);
+                Check(!TapTarget.AcceptTap(true, 0.1f, 2f), "tap over UI is ignored");
+                Check(TapTarget.Selected == t, "selection unchanged by a UI tap");
+                Check(TapTarget.AcceptTap(false, 0.1f, 2f), "world tap is accepted");
+            }
+            finally
+            {
+                TapTarget.Clear();
+                Object.DestroyImmediate(t.gameObject);
+            }
         }
 
         // ------------------------------------------------------------------ Task 1: local walk grid

@@ -170,11 +170,13 @@ namespace GameplayPrototype
                 SpendConfirm.Accept();
             else if (BuildMode.IsOpen && use)
                 YardHand.Confirm();
-            else if (nearest != null && (InteractPressed(kb) || touchUse))
+            else if ((touchUse && TapTarget.InReach ? TapTarget.Selected : nearest) is WorldInteractable used
+                     && (InteractPressed(kb) || touchUse))
             {
-                nearest.Interact();
+                // A touch use (the R button in its action mode) talks to the tapped target; E keeps the nearest.
+                used.Interact();
                 // Keep the reply on screen for a few seconds; ids such as "slot_house" are not player text.
-                string said = nearest.Line;
+                string said = used.Line;
                 // A result already flashed this frame (Ok / Fail reason) wins over the generic line.
                 bool answered = Mathf.Abs(Time.unscaledTime - _noteFrame) < 0.05f && Time.unscaledTime < _noteUntil;
                 if (!answered && !string.IsNullOrEmpty(said) && said.IndexOf(' ') > 0) Flash(said);
@@ -290,6 +292,7 @@ namespace GameplayPrototype
             if (zone != WorldZone.Field) FieldId = "";
             if (zone == WorldZone.Field && string.IsNullOrEmpty(FieldId)) zone = WorldZone.Hub;
             Current = zone;
+            TapTarget.Clear();
             CampMap.Hide();
             // Zone travel dismisses village windows so the map, bag, and services cannot cover the destination.
             CloseBag();

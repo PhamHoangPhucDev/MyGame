@@ -22,6 +22,7 @@ namespace GameplayPrototype
             NameLiftsWhileSelected();
             MonsterGetsHpBarNotArrow();
             LabelSitsOnVisibleTop();
+            ReviewFixes();
             return "PASS";
         }
 
@@ -195,6 +196,17 @@ namespace GameplayPrototype
                 Check(Mathf.Approximately(EnemyWorldUI.LabelHeight(0.1f, 1f), 0.75f), "tiny mob keeps the old floor");
             }
             finally { Object.DestroyImmediate(s); Object.DestroyImmediate(tex); }
+        }
+
+        static void ReviewFixes()
+        {
+            Check(TapTarget.ShouldDrop(true, false, TapTarget.FarDrop + 1f, 1f, true), "walked far off: old selection drops");
+            Check(!TapTarget.ShouldDrop(true, false, 5f, 1f, true), "nearby, never reached: selection stays");
+            Check(TapTarget.EnemyTooFar(TapTarget.FarDrop + 1f) && !TapTarget.EnemyTooFar(3f), "far monster selection drops");
+            Check(SkillHotbarUI.PressFor(true, true, false, false, false, true) == SkillHotbarUI.RPress.Interact, "chest at hand beats a far NPC");
+            Check(SkillHotbarUI.PressFor(true, true, false, false, false, false) == SkillHotbarUI.RPress.Approach, "far NPC alone: walk to it");
+            Check(TapTarget.CutWalkShort(true, true, true, true), "monster came into reach mid-walk: swing now");
+            Check(!TapTarget.CutWalkShort(true, false, true, true) && !TapTarget.CutWalkShort(true, true, true, false), "otherwise keep walking");
         }
 
         static void PreferChosenOnlyInRadius()

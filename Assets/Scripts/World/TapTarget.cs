@@ -159,7 +159,13 @@ namespace GameplayPrototype
         public static void Validate()
         {
             if (_selected == null || !_selected.isActiveAndEnabled) { if (!ReferenceEquals(_selected, null)) Clear(); }
-            if (!ReferenceEquals(_enemy, null) && (_enemy == null || !_enemy.isActiveAndEnabled || _enemy.IsDead)) { _enemy = null; Unlift(); }
+            if (!ReferenceEquals(_enemy, null) && (_enemy == null || !_enemy.isActiveAndEnabled || _enemy.IsDead))
+            {
+                if (_walking && AutoWalk.Active) AutoWalk.Stop();
+                _walking = _act = false;
+                _enemy = null;
+                Unlift();
+            }
         }
 
         // ------------------------------------------------------------------ pure rules
@@ -210,7 +216,24 @@ namespace GameplayPrototype
 
         /// <param name="alive">The target is still on and the hero is alive.</param>
         public static bool ShouldDrop(bool alive, bool arrived, float dist, float radius, bool playerTookOver)
-            => !alive || (arrived && dist > 2f * radius);  // a stick take-over only cancels the walk
+            => !alive || dist > FarDrop || (arrived && dist > 2f * radius);  // a stick take-over only cancels the walk
+
+        /// <summary>Past this many units from the hero any selection drops, reached or not.</summary>
+        public const float FarDrop = 14f;
+
+        public static bool EnemyTooFar(float dist) => dist > FarDrop;
+
+        /// <summary>A monster walked into reach while R's walk was still heading for where it stood.</summary>
+        public static bool CutWalkShort(bool walking, bool act, bool enemySelected, bool enemyInReach)
+            => walking && act && enemySelected && enemyInReach;
+
+        /// <summary>R attacked directly: drop the pending walk so it does not swing again on arrival.</summary>
+        public static void CancelWalk()
+        {
+            if (!_walking) return;
+            if (AutoWalk.Active) AutoWalk.Stop();
+            _walking = _act = false;
+        }
 
         // ------------------------------------------------------------------ frame
 
@@ -396,6 +419,13 @@ namespace GameplayPrototype
         static void TickWalk()
         {
             var hero = Hero();
+            if (CutWalkShort(_walking, _act, _enemy != null, EnemyInReach))
+            {
+                _walking = _act = false;
+                if (AutoWalk.Active) AutoWalk.Stop();
+                ActOnArrive(hero);
+            }
+            if (_enemy != null && hero != null && TryBounds(_enemy, out var eb) && EnemyTooFar(Vector2.Distance(hero.position, eb.center))) Clear();
             if (_walking && !AutoWalk.Active)
             {
                 _walking = false;

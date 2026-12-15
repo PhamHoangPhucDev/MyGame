@@ -371,9 +371,10 @@ namespace GameplayPrototype
         public enum RPress { Attack, Interact, Approach }
 
         /// <summary>What one R press does: use now, walk to the selection first, or swing.</summary>
-        public static RPress PressFor(bool useMode, bool npcSelected, bool npcInReach, bool enemySelected, bool enemyInReach)
+        public static RPress PressFor(bool useMode, bool npcSelected, bool npcInReach, bool enemySelected, bool enemyInReach, bool offered = false)
         {
-            if (useMode) return npcSelected && !npcInReach ? RPress.Approach : RPress.Interact;
+            // A chest or rock at hand beats walking to a far selection.
+            if (useMode) return npcSelected && !npcInReach && !offered ? RPress.Approach : RPress.Interact;
             return enemySelected && !enemyInReach ? RPress.Approach : RPress.Attack;
         }
 
@@ -404,7 +405,7 @@ namespace GameplayPrototype
             if (pending) return "UI_Icon_Confirm";
             // Farm mode owns E (sow / water / harvest on the aimed cell).
             if (farm) return string.IsNullOrEmpty(FarmMode.InteractIcon) ? "@IC_Sow" : FarmMode.InteractIcon;
-            return TapTarget.Selected != null ? ActionIcon(TapTarget.Selected) : offered;
+            return TapTarget.Selected != null && (inReach || offered == null) ? ActionIcon(TapTarget.Selected) : offered;
         }
 
         bool _rUse, _rHeld;
@@ -444,11 +445,12 @@ namespace GameplayPrototype
 
         void RDown()
         {
-            switch (PressFor(_rUse, TapTarget.Selected != null, TapTarget.InReach, TapTarget.SelectedEnemy != null, TapTarget.EnemyInReach))
+            switch (PressFor(_rUse, TapTarget.Selected != null, TapTarget.InReach, TapTarget.SelectedEnemy != null, TapTarget.EnemyInReach, TapTarget.Offered != null))
             {
                 case RPress.Interact: _rHeld = true; MobileTouch.SetInteractHeld(true); return;
                 case RPress.Approach: TapTarget.Approach(); return;
             }
+            TapTarget.CancelWalk();
             combat?.SetSwordHeld(true);
             combat?.TryCast(SkillId.Sword);
         }

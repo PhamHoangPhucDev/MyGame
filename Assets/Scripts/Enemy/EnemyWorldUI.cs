@@ -168,6 +168,7 @@ namespace GameplayPrototype
 
         void OnEnable()
         {
+            _visTop = float.NaN; // re-measure: a reused body may wear another sheet
             if (!Active.Contains(this))
                 Active.Add(this);
             // Pool reuse must not keep the previous mob's reveal timer.
@@ -360,13 +361,14 @@ namespace GameplayPrototype
             if (VisibleTops.TryGetValue(id, out float cached)) return cached;
             float top = -1f;
             var tex = s.texture;
-            Rect r = s.textureRect;
-            int w = Mathf.Max(1, Mathf.RoundToInt(r.width)), h = Mathf.Max(1, Mathf.RoundToInt(r.height));
-            var rt = RenderTexture.GetTemporary(tex.width, tex.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
             var prev = RenderTexture.active;
+            RenderTexture rt = null;
             Texture2D read = null;
-            try
+            try // any failure (tight atlas, oversized sheet) caches -1: the old frame-height formula takes over
             {
+                Rect r = s.textureRect;
+                int w = Mathf.Max(1, Mathf.RoundToInt(r.width)), h = Mathf.Max(1, Mathf.RoundToInt(r.height));
+                rt = RenderTexture.GetTemporary(tex.width, tex.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
                 Graphics.Blit(tex, rt);
                 RenderTexture.active = rt;
                 read = new Texture2D(w, h, TextureFormat.RGBA32, false);
@@ -381,7 +383,7 @@ namespace GameplayPrototype
             finally
             {
                 RenderTexture.active = prev;
-                RenderTexture.ReleaseTemporary(rt);
+                if (rt != null) RenderTexture.ReleaseTemporary(rt);
                 if (read != null) { if (Application.isPlaying) Object.Destroy(read); else Object.DestroyImmediate(read); }
             }
             VisibleTops[id] = top;

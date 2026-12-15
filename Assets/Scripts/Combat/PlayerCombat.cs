@@ -1191,9 +1191,12 @@ namespace GameplayPrototype
             _bulwarkLooping = false;
         }
 
+        Vector2 _crescentDir;
+
         void BeginCrescentStrike(SkillDef d = null)
         {
             _crescentDef = d;
+            _crescentDir = _facing; // the aimed direction; UpdateFacing may move _facing during the wind-up
             bool posed = ArenKitVfx.Active && _visual != null && _visual.PlaySkillPose("Dawnbreaker", _facing, 0.35f, true);
             if (!posed)
                 _visual?.PlaySlashSwing(_facing);
@@ -1206,6 +1209,7 @@ namespace GameplayPrototype
             if (!_crescentPending) return;
             _crescentDelay -= Time.unscaledDeltaTime;
             if (_crescentDelay > 0f) return;
+            if (_crescentDir.sqrMagnitude > 0.01f) _facing = _crescentDir;
             _crescentPending = false;
             var d = _crescentDef;
             Vector2 origin = (Vector2)transform.position + _facing * 0.55f;

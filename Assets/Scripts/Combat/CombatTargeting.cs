@@ -98,8 +98,9 @@ namespace GameplayPrototype
             switch (d.behaviour)
             {
                 case SkillBehaviour.BurstAhead:
-                case SkillBehaviour.ShieldBash:
                     return d.range + d.radius;
+                case SkillBehaviour.ShieldBash:                  // dashes speed*duration, then a cone 0.35 ahead
+                    return d.speed * Mathf.Max(0.08f, d.duration) + 0.35f + d.radius;
                 case SkillBehaviour.DashStrike:
                 case SkillBehaviour.Charge:
                     return d.speed * d.duration + d.radius;      // both dash at speed for duration
@@ -107,8 +108,9 @@ namespace GameplayPrototype
                     return d.dashDistance + d.radius;            // covers dashDistance over its duration
                 case SkillBehaviour.Whirlwind:
                 case SkillBehaviour.GroundSlam:
-                case SkillBehaviour.CrescentStrike:
                     return d.radius;
+                case SkillBehaviour.CrescentStrike:              // crescent centred 0.55 ahead
+                    return 0.55f + d.radius;
                 case SkillBehaviour.Quake:
                     return d.radius + Mathf.Max(0, d.count - 1);
                 case SkillBehaviour.ArrowRain:

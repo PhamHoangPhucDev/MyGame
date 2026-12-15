@@ -66,6 +66,8 @@ namespace GameplayPrototype
             Check(Approx(CombatTargeting.SkillReach(new SkillDef { behaviour = SkillBehaviour.Whirlwind, radius = 2.2f }), 2.2f), "around hero = radius");
             Check(Approx(CombatTargeting.SkillReach(new SkillDef { behaviour = SkillBehaviour.Quake, radius = 1.5f, count = 3 }), 3.5f), "quake rings grow 1 u");
             Check(Approx(CombatTargeting.SkillReach(new SkillDef { behaviour = SkillBehaviour.ArrowRain, radius = 2f }), 4f), "arrow rain default range 4");
+            Check(Approx(CombatTargeting.SkillReach(new SkillDef { behaviour = SkillBehaviour.ShieldBash, range = 0.5f, speed = 11f, duration = 0.18f, radius = 1.4f }), 1.98f + 0.35f + 1.4f), "shield bash = dash + 0.35 + cone radius (range unused)");
+            Check(Approx(CombatTargeting.SkillReach(new SkillDef { behaviour = SkillBehaviour.CrescentStrike, radius = 2.1f }), 2.65f), "crescent hits 0.55 ahead");
             Check(!CombatTargeting.IsAttackSkill(SkillBehaviour.Blink) && CombatTargeting.IsAttackSkill(SkillBehaviour.PierceBeam), "utility skills excluded");
         }
 

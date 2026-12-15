@@ -69,7 +69,7 @@ namespace GameplayPrototype
 
         void Update()
         {
-            var kb = Keyboard.current;
+            var kb = PlayerChat.Typing ? null : Keyboard.current; // chat line open: game keys off
             if (kb == null) return;
             if (kb.f1Key.wasPressedThisFrame) Select(0);
             if (kb.f2Key.wasPressedThisFrame) Select(1);
@@ -79,7 +79,7 @@ namespace GameplayPrototype
         }
 
         /// <summary>Switch class. Returns false (and shows a notice) when that slot has no kit yet.</summary>
-        public bool Select(int slot)
+        public bool Select(int slot, bool force = false)
         {
             if (slot < 0 || slot >= kits.Length) return false;
             var kit = kits[slot];
@@ -90,6 +90,20 @@ namespace GameplayPrototype
             {
                 Toast(name + ": chua co bo ky nang");
                 return false;
+            }
+            bool first = _active < 0;
+            if (!first && slot == _active) return true;
+            if (!first && !force && GameplayClock.GateApplies)
+            {
+                var gate = GameplayClock.CheckOutOfCombat();
+                if (gate != Deny.None)
+                {
+                    Outcome.Last = gate;
+                    Toast(GameplayClock.DenyText(gate));
+                    if (_active >= 0 && _active < slotNames.Length) IconClassId = slotNames[_active];
+                    IconClassChanged?.Invoke();
+                    return false;
+                }
             }
             _active = slot;
             // Designed numbers live on ClassKit_Aren_Designed. Do not rewrite ClassKit_Aren in memory.
@@ -104,11 +118,9 @@ namespace GameplayPrototype
             if (_health != null) _health.SetBaseDamageTaken(kit.damageTakenMultiplier);
             if (_health != null && _baseMaxHp > 0)
             {
-                // keep the current HP ratio when the max changes
-                float ratio = _health.Normalized;
-                int max = Mathf.Max(1, Mathf.RoundToInt(_baseMaxHp * kit.maxHpMultiplier));
-                _health.Configure(max, refill: false);
-                if (ratio >= 0.999f) _health.Configure(max, refill: true);
+                // Switching never heals: Max HP is re-derived and Current HP only clamps down (GL-005/006).
+                if (first && LevelFlow.Instance == null) Gear.BaseMaxHp = _baseMaxHp;
+                Gear.ApplyToHero(_health, refill: first);
             }
             Toast("Class: " + kit.displayName);
             Debug.Log("[ClassCombat] " + kit.displayName + " (F" + (slot + 1) + ") combo " + kit.combo.steps.Length +

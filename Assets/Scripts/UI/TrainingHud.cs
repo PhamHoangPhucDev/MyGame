@@ -292,7 +292,7 @@ namespace GameplayPrototype
             Lay(dpsLabel, UiLayout.Spec.At(tl, tl, new Vector2(10f, -36f), new Vector2(32f, 10f)),
                           UiLayout.Spec.At(tl, tl, new Vector2(60f, -6f), new Vector2(32f, 10f)));
             _dps = UiKit.Label(p, "Dps", "0.0", 16, Gold, TextAnchor.MiddleRight);
-            Lay(_dps, UiLayout.Spec.At(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-10f, -30f), new Vector2(140f, 20f)),
+            Lay(_dps, UiLayout.Spec.At(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-10f, -128f), new Vector2(140f, 20f)),
                       UiLayout.Spec.At(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-22f, -2f), new Vector2(140f, 20f)));
             _dmg = TopLeft(p, "Dmg", "DMG  0", White, new Vector2(8f, -54f), 96f, Up);
             _time = TopRight(p, "Time", "TIME 0.0S", White, new Vector2(-8f, -54f), 96f, Up);
@@ -350,7 +350,7 @@ namespace GameplayPrototype
                 int slot = i;
                 var chip = Flat(parent, "Class" + ClassLetters[i], PlumCard, PlumBorder, true);
                 Lay(chip, UiLayout.Spec.At(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(8f + i * 26f, -66f), new Vector2(22f, 22f)),
-                          UiLayout.Spec.At(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-6f, -100f - i * 28f), new Vector2(24f, 24f)));
+                          UiLayout.Spec.At(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-6f, -198f - i * 28f), new Vector2(24f, 24f)));
                 // Active chip: the 1 px border turns gold (2 px reads too heavy at Px 2).
                 _chipEdge[i] = chip;
                 var btn = chip.gameObject.AddComponent<Button>();
@@ -374,7 +374,7 @@ namespace GameplayPrototype
         void BuildExit(Transform parent)
         {
             var b = Flat(parent, "BackToVillage", Plum, PlumBorder, true);
-            Lay(b, UiLayout.Spec.At(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-6f, -52f), new Vector2(82f, 18f)),
+            Lay(b, UiLayout.Spec.At(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-6f, -150f), new Vector2(82f, 18f)),
                    UiLayout.Spec.At(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-6f, -74f), new Vector2(82f, 18f)));
             var btn = b.gameObject.AddComponent<Button>();
             btn.targetGraphic = b.transform.GetChild(0).GetComponent<Image>();

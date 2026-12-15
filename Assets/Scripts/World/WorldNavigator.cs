@@ -97,7 +97,7 @@ namespace GameplayPrototype
             if (hero != null)
             {
                 var health = hero.GetComponent<Health>();
-                if (health != null && health.IsDead)
+                if (health != null && health.IsDead && !ReviveDialog.Handles) // revive work: maps and dungeons ask first
                 {
                     health.ReviveFull();
                     Show(WorldZone.Hub);
@@ -117,10 +117,13 @@ namespace GameplayPrototype
             if (kb != null && BuildMode.IsOpen)
                 BuildMode.TickKeys(kb);
             if (kb != null && kb.mKey.wasPressedThisFrame)
-                WorldMapPanel.Toggle();
+                AreaMapPanel.OnMapKey();
+            if (kb != null && kb.tabKey.wasPressedThisFrame && (AreaMapPanel.IsOpen || WorldMapPanel.IsOpen))
+                AreaMapPanel.SwitchTab();
             if (kb != null && kb.escapeKey.wasPressedThisFrame)
             {
-                if (WorldMapPanel.IsOpen) { WorldMapPanel.Close(); return; }
+                if (DungeonSelectPanel.IsOpen) { DungeonSelectPanel.Close(); return; }
+                if (AreaMapPanel.IsOpen || WorldMapPanel.IsOpen) { AreaMapPanel.CloseAll(); return; }
                 if (SpendConfirm.Pending) { SpendConfirm.Clear(); return; }
                 if (Mailbox.IsOpen) { Mailbox.Close(); return; }
                 if (BuildMode.IsOpen) { BuildMode.Escape(); return; }
@@ -150,6 +153,12 @@ namespace GameplayPrototype
             if (_coinText != null) _coinText.text = WorldSave.Coins.ToString();
             TickBagGate();
             RefreshZoneStatus();
+            if (DungeonTalk.IsOpen) return;
+            if (DungeonSelectPanel.IsOpen && kb != null && kb.eKey.wasPressedThisFrame)
+            {
+                DungeonSelectPanel.Travel();
+                return;
+            }
             if (WorldMapPanel.IsOpen && kb != null && kb.eKey.wasPressedThisFrame)
             {
                 WorldMapPanel.Travel();
@@ -193,6 +202,9 @@ namespace GameplayPrototype
         }
 
         public void EnterOutdoorCamp() => EnterOutdoorMap("Camp", WorldZone.Training, "", "Goblin Forest Camp");
+
+        /// <summary>Việc 4: the training cave (CaveRun.Start spends the entry first).</summary>
+        public void EnterCave() => EnterOutdoorMap(CaveRun.MapId, WorldZone.Training, "", "Hang Luyện Công");
 
         /// <summary>Opens a layout-built outdoor map (CampMap) the same way for the camp and for layout fields.</summary>
         void EnterOutdoorMap(string mapId, WorldZone zone, string fieldId, string title)
@@ -296,6 +308,8 @@ namespace GameplayPrototype
             if (_boss != null) _boss.SetActive(zone == WorldZone.Boss);
             WorldSites.Activate(zone);
             FieldWorld.Activate(zone == WorldZone.Field ? FieldId : "");
+            if (zone == WorldZone.Hub) AreaCharts.UseHub();
+            else if (zone != WorldZone.Field) AreaCharts.ClearCurrent();
             if (_root != null) _root.SetActive(zone != WorldZone.None);
             if (_worldHud != null) _worldHud.SetActive(zone != WorldZone.None);
             if (_prompt != null && _prompt.transform.parent != null) _prompt.transform.parent.gameObject.SetActive(zone != WorldZone.None);
@@ -555,10 +569,12 @@ namespace GameplayPrototype
             var bag = UiKit.IconButton(taps.transform, "BagButton", "UI_Icon_Inventory", ToggleBag);
             // Touch devices get thumb-sized bag/map taps; the coin row and housing plate move down to match.
             bool touch = UiKit.IsMobile;
-            UiKit.Place(bag, new Vector2(1f, 1f), new Vector2(1f, 1f), touch ? new Vector2(-74f, -6f) : new Vector2(-62f, -8f), touch ? new Vector2(30f, 30f) : new Vector2(22f, 22f));
-            var map = UiKit.IconButton(taps.transform, "MapButton", "UI_Icon_WorldMap", () => WorldMapPanel.Toggle());
-            UiKit.Place(map, new Vector2(1f, 1f), new Vector2(1f, 1f), touch ? new Vector2(-40f, -6f) : new Vector2(-36f, -8f), touch ? new Vector2(30f, 30f) : new Vector2(22f, 22f));
-            _coinText = UiKit.Coins(hud.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-10f, touch ? -40f : -34f));
+            UiKit.Place(bag, new Vector2(1f, 1f), new Vector2(1f, 1f), touch ? new Vector2(-146f, -8f) : new Vector2(-138f, -8f), touch ? new Vector2(30f, 30f) : new Vector2(22f, 22f));
+            var map = UiKit.IconButton(taps.transform, "MapButton", "UI_Icon_WorldMap", () => AreaMapPanel.OpenWorld());
+            UiKit.Place(map, new Vector2(1f, 1f), new Vector2(1f, 1f), touch ? new Vector2(-112f, -8f) : new Vector2(-112f, -8f), touch ? new Vector2(30f, 30f) : new Vector2(22f, 22f));
+            _coinText = UiKit.Coins(hud.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-112f, touch ? -42f : -34f));
+            GemHud.Build(hud.transform, touch); // revive work: kim cương plate under the gold
+            MiniMapHud.Install();
 
             // Zone status plate (Farming P26 / Housing P30): read-only state from existing logic.
             var status = UiKit.Panel(hud.transform, "ZoneStatus", "UI_Panel_HUD");
@@ -573,7 +589,7 @@ namespace GameplayPrototype
             // Housing gets its own compact plate under the coins (top-right), so the yard stays visible in 9:16.
             // Title + have/need chips (wood, stone icons); red only for what is short. Coins live in the coin row above.
             var house = UiKit.Panel(hud.transform, "HouseStatus", "UI_Panel_HUD");
-            UiKit.Place(house, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-6f, touch ? -56f : -46f), new Vector2(96f, 28f))
+            UiKit.Place(house, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-112f, touch ? -76f : -54f), new Vector2(96f, 28f))
                 .Portrait(UiLayout.Spec.At(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-6f, -82f), new Vector2(96f, 28f)));
             _housePanel = house;
             _houseStatus = UiKit.Label(house.transform, "Text", "", 8, Pal.TextW, TextAnchor.MiddleLeft);
@@ -844,6 +860,7 @@ namespace GameplayPrototype
                 string id = item.id;
                 var slot = UiKit.Slot(grid, "Slot_" + id, () => { _bagSel = id; RefreshBag(); });
                 slot.Set(UiKit.ItemIcon(id), loose, sel ? "Selected" : "");
+                if (id == ScrollRules.VipId && slot.qty != null) slot.qty.text = "∞"; // VIP scroll: forever (Việc 3)
                 UiKit.Place(slot, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(4f + (n % 10) * 23f, -4f - (n / 10) * 23f), new Vector2(22f, 22f));
                 n++;
             }
@@ -872,7 +889,7 @@ namespace GameplayPrototype
             UiKit.Icon(big.transform, UiKit.ItemIcon(selected.id), UiKit.Center, Vector2.zero);
             Line(detail.transform, selected.displayName.ToUpperInvariant(), new Vector2(40f, -10f), Pal.TextDark);
             Line(detail.transform, KindName(selected.kind), new Vector2(40f, -22f), Pal.WoodM);
-            Line(detail.transform, "QTY  " + have, new Vector2(8f, -42f), Pal.TextDark);
+            Line(detail.transform, "QTY  " + (selected.id == ScrollRules.VipId ? "∞" : have.ToString()), new Vector2(8f, -42f), Pal.TextDark);
             Line(detail.transform, selected.sell > 0 ? "SELL " + selected.sell + " COINS" : selected.buy > 0 ? "BUY " + selected.buy + " COINS" : "NOT FOR SALE", new Vector2(8f, -54f), Pal.TextDark);
             if (selected.id == Pets.EggId)
             {
@@ -890,6 +907,12 @@ namespace GameplayPrototype
                 combine.interactable = why.Length == 0;
                 Corner(combine, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 8f));
                 if (why.Length > 0) Line(detail.transform, why.ToUpperInvariant(), new Vector2(8f, -66f), Pal.RedL);
+            }
+            else if (selected.id == ScrollRules.Id || selected.id == ScrollRules.VipId)
+            {
+                // Teleport scroll (Việc 3): SỬ DỤNG closes the bag and opens the flight board.
+                var use = UiKit.Button(detail.transform, "Use", "Primary", "SỬ DỤNG", new Vector2(100f, 20f), () => { CloseBag(); ScrollUse.TryOpen(); });
+                Corner(use, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 8f));
             }
             else if (selected.kind == ItemKind.Equipment)
             {

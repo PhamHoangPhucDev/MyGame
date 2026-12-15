@@ -41,17 +41,25 @@ namespace GameplayPrototype
         static bool[,] _wall;
 
         SpriteRenderer _gate;
+        SpriteRenderer _torch;
         Collider2D _gateBlock;
-        UnityEngine.Rendering.Universal.Light2D _gateLight;
         Sprite _gateClosed, _gateOpen;
         readonly List<Vector2Int> _dead = new List<Vector2Int>();
         readonly HashSet<Vector2Int> _seen = new HashSet<Vector2Int>();
+        Vector2 _heroPos;
+        public const float Sight = 3.6f;
 
         /// <summary>Tile that holds the exit gate.</summary>
         public static Vector2Int ExitCell => GateTile();
         /// <summary>Tiles the hero has uncovered this run (minimap fog).</summary>
         public static IReadOnlyCollection<Vector2Int> Seen => _one != null ? _one._seen : null;
         public static bool WasSeen(Vector2Int tile) => _one != null && _one._seen.Contains(tile);
+        /// <summary>True outside the maze. Inside, only the torch radius around the hero.</summary>
+        public static bool Lit(Vector2 world)
+        {
+            if (_one == null || !_one.isActiveAndEnabled) return true;
+            return (_one._heroPos - world).sqrMagnitude <= Sight * Sight;
+        }
         /// <summary>Centre tile of each dead-end room.</summary>
         public static IReadOnlyList<Vector2Int> DeadEnds => _one != null ? _one._dead : null;
         public static bool IsOn => _one != null && _one.gameObject.activeSelf;
@@ -93,7 +101,9 @@ namespace GameplayPrototype
 
         public static void Hide()
         {
-            if (_one != null) _one.gameObject.SetActive(false);
+            if (_one == null) return;
+            _one.Reveal(true);
+            _one.gameObject.SetActive(false);
         }
 
         public static void OpenGate()
@@ -101,7 +111,6 @@ namespace GameplayPrototype
             if (_one == null || _one._gate == null) return;
             if (_one._gateOpen != null) _one._gate.sprite = _one._gateOpen;
             if (_one._gateBlock != null) _one._gateBlock.enabled = false;
-            if (_one._gateLight != null) _one._gateLight.enabled = true;
         }
 
         public static Vector3 CellWorld(Vector2Int tile) => new Vector3(Origin.x + tile.x, Origin.y + (H - 1 - tile.y), 0f);
@@ -152,7 +161,6 @@ namespace GameplayPrototype
             _seen.Clear();
             if (_gate != null && _gateClosed != null) _gate.sprite = _gateClosed;
             if (_gateBlock != null) _gateBlock.enabled = true;
-            if (_gateLight != null) _gateLight.enabled = false;
             foreach (var chest in GetComponentsInChildren<DungeonMazeChest>(true))
                 chest.ResetRun();
         }
@@ -183,8 +191,9 @@ namespace GameplayPrototype
                     cell.transform.position = CellWorld(new Vector2Int(tx, ty));
                     var sr = cell.AddComponent<SpriteRenderer>();
                     sr.sprite = walls.Length > mask ? walls[mask] : null;
-                    sr.color = sr.sprite == null ? new Color(0.45f, 0.42f, 0.38f) : Color.white;
+                    sr.color = sr.sprite == null ? new Color(0.72f, 0.68f, 0.62f) : Color.white;
                     sr.sortingOrder = 4;
+                    Bright(sr);
                     var box = cell.AddComponent<BoxCollider2D>();
                     box.size = Vector2.one;
                 }
@@ -196,11 +205,10 @@ namespace GameplayPrototype
             _gate = gate.AddComponent<SpriteRenderer>();
             _gate.sprite = _gateClosed;
             _gate.sortingOrder = 5;
+            Bright(_gate);
             var block = gate.AddComponent<BoxCollider2D>();
             block.size = Vector2.one;
             _gateBlock = block;
-            _gateLight = Lamp(gate.transform, new Color(1f, 0.85f, 0.3f), 1.6f, 3.2f);
-            _gateLight.enabled = false;
 
             // Dead ends: rooms with one opening. The first two get a chest guarded by spikes.
             int chestsLeft = 2;
@@ -219,6 +227,7 @@ namespace GameplayPrototype
                     var sr = chestGo.AddComponent<SpriteRenderer>();
                     sr.sprite = chestClosed;
                     sr.sortingOrder = 6;
+                    Bright(sr);
                     chestGo.AddComponent<DungeonMazeChest>().Init(sr, chestOpen);
                     Spike(spike, CellWorld(centre) + new Vector3(-1f, 0f, 0f));
                     Spike(spike, CellWorld(centre) + new Vector3(0f, -1f, 0f));
@@ -227,19 +236,7 @@ namespace GameplayPrototype
             // Spikes on two corridor bends.
             Spike(spike, CellWorld(RoomCentre(new Vector2Int(5, 5))) + new Vector3(1f, 1f, 0f));
             Spike(spike, CellWorld(RoomCentre(new Vector2Int(7, 3))) + new Vector3(1f, -1f, 0f));
-
-            // The scene has no global 2D light and these sprites use the lit material: add a dusk fill that
-            // lives (and turns off) with the maze, then warm torch pools on alternate rooms (mockup S2).
-            var fill = new GameObject("DuskFill").AddComponent<UnityEngine.Rendering.Universal.Light2D>();
-            fill.transform.SetParent(transform, false);
-            fill.lightType = UnityEngine.Rendering.Universal.Light2D.LightType.Global;
-            fill.color = new Color(0.86f, 0.82f, 0.95f);
-            fill.intensity = 0.8f;
-            for (int ly = 1; ly < LH; ly += 2)
-                for (int lx = 1; lx < LW; lx += 2)
-                    if (((lx + ly) & 2) == 0)
-                        Lamp(transform, new Color(1f, 0.62f, 0.35f), 0.9f, 3.4f).transform.position =
-                            CellWorld(RoomCentre(new Vector2Int(lx, ly))) + new Vector3(0f, 1.2f, 0f);
+            Torch();
         }
 
         /// <summary>Dirt floor under the maze, grass around it. Generated once, point-filtered at 16 px per tile.</summary>
@@ -249,8 +246,8 @@ namespace GameplayPrototype
             int gw = (W + pad * 2) * 16, gh = (H + pad * 2) * 16;
             var tex = new Texture2D(gw, gh, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[gw * gh];
-            Color32[] grass = { new Color32(0x2C, 0x4A, 0x2A, 255), new Color32(0x35, 0x58, 0x30, 255), new Color32(0x3C, 0x6E, 0x2C, 255) };
-            Color32[] dirt = { new Color32(0x5A, 0x48, 0x38, 255), new Color32(0x6A, 0x56, 0x42, 255), new Color32(0x7A, 0x64, 0x4C, 255) };
+            Color32[] grass = { new Color32(0x18, 0x28, 0x16, 255), new Color32(0x22, 0x34, 0x1C, 255), new Color32(0x2A, 0x40, 0x22, 255) };
+            Color32[] dirt = { new Color32(0x32, 0x28, 0x22, 255), new Color32(0x3E, 0x32, 0x28, 255), new Color32(0x4A, 0x3C, 0x30, 255) };
             int x0 = pad * 16 - 8, y0 = pad * 16 - 8, x1 = x0 + W * 16 + 16, y1 = y0 + H * 16 + 16;
             for (int y = 0; y < gh; y++)
                 for (int x = 0; x < gw; x++)
@@ -272,6 +269,7 @@ namespace GameplayPrototype
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = Sprite.Create(tex, new Rect(0, 0, gw, gh), new Vector2(0.5f, 0.5f), 16f);
             sr.sortingOrder = -50;
+            Bright(sr);
         }
 
         /// <summary>Forest around the maze (mockup S2), Y-sorted like the camp trees; the ground past the exit stays open.</summary>
@@ -294,23 +292,49 @@ namespace GameplayPrototype
                     var go = new GameObject("Tree");
                     go.transform.SetParent(transform, false);
                     go.transform.position = p;
-                    go.AddComponent<SpriteRenderer>().sprite = sprite;
+                    Bright(go.AddComponent<SpriteRenderer>()).sprite = sprite;
                     go.AddComponent<SpriteSorter>();
                     go.AddComponent<TreeCanopyOcclusion>();
                 }
 #endif
         }
 
-        static UnityEngine.Rendering.Universal.Light2D Lamp(Transform parent, Color color, float intensity, float radius)
+        /// <summary>Dark veil with a clear hole. The hole follows the hero and the old spot goes dark again.</summary>
+        void Torch()
         {
-            var lamp = new GameObject("Lamp");
-            lamp.transform.SetParent(parent, false);
-            var light = lamp.AddComponent<UnityEngine.Rendering.Universal.Light2D>();
-            light.lightType = UnityEngine.Rendering.Universal.Light2D.LightType.Point;
-            light.color = color;
-            light.intensity = intensity;
-            light.pointLightOuterRadius = radius;
-            return light;
+            const int size = 128;
+            const float span = 48f;
+            const float clear = 2.2f;
+            const float fade = 4.8f;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x + 0.5f) / size - 0.5f;
+                    float dy = (y + 0.5f) / size - 0.5f;
+                    float dist = Mathf.Sqrt(dx * dx + dy * dy) * span;
+                    byte alpha = (byte)(Mathf.Clamp01(Mathf.InverseLerp(clear, fade, dist)) * 235f);
+                    px[y * size + x] = new Color32(4, 6, 10, alpha);
+                }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            var go = new GameObject("TorchVeil");
+            go.transform.SetParent(transform, false);
+            _torch = go.AddComponent<SpriteRenderer>();
+            _torch.sprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size / span);
+            _torch.sharedMaterial = ProceduralSprites.Unlit;
+            _torch.sortingOrder = 30000;
+        }
+
+        static SpriteRenderer Bright(SpriteRenderer sr)
+        {
+            sr.sharedMaterial = ProceduralSprites.Unlit;
+            return sr;
         }
 
         void Spike(Sprite sprite, Vector3 at)
@@ -322,6 +346,7 @@ namespace GameplayPrototype
             sr.sprite = sprite;
             sr.color = sprite == null ? new Color(0.55f, 0.18f, 0.16f) : Color.white;
             sr.sortingOrder = 5;
+            Bright(sr);
             var box = go.AddComponent<BoxCollider2D>();
             box.isTrigger = true;
             box.size = new Vector2(0.6f, 0.6f);
@@ -332,11 +357,30 @@ namespace GameplayPrototype
         {
             var player = GameObject.FindGameObjectWithTag("Player");
             if (player == null) return;
-            var t = TileAt(player.transform.position);
+            var p = player.transform.position;
+            _heroPos = p;
+            if (_torch != null) _torch.transform.position = new Vector3(p.x, p.y, 0f);
+            Reveal(false);
+            var t = TileAt(p);
             for (int dy = -2; dy <= 2; dy++)
                 for (int dx = -2; dx <= 2; dx++)
                     if (dx * dx + dy * dy <= 5)
                         _seen.Add(new Vector2Int(t.x + dx, t.y + dy));
+        }
+
+        void Reveal(bool force)
+        {
+            var flow = LevelFlow.Instance;
+            var root = flow != null && flow.Spawner != null ? flow.Spawner.EnemyRoot : null;
+            if (root == null) return;
+            for (int i = 0; i < root.childCount; i++)
+            {
+                var enemy = root.GetChild(i);
+                bool on = force || Lit(enemy.position);
+                var sprites = enemy.GetComponentsInChildren<SpriteRenderer>(true);
+                for (int s = 0; s < sprites.Length; s++)
+                    sprites[s].enabled = on;
+            }
         }
 
         static int Mask(int tx, int ty)

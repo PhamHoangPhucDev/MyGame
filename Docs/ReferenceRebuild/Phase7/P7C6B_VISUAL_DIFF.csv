@@ -1,0 +1,8 @@
+frame,source,what_the_sheet_shows,current_camp,gap
+C04 0:08.1,sheet_04.png,Large foreground tree and smaller trees around a dirt clearing. Canopies differ in size.,One canopy size. Clearing is open. Trees ring the path.,Size variety is missing. Moving the current sprites does not create a smaller or larger tree.
+C04 0:21.3,sheet_04.png,Path bends between trees of different heights. Hero stays readable.,Path is a straight dirt lane. Side trees repeat the same oval.,A new silhouette is required before a bend of mixed trees is honest.
+C19 0:08.4,sheet_19.png,Loose tree groups behind the horned tent. Not a single repeated stamp.,Camp portrait shows the same round canopy on both sides of the tent.,Two recolors of one shape. A third sprite is the gap.
+C19 0:12.9,sheet_19.png,Camp sits in a gap with trees behind and beside it.,Tent door and campfire stay visible. Flag is beside the left horn.,Clearing read is already usable. Density is not the missing piece.
+C24 0:01.1,sheet_24.png,Rounder canopies in several sizes. Hero walks under a large crown.,Tree_Forest_A and B are one oval about 62 px wide at PPU 16.,Do not scale A or B. A new 80x72 canopy is the proposed size.
+C24 0:32.3,sheet_24.png,Hero is visible through a faded crown while standing under it.,Hero at a trunk dropped that canopy to alpha 0.40. Trunk stayed opaque.,Occlusion matches the requested alpha for the hero.
+C24 0:34.6,sheet_24.png,Another crown shape beside the path while the hero passes.,Side trees along the lane are the same stamp in two greens.,Repeat remains after any shuffle of the current prefabs.

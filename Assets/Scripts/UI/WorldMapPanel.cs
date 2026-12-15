@@ -89,6 +89,17 @@ namespace GameplayPrototype
             Apply(false);
         }
 
+        void Pick(int index)
+        {
+            if (!CanTravel(index))
+            {
+                Select(index);
+                return;
+            }
+            _sel = index;
+            Go();
+        }
+
         public void TickFade(float dt)
         {
             if (_fade == null) return;
@@ -157,7 +168,9 @@ namespace GameplayPrototype
 
             var title = Label(root, "Title", "WORLD MAP", 14f, 11f, 120f, 12f, Gold, TextAnchor.UpperLeft);
             Label(root, "Subtitle", "Outdoor Regions", 14f + title.preferredWidth + 8f, 11f, 160f, 12f, Mute, TextAnchor.UpperLeft);
-            Label(root, "CloseHint", "[M] Close", 500f, 11f, 126f, 12f, LBlue, TextAnchor.UpperRight);
+            bool touch = UiKit.IsMobile;
+            if (!touch) Label(root, "CloseHint", "[M] Close", 480f, 11f, 126f, 12f, LBlue, TextAnchor.UpperRight);
+            CloseButton(root, touch);
 
             var map = New("Map", root);
             Corner(map, 14f, 34f, 408f, 308f);
@@ -195,6 +208,7 @@ namespace GameplayPrototype
                 halo.raycastTarget = false;
                 var icon = Sprite(host, "Icon", i == 0 ? "UI_WorldMap_Pin_Village" : "UI_WorldMap_Pin_Unlocked", false);
                 Stretch(icon.rectTransform);
+                icon.raycastTarget = true; // buttons only get clicks through a raycast-target graphic
                 var check = Sprite(host, "Check", "UI_WorldMap_Pin_Check", false);
                 var crt = check.rectTransform;
                 crt.anchorMin = crt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -206,7 +220,7 @@ namespace GameplayPrototype
                 Stretch(number.rectTransform);
                 var btn = icon.gameObject.AddComponent<Button>();
                 btn.transition = Selectable.Transition.None;
-                btn.onClick.AddListener(() => Select(captured));
+                btn.onClick.AddListener(() => Pick(captured));
                 _pins[i] = new Pin { halo = halo, icon = icon, check = check, number = number };
             }
 
@@ -214,7 +228,7 @@ namespace GameplayPrototype
             Mid(you.rectTransform, 200.5f, 262.5f, 8f, 8f);
             you.raycastTarget = false;
             MapOutline(Label(map, "YouLabel", "YOU", 170f, 270f, 60f, 10f, White, TextAnchor.UpperCenter));
-            MapOutline(Label(map, "Hint", "[LMB] Select   [E] Travel", 8f, 294f, 220f, 12f, LBlue, TextAnchor.UpperLeft));
+            MapOutline(Label(map, "Hint", touch ? "Tap a region, then TRAVEL" : "[LMB] Select   [E] Travel", 8f, 294f, 220f, 12f, LBlue, TextAnchor.UpperLeft));
 
             var side = Sprite(root, "Side", "UI_WorldMap_SidePanel", true);
             Corner(side.rectTransform, 432f, 34f, 196f, 312f);
@@ -227,6 +241,7 @@ namespace GameplayPrototype
                 int captured = i;
                 var row = Sprite(side.rectTransform, "Row" + i, "UI_WorldMap_Row", true);
                 Corner(row.rectTransform, 4f, 20f + i * 19f, 188f, 17f);
+                row.raycastTarget = true;
                 var badge = Sprite(row.rectTransform, "Badge", "UI_WorldMap_Pin_Unlocked", false);
                 Corner(badge.rectTransform, 4f, 2f, 13f, 13f);
                 badge.raycastTarget = false;
@@ -234,7 +249,7 @@ namespace GameplayPrototype
                 var name = Label(row.rectTransform, "Name", Places[i].name, 21f, 3f, 164f, 12f, White, TextAnchor.UpperLeft);
                 var btn = row.gameObject.AddComponent<Button>();
                 btn.transition = Selectable.Transition.None;
-                btn.onClick.AddListener(() => Select(captured));
+                btn.onClick.AddListener(() => Pick(captured));
                 _rows[i] = new Row { bg = row, badge = badge, name = name, number = num };
             }
 
@@ -247,7 +262,8 @@ namespace GameplayPrototype
 
             var travel = Sprite(side.rectTransform, "Travel", "UI_WorldMap_Button_Travel", true);
             Corner(travel.rectTransform, 8f, 284f, 180f, 20f);
-            _travelText = Label(travel.rectTransform, "Label", "TRAVEL  [E]", 0f, 4f, 180f, 12f, Green, TextAnchor.UpperCenter);
+            travel.raycastTarget = true;
+            _travelText = Label(travel.rectTransform, "Label", touch ? "TRAVEL" : "TRAVEL  [E]", 0f, 4f, 180f, 12f, Green, TextAnchor.UpperCenter);
             _travel = travel.gameObject.AddComponent<Button>();
             _travel.transition = Selectable.Transition.None;
             var colors = _travel.colors;
@@ -325,15 +341,42 @@ namespace GameplayPrototype
                 return;
             }
             if (nav != null) nav.CloseDungeonBoard();
-            // Regions 1-5 used to start the old campaign levels; those are retired in favour of the
+            if (sel == 1 && nav != null)
+            {
+                nav.EnterOutdoorCamp();
+                return;
+            }
+            // Regions 2-5 used to start the old campaign levels; those are retired in favour of the
             // Goblin Camp dungeon, so they open its stage select from the village.
             if (nav != null && nav.Current == WorldZone.None) nav.ReturnFromDungeon();
             DungeonSelectPanel.Open();
         }
 
-        public static bool RegionLocked(int region) => false;
-        public static bool RegionCleared(int region) => false;
+        public static bool RegionLocked(int region) => region == 1 && !GameProgress.IsLevelUnlocked(region);
+        public static bool RegionCleared(int region) => region == 1 && GameProgress.IsLevelUnlocked(region + 1);
         public static bool CanTravel(int index) => index == 0 || (index >= 1 && index <= 5 && !RegionLocked(index));
+
+        /// <summary>X at the top-right corner. Touch gets a wider invisible hit area so a thumb can find it.</summary>
+        static void CloseButton(RectTransform root, bool touch)
+        {
+            float hit = touch ? 28f : 18f;
+            var host = New("Close", root);
+            Corner(host, 640f - 6f - hit, 3f, hit, hit);
+            var pad = host.gameObject.AddComponent<Image>();
+            pad.color = new Color(1f, 1f, 1f, 0f);
+            pad.raycastTarget = true;
+            var icon = Sprite(host, "Icon", "UI_Button_Close_Normal", false);
+            var irt = icon.rectTransform;
+            irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.5f);
+            irt.pivot = new Vector2(0.5f, 0.5f);
+            irt.anchoredPosition = Vector2.zero;
+            irt.sizeDelta = new Vector2(16f, 16f);
+            var btn = host.gameObject.AddComponent<Button>();
+            btn.targetGraphic = icon;
+            btn.transition = Selectable.Transition.SpriteSwap;
+            btn.spriteState = new SpriteState { pressedSprite = UiKit.Get("UI_Button_Close_Pressed") };
+            btn.onClick.AddListener(Close);
+        }
 
         static Text Body(Transform parent, string name, string title, float y, Color body)
         {

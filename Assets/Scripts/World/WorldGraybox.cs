@@ -22,6 +22,7 @@ namespace GameplayPrototype
             if (service == "smith") return Smith;
             if (service == "quest") return Quest;
             if (service == "storage") return Storage;
+            if (service == "dungeon") return new Color(0.35f, 0.45f, 0.62f, 1f);
             return Map;
         }
     }

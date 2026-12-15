@@ -74,7 +74,7 @@ namespace GameplayPrototype
             StartCoroutine(After(d.anticipation, () =>
             {
                 KitVfx.Play(d.vfxFrames, transform.position, d.vfxFps > 1f ? d.vfxFps : 14f, false, -30);
-                ApplyAreaDamage(transform.position, d.radius, d.damage, d.knockback, d.popupColor);
+                ApplyAreaDamage(transform.position, d.radius, Out(d.damage, d), d.knockback, d.popupColor);
                 StunInRadius(transform.position, d.radius, d.stunDuration);
             }));
         }
@@ -103,7 +103,7 @@ namespace GameplayPrototype
                     Vector2 side = new Vector2(-dir.y, dir.x);
                     float sign = Mathf.Sign(Vector2.Dot((Vector2)h.transform.position - (Vector2)transform.position, side));
                     if (Mathf.Abs(sign) < 0.01f) sign = 1f;
-                    h.TakeDamage(d.damage, h.transform.position, side * sign * d.knockback);
+                    h.TakeDamage(Out(d.damage, d), h.transform.position, side * sign * d.knockback);
                     if (h.LastDamageApplied > 0)
                         DamagePopup.Spawn(h.transform.position + Vector3.up * 0.4f, h.LastDamageApplied, d.popupColor);
                 }
@@ -137,13 +137,15 @@ namespace GameplayPrototype
 
         IEnumerator IronWallRoutine(SkillDef d, PlayerMovement move)
         {
+            _ironWallUntil = Time.time + DurationOf(d, d.duration);
             var frames = d.vfxFrames;
             int half = frames != null ? frames.Length / 2 : 0;
             Sprite[] back = half > 0 ? Slice(frames, 0, half) : frames;
             Sprite[] front = half > 0 ? Slice(frames, half, half) : null;
             var rear = KitVfx.PlayAttached(back, transform, Vector3.zero, 8f, false, -8, true);
             var fore = front != null ? KitVfx.PlayAttached(front, transform, Vector3.zero, 8f, false, 30, true) : null;
-            yield return new WaitForSeconds(d.duration);
+            yield return new WaitForSeconds(DurationOf(d, d.duration));
+            _ironWallUntil = 0f;
             if (rear != null) Destroy(rear.gameObject);
             if (fore != null) Destroy(fore.gameObject);
             move?.SetMovementLocked(false);
@@ -168,7 +170,7 @@ namespace GameplayPrototype
                     int row = Mathf.Min(i, d.vfxFrames.Length / 2 - 1);
                     KitVfx.Play(new[] { d.vfxFrames[row * 2], d.vfxFrames[row * 2 + 1] }, transform.position, 8f, false, -30);
                 }
-                ApplyAreaDamage(transform.position, radius, d.damage, d.knockback, d.popupColor);
+                ApplyAreaDamage(transform.position, radius, Out(d.damage, d), d.knockback, d.popupColor);
                 if (i < waves - 1) yield return new WaitForSeconds(d.interval);
             }
         }
@@ -201,7 +203,7 @@ namespace GameplayPrototype
             int waves = Mathf.Max(1, d.count);
             for (int i = 0; i < waves; i++)
             {
-                ApplyAreaDamage(center, d.radius, d.damage, d.knockback, d.popupColor);
+                ApplyAreaDamage(center, d.radius, Out(d.damage, d), d.knockback, d.popupColor);
                 if (d.projectilePoses != null && d.projectilePoses.Length > 0)
                 {
                     int drops = 3;
@@ -249,7 +251,7 @@ namespace GameplayPrototype
                 foreach (var h in list)
                 {
                     if (!hit.Add(h)) continue;
-                    h.TakeDamage(d.damage, h.transform.position, dir * d.knockback);
+                    h.TakeDamage(Out(d.damage, d), h.transform.position, dir * d.knockback);
                     if (h.LastDamageApplied > 0)
                         DamagePopup.Spawn(h.transform.position + Vector3.up * 0.4f, h.LastDamageApplied, d.popupColor);
                 }
@@ -280,7 +282,7 @@ namespace GameplayPrototype
             }
             var sparkle = _kit != null && _kit.combo != null ? _kit.combo.sparkle : null;
             KitProjectile.Fire(spawn, dir, d.projectilePoses,
-                d.speed, d.range, 0, d.knockback, 0, 0.5f, 0f, enemyMask, d.popupColor, null, 1, d.radius, d.vfxFrames, 2, d.damage,
+                d.speed, d.range, 0, d.knockback, 0, 0.5f, 0f, enemyMask, d.popupColor, null, 1, d.radius, d.vfxFrames, 2, Out(d.damage, d),
                 () => ApplyKitHitFeedback(), sparkle);
             _visual?.PlaySlashSwing(facing, false, 0.35f);
         }
@@ -290,10 +292,7 @@ namespace GameplayPrototype
             Vector2 dir = _facing.sqrMagnitude > 0.01f ? _facing.normalized : Vector2.right;
             float dist = d.dashDistance > 0.1f ? d.dashDistance : 3.5f;
             Vector2 from = transform.position;
-            var hit = Physics2D.CircleCast(from, 0.2f, dir, dist);
-            float travel = dist;
-            if (hit.collider != null && hit.collider.GetComponentInParent<PlayerCombat>() == null && hit.collider.GetComponentInParent<EnemyController>() == null)
-                travel = Mathf.Max(0.2f, hit.distance - 0.25f);
+            float travel = StopAtFog(from, dir, dist);
             Vector2 to = from + dir * travel;
             to = CampMap.ClampLanding(from, to);
             if (d.vfxFrames != null && d.vfxFrames.Length >= 4)
@@ -315,6 +314,23 @@ namespace GameplayPrototype
             GetComponent<Health>()?.GrantInvulnerability(0.1f);
         }
 
+        /// <summary>Blink may cross the yard, but not land in unopened fog.</summary>
+        static float StopAtFog(Vector2 from, Vector2 dir, float travel)
+        {
+            var district = GameObject.Find("HomeDistrict");
+            if (district == null) return travel;
+            Vector2 local = district.transform.InverseTransformPoint(from);
+            if (local.x < -18f || local.x >= 18f || local.y < -16f || local.y >= 18f) return travel;
+            const float body = 0.45f;
+            float safe = travel;
+            for (float d = 0.15f; d <= travel; d += 0.15f)
+            {
+                Vector2 p = district.transform.InverseTransformPoint(from + dir * d);
+                if (!HomeArea.Open(p)) { safe = Mathf.Max(0f, d - body); break; }
+            }
+            return safe;
+        }
+
         void BeginRuneZone(SkillDef d)
         {
             var target = CombatTargeting.FindNearestEnemy(transform.position, d.range > 0.1f ? d.range : 5.5f, enemyMask);
@@ -333,7 +349,7 @@ namespace GameplayPrototype
             int ticks = Mathf.Max(1, d.count);
             for (int i = 0; i < ticks; i++)
             {
-                ApplyAreaDamage(center, d.radius, d.damage, 0.2f, d.popupColor);
+                ApplyAreaDamage(center, d.radius, Out(d.damage, d), 0.2f, d.popupColor);
                 if (i < ticks - 1) yield return new WaitForSeconds(d.interval > 0.01f ? d.interval : 0.5f);
             }
         }
@@ -342,7 +358,10 @@ namespace GameplayPrototype
         {
             var health = GetComponent<Health>();
             if (health == null) return;
-            health.SetShield(d.damage > 0 ? d.damage : 40, d.duration > 0.1f ? d.duration : 4f);
+            int absorb = d.damage > 0 ? d.damage : 40;
+            float bonus = SkillTree.Percent(_kit, SkillTree.SlotOf(_kit, d), NodeEffect.Absorption);
+            absorb = Mathf.RoundToInt(absorb * (1f + bonus / 100f));
+            health.SetShield(absorb, d.duration > 0.1f ? d.duration : 4f);
             var frames = d.vfxFrames;
             if (frames == null || frames.Length < 6) return;
             KitVfx.Play(new[] { frames[0] }, transform.position + Vector3.up * 0.4f, 12f, false, 25);
@@ -428,7 +447,7 @@ namespace GameplayPrototype
                 Vector2 at = StarPoint(center, zoneRadius, struck);
                 if (d.projectilePoses != null && d.projectilePoses.Length > 0)
                     KitVfx.Play(d.projectilePoses, at, 12f, false, 40);
-                ApplyAreaDamage(at, 1f, d.damage, d.knockback, d.popupColor);
+                ApplyAreaDamage(at, 1f, Out(d.damage, d), d.knockback, d.popupColor);
                 if (d.hitstop > 0f && HitStop.Instance != null) HitStop.Instance.Trigger(d.hitstop);
                 if (d.shakeAmp > 0f) _cameraFollow?.Shake(d.shakeAmp, d.shakeDur);
                 if (i == 0) KitVfx.ScreenTint(new Color(0.45f, 0.2f, 0.7f, 0.08f), 0.1f);

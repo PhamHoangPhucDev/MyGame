@@ -1,0 +1,44 @@
+feature,status,notes
+Shop buy and sell,COMPLETE,Buy spends the listed price. A short purse buys nothing. Sell removes one and pays the listed price. A third sell of an empty stack fails. METHOD_PASS.
+Storage,COMPLETE,Deposit and withdraw move one. An extra withdraw stays at 0. A full bag no longer deletes the stored stack. METHOD_PASS.
+Crafting,COMPLETE,One craft consumes 1 ore and 1 wood and adds one blade. A second craft while the blade stack is full returns false and keeps the materials. A craft with no materials fails. METHOD_PASS.
+Inventory stack,COMPLETE,AddItem reports only the amount that fits. Potion cap 20 and blade cap 1 are the existing rows.
+Sprout farming,COMPLETE,Plant, growing use does not harvest, one harvest, then the plot replants. Plot key restored. METHOD_PASS.
+Herb gathering,COMPLETE,One use pays one herb. The depleted node pays nothing. Uses restored. METHOD_PASS.
+Ore and wood nodes,COMPLETE,Same gather component as herb. Not gathered this pass because the live ore quests are active.
+Quest claim and chain,COMPLETE,Early accept fails. Claim pays 5 once and opens the next step. Second claim fails. Keys restored. METHOD_PASS.
+q_road_craft ownership,COMPLETE,Decision A. Bag weapon slot or storage counts once. No auto claim and no coins. Full bag craft still spends nothing. METHOD_PASS. Save read back after leaving play mode.
+Five class effects,COMPLETE,All five kits dealt damage. Brom wall reduced damage. Selene shield absorbed 100. Vex stealth broke on Execute. A dead target refused the targeted skills. METHOD_PASS. Numbers were not changed.
+Level 3 wave top-up,COMPLETE,The extra body is the sixth budget spawn while five are the cap. It stays in the wave and does not pay coins. Not a defect.
+Hero death during a clear,COMPLETE,Game Over. Best score unchanged. METHOD_PASS.
+Retry,COMPLETE,Returns to wave 1 with the hero alive. METHOD_PASS.
+World Cyclops visit,COMPLETE,One Cyclops after leaving and entering again. No second EXP. METHOD_PASS.
+Dungeon 1-4 rewards,COMPLETE,Prior pass. Not replayed.
+Equipment stat effect,SPEC_REQUIRED,Slot is saved. appliedToCombat is false. No approved damage formula. Quest ownership is a separate completed rule.
+Fiber planting,SPEC_REQUIRED,Crop row is 12s and 1 herb. Plots plant the sprout. No plot rule.
+Hazard damage,SPEC_REQUIRED,Water and lava return an id. No approved damage.
+Skill nodes,SPEC_REQUIRED,Rows exist. No approved combat effect.
+Gems,SPEC_REQUIRED,Blank row. No approved upgrade rule.
+Housing placement,LIMITED,Slot id is stored. No approved build rule.
+Hero travel roll sprint,LIMITED,Off by default.
+Day night weather,LIMITED,Clock and world tint only.
+Minimap,LIMITED,Zone name only.
+Future region,LIMITED,Locked sign. No new map.
+Level 5,PAUSED,Board stays closed.
+Phase 12E,PAUSED,Not started.
+Co-op and dye,PAUSED,Deferred.
+Keyboard play,NOT_VERIFIED,Method calls only.
+Transaction journal (WorldTx),COMPLETE,Roll-forward journal; replay idempotent; bad journal kept as .bad. METHOD_PASS.
+Gameplay clock and OutOfCombat,COMPLETE,Active time only; 5 s after combat and after Lava; frozen at timeScale 0 and Game Over. METHOD_PASS.
+Class switch rules,COMPLETE,Blocked in combat; no heal; clamp to new max; per-class cooldowns kept. METHOD_PASS. F2 by simulated key NOT_EXECUTED.
+HP save and restore,COMPLETE,gw.v1.hero.hp restored once per session (222/480 across Play sessions). METHOD_PASS.
+Equipment blade armor charm,COMPLETE,Power/DEF/MaxHP applied; craft once; DEF 10 turns 100 into 91. METHOD_PASS.
+Gems,COMPLETE,Ruby/Sapphire/Emerald; limit 3 per type incl. sockets; insert/remove/replace on carried items only. METHOD_PASS.
+Farming seeds and fiber,COMPLETE,Seeds required; sprout 8 s; fiber 12 s gives fiber; full bag keeps READY; active time. METHOD_PASS.
+Water,COMPLETE,Walk x0.75 (4.5 to 3.375). REAL_INPUT_PASS. Dash in water NOT_EXECUTED.
+Lava,COMPLETE,20 HP per active second; bypasses DEF and multipliers; shield absorbs. METHOD_PASS on live frames.
+Skill tree 15 nodes,COMPLETE,Targets per Owner; tiers Lv2/Lv5/Lv10; cap 3; reset out of combat. METHOD_PASS. Live enemy damage NOT_EXECUTED.
+Housing,COMPLETE,Select then build once (3 wood 2 ore 20 coins) then rest to full. METHOD_PASS.
+Pending rewards,COMPLETE,Charm on L1 clear and starter seed x1; never twice; legacy save migration. METHOD_PASS. UNVERIFIED never upgrades (Owner).
+Atomic quest claim,COMPLETE,One transaction for state coins exp item flag next quest. METHOD_PASS.
+Dungeon L1 regression after P1-P7,COMPLETE,Game Over Retry Victory; no second payout. METHOD_PASS. L2-L4 NOT_EXECUTED.

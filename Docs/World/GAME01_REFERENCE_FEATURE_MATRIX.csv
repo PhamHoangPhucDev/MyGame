@@ -1,0 +1,13 @@
+clip,timecode,feature,scene,required_system,evidence_confidence,world01
+C06,catalog groups NPC with this clip,NPC on screen,combat field,dialogue and quest are separate,VERIFIED_FROM_REFERENCE,not this skeleton
+C09,0:11.4,Training dummy and DPS board,training yard,training activity,VERIFIED_FROM_REFERENCE,mob yard with EXP not a dummy
+C10,0:01.1,Mining in the rain,dirt wall,gather node,VERIFIED_FROM_REFERENCE,ore node skeleton
+C08,0:11.5,Gather fox deer bush rock,field,gathering,VERIFIED_FROM_REFERENCE,not creature gathering
+C15,0:26.1,NPC dialogue on a landscape frame,goblin camp,dialogue,VERIFIED_FROM_REFERENCE,short E prompt only
+C16,no frame time in the catalog,Town church roof,town,hub,VERIFIED_FROM_REFERENCE,placeholder village
+C23,no frame time in the catalog,Town shop,town,shop,VERIFIED_FROM_REFERENCE,not built
+C27,no frame time in the catalog,House and crops,home plot,farm,VERIFIED_FROM_REFERENCE,three plots one crop
+C28,0:04.8,Placed road and fields,building view,farm,VERIFIED_FROM_REFERENCE,plots only
+C11,0:32.4,Cyclops boss bar and red ring,boss fight,regional boss,VERIFIED_FROM_REFERENCE,separate arena uses the existing Cyclops
+C21,not decoded,none claimed,unknown,none,NEEDS_VIDEO_VERIFICATION,not used
+USER,n/a,NPC Dungeon Training Ground Resource Gathering Hero Farm Regional Boss,world,those five activities,USER_CONFIRMED,all five have a zone and a return to the village

@@ -104,14 +104,99 @@ namespace GameplayPrototype
         public ClassKit Kit => _kit;
         public event Action<ClassKit> KitChanged;
 
-        /// <summary>Runs this class kit (null restores the scene's own values). Resets cooldowns and the combo.</summary>
+        /// <summary>
+        /// Runs this class kit (null restores the scene's own values). Resets the combo. Each Class keeps its own
+        /// cooldowns, which keep running in active gameplay time while another Class is out (GL-005).
+        /// </summary>
         public void SetKit(ClassKit kit)
         {
+            StashCooldowns();
             _kit = kit;
             ApplyCooldownTotals();
-            ResetCombatState();
+            ResetCombatState(clearCooldowns: false);
+            RestoreCooldowns();
             KitChanged?.Invoke(kit);
         }
+
+        readonly Dictionary<ClassKit, (float[] left, double at)> _kitCooldowns = new();
+
+        static string CooldownKey(ClassKit kit) => WorldCatalog.SavePrefix + "cd." + (kit.classId ?? kit.name).ToLowerInvariant();
+
+        void StashCooldowns()
+        {
+            if (_kit == null) return;
+            _kitCooldowns[_kit] = ((float[])_cooldownRemaining.Clone(), GameplayClock.Now);
+        }
+
+        void RestoreCooldowns()
+        {
+            for (int i = 0; i < _cooldownRemaining.Length; i++) _cooldownRemaining[i] = 0f;
+            if (_kit == null) return;
+            float[] left = null;
+            double at = GameplayClock.Now;
+            if (_kitCooldowns.TryGetValue(_kit, out var stash))
+            {
+                left = stash.left;
+                at = stash.at;
+            }
+            else if (PlayerPrefs.HasKey(CooldownKey(_kit)))
+            {
+                left = ParseCooldowns(PlayerPrefs.GetString(CooldownKey(_kit), ""));
+            }
+            if (left == null) return;
+            float passed = Mathf.Max(0f, (float)(GameplayClock.Now - at));
+            for (int i = 0; i < _cooldownRemaining.Length && i < left.Length; i++)
+                _cooldownRemaining[i] = Mathf.Clamp(left[i] - passed, 0f, Mathf.Max(0f, _cooldownTotal[i]));
+            CooldownsChanged?.Invoke();
+        }
+
+        void SaveCooldowns()
+        {
+            StashCooldowns();
+            foreach (var pair in _kitCooldowns)
+            {
+                if (pair.Key == null) continue;
+                float passed = Mathf.Max(0f, (float)(GameplayClock.Now - pair.Value.at));
+                var parts = new string[pair.Value.left.Length];
+                for (int i = 0; i < parts.Length; i++)
+                    parts[i] = Mathf.Max(0f, pair.Value.left[i] - passed).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+                PlayerPrefs.SetString(CooldownKey(pair.Key), string.Join(",", parts));
+            }
+        }
+
+        static float[] ParseCooldowns(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return null;
+            var parts = raw.Split(',');
+            var list = new float[parts.Length];
+            for (int i = 0; i < parts.Length; i++)
+                if (!float.TryParse(parts[i], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out list[i]))
+                    return null;
+            return list;
+        }
+
+        void OnEnable() => GameplayClock.Flushing += SaveCooldowns;
+        void OnDisable() => GameplayClock.Flushing -= SaveCooldowns;
+
+        /// <summary>Attack or skill still running (OutOfCombat gate).</summary>
+        public bool IsActing => _guardTimer > 0f || _whirlLeft > 0 || _crescentPending || _slashPending || _stealthTimer > 0f || Time.time < _ironWallUntil;
+
+        float _ironWallUntil;
+
+        /// <summary>Outgoing hit: Power from gear/gems and the active Class node that targets this skill, rounded once.</summary>
+        int Out(int baseDamage, SkillDef def) => PetOut(Gear.ScaleOutgoing(baseDamage, SkillTree.Percent(_kit, SkillTree.SlotOf(_kit, def), NodeEffect.Damage)));
+
+        int OutCombo(int baseDamage) => PetOut(Gear.ScaleOutgoing(baseDamage, SkillTree.Percent(_kit, KitSlot.R, NodeEffect.Damage)));
+
+        int PetOut(int damage)
+        {
+            float m = PetBuffs.OutgoingOf(this);
+            if (m == 1f || damage <= 0) return damage;
+            return Mathf.Max(1, Mathf.RoundToInt(damage * m));
+        }
+
+        float DurationOf(SkillDef def, float baseSeconds) =>
+            baseSeconds * (1f + SkillTree.Percent(_kit, SkillTree.SlotOf(_kit, def), NodeEffect.Duration) / 100f);
 
         float AutoTargetRadius => _kit != null ? _kit.combo.autoTargetRadius : slashAutoTargetRadius;
 
@@ -126,7 +211,15 @@ namespace GameplayPrototype
             if (!boss) return true;
             return _stealthDuration - _stealthTimer < 1f;
         }
-        public float NextHitMultiplier => _nextHitMul;
+        public float NextHitMultiplier
+        {
+            get
+            {
+                float pet = 1f;
+                if (TryGetComponent<PetBuffs>(out var b)) pet = b.NextHitMul;
+                return Mathf.Max(_nextHitMul, pet);
+            }
+        }
 
         float _nextHitMul = 1f;
         float _stealthTimer;
@@ -156,12 +249,16 @@ namespace GameplayPrototype
 
         public bool IsReady(SkillId id) => _cooldownRemaining[(int)id] <= 0f;
 
-        public void ResetCombatState()
+        public void ResetCombatState() => ResetCombatState(true);
+
+        public void ResetCombatState(bool clearCooldowns)
         {
             StopAllCoroutines();
             _movement?.OverrideVelocity(Vector2.zero, 0f);
-            for (int i = 0; i < _cooldownRemaining.Length; i++)
-                _cooldownRemaining[i] = 0f;
+            if (clearCooldowns)
+                for (int i = 0; i < _cooldownRemaining.Length; i++)
+                    _cooldownRemaining[i] = 0f;
+            _ironWallUntil = 0f;
             _whirlTimer = 0f;
             _whirlLeft = 0;
             if (_guardTimer > 0f || _reflectHook != null) EndGuard();
@@ -277,7 +374,7 @@ namespace GameplayPrototype
 
         void ReadSkillHotkeys()
         {
-            var kb = Keyboard.current;
+            var kb = PlayerChat.Typing ? null : Keyboard.current; // chat line open: game keys off
             if (kb == null) return;
 
             if (kb.digit1Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame) TryCast(SkillId.FireDash);
@@ -285,15 +382,15 @@ namespace GameplayPrototype
             if (kb.digit3Key.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame) TryCast(SkillId.MawBite);
             if (kb.digit4Key.wasPressedThisFrame || kb.numpad4Key.wasPressedThisFrame) TryCast(SkillId.Bone);
             if (kb.digit5Key.wasPressedThisFrame || kb.numpad5Key.wasPressedThisFrame) TryCast(SkillId.Mace);
-            if (kb.rKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
+            if ((kb.rKey.wasPressedThisFrame && !HomeFarm.Captures) || kb.spaceKey.wasPressedThisFrame)
                 TryBufferSwordTap();
         }
 
         bool SwordHeld()
         {
             if (_debugSwordHeld) return true;
-            var kb = Keyboard.current;
-            return kb != null && (kb.rKey.isPressed || kb.spaceKey.isPressed);
+            var kb = PlayerChat.Typing ? null : Keyboard.current; // chat line open: game keys off
+            return kb != null && ((kb.rKey.isPressed && !HomeFarm.Captures) || kb.spaceKey.isPressed);
         }
 
         void TryBufferSwordTap()
@@ -424,6 +521,7 @@ namespace GameplayPrototype
         {
             int i = (int)id;
             _cooldownRemaining[i] = _cooldownTotal[i];
+            GameplayClock.MarkCombat();
             CooldownsChanged?.Invoke();
         }
 
@@ -540,11 +638,14 @@ namespace GameplayPrototype
                 !CombatVfx.SpawnSwordSlashFrames(transform.position + Vector3.up * 0.42f, swing, _pendingSlashVariant))
                 CombatVfx.SpawnSwordSlash(slashPos, swing, _pendingVfxScale);
             int strikeDamage = _pendingDamage;
-            if (_kit != null && _nextHitMul != 1f)
+            float next = NextHitMultiplier;
+            if (next != 1f)
             {
-                strikeDamage = Mathf.RoundToInt(strikeDamage * _nextHitMul);
+                strikeDamage = Mathf.RoundToInt(strikeDamage * next);
                 _nextHitMul = 1f;
+                if (TryGetComponent<PetBuffs>(out var petNext)) petNext.ConsumeNextHit();
             }
+            strikeDamage = _kit != null ? OutCombo(strikeDamage) : PetOut(Gear.ScaleOutgoing(strikeDamage, 0f));
             ComboStep step = null;
             if (_kit != null && _kit.combo != null && _kit.combo.steps != null && _pendingStep >= 0 && _pendingStep < _kit.combo.steps.Length)
                 step = _kit.combo.steps[_pendingStep];
@@ -569,7 +670,7 @@ namespace GameplayPrototype
             var s = steps[_pendingStep];
             if (s.bleedDamage <= 0 || s.bleedDuration <= 0f) return;
             foreach (var h in _hitBuffer)
-                if (h != null && !h.IsDead) StatusBleed.Apply(h, s.bleedDamage, s.bleedTick, s.bleedDuration);
+                if (h != null && !h.IsDead) StatusBleed.Apply(h, OutCombo(s.bleedDamage), s.bleedTick, s.bleedDuration);
         }
 
         Rigidbody2D Body2D => GetComponent<Rigidbody2D>();
@@ -639,7 +740,7 @@ namespace GameplayPrototype
                 Vector2 dir = Quaternion.Euler(0f, 0f, start + step * i) * baseDir;
                 Vector2 from = lyra ? ArrowSpawn(dir) : (Vector2)transform.position + Vector2.up * 0.45f + dir * 0.3f;
                 KitProjectile.Fire(from, dir, d.projectilePoses, d.speed, d.range,
-                    d.damage, d.knockback, d.bleedDamage, d.bleedTick, d.bleedDuration, enemyMask, d.popupColor, fanHit,
+                    Out(d.damage, d), d.knockback, Out(d.bleedDamage, d), d.bleedTick, d.bleedDuration, enemyMask, d.popupColor, fanHit,
                     trail: lyra && _kit.combo != null ? _kit.combo.projectileTrail : null);
             }
         }
@@ -710,7 +811,7 @@ namespace GameplayPrototype
             if (!executePose)
                 _visual?.PlaySlashSwing(dir, skipWindup: true);
             bool low = target.Normalized < d.threshold;
-            int dmg = Mathf.RoundToInt(d.damage * (low ? d.multiplier : 1f));
+            int dmg = Out(Mathf.RoundToInt(d.damage * (low ? d.multiplier : 1f)), d);
             KitVfx.Play(d.vfxFrames, tp + Vector2.up * 0.4f, d.vfxFps, false, 80);
             if (low) KitVfx.ScreenTint(new Color(0.08f, 0.02f, 0.05f, 0.45f), 0.22f);
             ApplyAreaDamage(tp, 0.6f, dmg, d.knockback, d.popupColor);
@@ -731,7 +832,7 @@ namespace GameplayPrototype
             Vector2 origin = (Vector2)transform.position + _facing * range;
             CombatVfx.SpawnBurst(origin, new Color(1f, 0.45f, 0.15f), 1.55f);
             CombatVfx.SpawnBurst(origin + _facing * 0.35f, new Color(1f, 0.75f, 0.2f), 1.1f);
-            ApplyAreaDamage(origin, d != null ? d.radius : flameRadius, d != null ? d.damage : flameDamage,
+            ApplyAreaDamage(origin, d != null ? d.radius : flameRadius, Out(d != null ? d.damage : flameDamage, d),
                 d != null ? d.knockback : 2.8f, d != null ? d.popupColor : new Color(1f, 0.55f, 0.25f));
         }
 
@@ -770,7 +871,7 @@ namespace GameplayPrototype
             var health = GetComponent<Health>();
             if (health != null && health.IsDead) return;
             float radius = d != null ? d.radius : 1.4f;
-            int damage = d != null ? d.damage : flameDamage;
+            int damage = Out(d != null ? d.damage : flameDamage, d);
             float knock = d != null ? d.knockback : 4f;
             Color pop = d != null ? d.popupColor : new Color(1f, 0.9f, 0.45f);
             float cone = d != null && d.coneDeg > 1f ? d.coneDeg : 70f;
@@ -826,7 +927,7 @@ namespace GameplayPrototype
                 ArenKitVfx.PlayChargeDust(transform.position + Vector3.down * 0.2f);
                 ApplyAreaDamage((Vector2)transform.position + dir * 0.4f,
                     d != null ? d.radius : 0.8f,
-                    d != null ? d.damage : dashDamage,
+                    Out(d != null ? d.damage : dashDamage, d),
                     d != null ? d.knockback : 3f,
                     d != null ? d.popupColor : new Color(0.55f, 0.9f, 1f));
             }
@@ -836,7 +937,7 @@ namespace GameplayPrototype
         {
             var hit = new HashSet<Health>();
             float radius = d != null ? d.radius : 0.8f;
-            int damage = d != null ? d.damage : dashDamage;
+            int damage = Out(d != null ? d.damage : dashDamage, d);
             float knock = d != null ? d.knockback : 3f;
             var color = d != null ? d.popupColor : new Color(0.55f, 0.9f, 1f);
             float t = 0f;
@@ -897,7 +998,7 @@ namespace GameplayPrototype
                 CombatVfx.SpawnCrescent(transform.position + (Vector3)(dir * 0.35f), dir, 1.5f);
                 CombatVfx.SpawnShockwave(transform.position, 1.25f);
             }
-            ApplyAreaDamage((Vector2)transform.position + dir * 0.4f, d != null ? d.radius : dashRadius, d != null ? d.damage : dashDamage,
+            ApplyAreaDamage((Vector2)transform.position + dir * 0.4f, d != null ? d.radius : dashRadius, Out(d != null ? d.damage : dashDamage, d),
                 d != null ? d.knockback : 4.2f, d != null ? d.popupColor : new Color(0.55f, 0.9f, 1f));
         }
 
@@ -973,7 +1074,7 @@ namespace GameplayPrototype
                 CombatVfx.SpawnCrescent(transform.position, -_facing, 1.7f);
                 CombatVfx.SpawnBurst(transform.position, new Color(0.75f, 0.95f, 1f), 1.5f);
             }
-            ApplyAreaDamage(transform.position, d != null ? d.radius : whirlRadius, d != null ? d.damage : whirlDamage,
+            ApplyAreaDamage(transform.position, d != null ? d.radius : whirlRadius, Out(d != null ? d.damage : whirlDamage, d),
                 d != null ? d.knockback : 3.0f, d != null ? d.popupColor : new Color(0.8f, 0.95f, 1f));
         }
 
@@ -983,7 +1084,7 @@ namespace GameplayPrototype
 
         void BeginGuard(SkillDef d = null)
         {
-            _guardTimer = d != null ? d.duration : guardDuration;
+            _guardTimer = d != null ? DurationOf(d, d.duration) : guardDuration;
             var health = GetComponent<Health>();
             health?.SetDamageTakenMultiplier(d != null ? d.multiplier : guardDamageMultiplier);
             if (health != null && d != null && d.reflectFraction > 0.01f)
@@ -1077,7 +1178,7 @@ namespace GameplayPrototype
                 if (!CombatVfx.SpawnSwordSlashFrames(transform.position + Vector3.up * 0.45f, _facing, 2))
                     CombatVfx.SpawnSwordSlash(transform.position + (Vector3)(_facing * 0.4f) + Vector3.up * 0.45f, _facing, 1.7f);
             }
-            ApplyAreaDamage(origin, d != null ? d.radius : crescentRadius, d != null ? d.damage : crescentDamage,
+            ApplyAreaDamage(origin, d != null ? d.radius : crescentRadius, Out(d != null ? d.damage : crescentDamage, d),
                 d != null ? d.knockback : crescentKnockback, d != null ? d.popupColor : new Color(0.7f, 0.95f, 1f));
         }
 

@@ -658,6 +658,7 @@ namespace GameplayPrototype
 
         void DealDamage(Vector2 toPlayer, int damage, float knock)
         {
+            if (!DungeonFenceMaze.Lit(transform.position)) return;
             var playerHealth = _player.GetComponent<Health>();
             if (playerHealth == null || playerHealth.IsDead) return;
             Vector2 hitPoint = _player.position;

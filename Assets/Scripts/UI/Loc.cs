@@ -279,6 +279,15 @@ namespace GameplayPrototype
         static readonly Dictionary<string, string> CoreVi = new()
         {
             // Settings
+            { "THIS AREA", "KHU NÀY" },
+            { "WORLD", "THẾ GIỚI" },
+            { "LEGEND", "CHÚ THÍCH" },
+            { "TRACKING", "ĐANG THEO DÕI" },
+            { "TRACK BOSS", "THEO DÕI BOSS" },
+            { "CLEAR MARK", "XOÁ ĐÁNH DẤU" },
+            { "CHEST", "RƯƠNG" },
+            { "RESOURCE", "TÀI NGUYÊN" },
+            { "FLAG", "CỜ" },
             { "SETTINGS", "CÀI ĐẶT" },
             { "MUSIC", "NHẠC" },
             { "SFX", "HIỆU ỨNG" },

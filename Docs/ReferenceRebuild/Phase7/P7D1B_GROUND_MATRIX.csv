@@ -1,0 +1,89 @@
+section,x,y,before,after,status,note
+summary,Trail,Ground,GrassSoft 656 / GrassDark 240 / Dirt 103 / variants 0,GrassSoft 592 / GrassDark 240 / Dirt 103 / N1 36 / N2 11 / N3 17,PAINTED,999 cells both times. 64/656 = 9.8 percent. Topology unchanged.
+summary,Camp,Ground,N1 45 / N2 19 / N3 25,N1 45 / N2 19 / N3 25,UNCHANGED,Level 1 locked
+summary,AbandonedCamp,Ground,variants 0 total 999,variants 0 total 999,UNCHANGED,Level 3 not painted
+summary,GoblinOutpost,Ground,variants 0 total 2115,variants 0 total 2115,UNCHANGED,Level 4 not painted
+grass,-2,-10,GrassSoftTile,GrassSoft_N3Tile,PAINTED,kept from first pass |x|<=5
+grass,-1,-10,GrassSoftTile,GrassSoft_N3Tile,PAINTED,kept
+grass,-5,-9,GrassSoftTile,GrassSoft_N3Tile,PAINTED,added beside path
+grass,-3,-9,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+grass,3,-9,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+grass,5,-9,GrassSoftTile,GrassSoft_N2Tile,PAINTED,added
+grass,-5,-8,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+grass,3,-8,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+grass,5,-8,GrassSoftTile,GrassSoft_N2Tile,PAINTED,added
+grass,-4,-7,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+grass,-3,-7,GrassSoftTile,GrassSoft_N3Tile,PAINTED,added
+grass,-5,-6,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+grass,-3,-6,GrassSoftTile,GrassSoft_N3Tile,PAINTED,also an inner-corner grass cell
+grass,4,-6,GrassSoftTile,GrassSoft_N3Tile,PAINTED,kept
+grass,5,-6,GrassSoftTile,GrassSoft_N1Tile,PAINTED,kept
+grass,-5,-5,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+grass,-4,-5,GrassSoftTile,GrassSoft_N1Tile,PAINTED,also an inner-corner grass cell
+grass,3,-5,GrassSoftTile,GrassSoft_N2Tile,PAINTED,kept
+grass,4,-5,GrassSoftTile,GrassSoft_N1Tile,PAINTED,kept
+grass,3,-4,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+grass,5,-4,GrassSoftTile,GrassSoft_N1Tile,PAINTED,kept
+grass,-5,-3,GrassSoftTile,GrassSoft_N1Tile,PAINTED,kept
+grass,4,-3,GrassSoftTile,GrassSoft_N1Tile,PAINTED,kept
+grass,-5,-2,GrassSoftTile,GrassSoft_N1Tile,PAINTED,kept
+grass,-4,-2,GrassSoftTile,GrassSoft_N1Tile,PAINTED,kept
+grass,4,-2,GrassSoftTile,GrassSoft_N2Tile,PAINTED,added
+grass,5,-2,GrassSoftTile,GrassSoft_N2Tile,PAINTED,added
+grass,-4,-1,GrassSoftTile,GrassSoft_N1Tile,PAINTED,kept
+grass,-3,-1,GrassSoftTile,GrassSoft_N3Tile,PAINTED,added
+grass,-3,0,GrassSoftTile,GrassSoft_N1Tile,PAINTED,also an inner-corner grass cell
+grass,5,0,GrassSoftTile,GrassSoft_N3Tile,PAINTED,added
+grass,-5,1,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+grass,-4,1,GrassSoftTile,GrassSoft_N2Tile,PAINTED,added
+grass,3,1,GrassSoftTile,GrassSoft_N3Tile,PAINTED,kept
+grass,5,1,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+grass,-5,2,GrassSoftTile,GrassSoft_N2Tile,PAINTED,added
+grass,3,2,GrassSoftTile,GrassSoft_N1Tile,PAINTED,kept
+grass,4,2,GrassSoftTile,GrassSoft_N1Tile,PAINTED,kept
+grass,-4,3,GrassSoftTile,GrassSoft_N1Tile,PAINTED,kept
+grass,2,3,GrassSoftTile,GrassSoft_N3Tile,PAINTED,also an inner-corner grass cell
+grass,4,3,GrassSoftTile,GrassSoft_N2Tile,PAINTED,kept
+grass,5,3,GrassSoftTile,GrassSoft_N1Tile,PAINTED,kept
+grass,-5,4,GrassSoftTile,GrassSoft_N1Tile,PAINTED,kept
+grass,-4,4,GrassSoftTile,GrassSoft_N3Tile,PAINTED,kept
+grass,5,4,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+grass,-5,5,GrassSoftTile,GrassSoft_N1Tile,PAINTED,kept
+grass,-3,5,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+grass,-3,6,GrassSoftTile,GrassSoft_N3Tile,PAINTED,kept
+grass,-2,6,GrassSoftTile,GrassSoft_N1Tile,PAINTED,also an inner-corner grass cell
+grass,4,6,GrassSoftTile,GrassSoft_N3Tile,PAINTED,added
+grass,5,6,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+grass,-5,7,GrassSoftTile,GrassSoft_N2Tile,PAINTED,added
+grass,-4,7,GrassSoftTile,GrassSoft_N2Tile,PAINTED,added
+grass,4,7,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+grass,-5,8,GrassSoftTile,GrassSoft_N2Tile,PAINTED,added
+grass,-3,8,GrassSoftTile,GrassSoft_N1Tile,PAINTED,also an inner-corner grass cell
+grass,3,8,GrassSoftTile,GrassSoft_N3Tile,PAINTED,also an inner-corner grass cell
+grass,5,8,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+grass,-3,9,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+grass,3,9,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+grass,5,9,GrassSoftTile,GrassSoft_N3Tile,PAINTED,added
+grass,1,10,GrassSoftTile,GrassSoft_N3Tile,PAINTED,kept
+grass,2,10,GrassSoftTile,GrassSoft_N3Tile,PAINTED,kept
+grass,2,11,GrassSoftTile,GrassSoft_N1Tile,PAINTED,added
+dirt_inner,-3,-6,GrassSoft_N3Tile,unchanged,NEEDS_COMPATIBILITY,N E S W = DirtM2|DirtM4|GrassSoft_N3|GrassSoft. Not a Camp-proven mask.
+dirt_inner,-4,-5,GrassSoft_N1Tile,unchanged,NEEDS_COMPATIBILITY,DirtM0|DirtM2|GrassSoft|GrassSoft_N1
+dirt_inner,2,-5,GrassSoftTile,unchanged,NEEDS_COMPATIBILITY,triple dirt neighbors
+dirt_inner,-4,-3,GrassSoftTile,unchanged,NEEDS_COMPATIBILITY,GrassSoft_N1|DirtM0|DirtM0|GrassSoft_N1
+dirt_inner,2,-3,GrassSoftTile,unchanged,NEEDS_COMPATIBILITY,triple dirt neighbors
+dirt_inner,-2,-2,GrassSoftTile,unchanged,NEEDS_COMPATIBILITY,GrassSoft|DirtM1|DirtM1|GrassSoft
+dirt_inner,-2,-1,GrassSoftTile,unchanged,NEEDS_COMPATIBILITY,DirtM6|DirtM0|GrassSoft|GrassSoft_N3
+dirt_inner,4,-1,GrassSoftTile,unchanged,NEEDS_COMPATIBILITY,DirtM4|GrassSoft|GrassSoft_N2|DirtM4
+dirt_inner,-3,0,GrassSoft_N1Tile,unchanged,NEEDS_COMPATIBILITY,DirtM4|DirtM6|GrassSoft_N3|GrassSoft
+dirt_inner,2,1,GrassSoftTile,unchanged,NEEDS_COMPATIBILITY,GrassSoft|GrassSoft_N3|DirtM2|DirtM0
+dirt_inner,2,3,GrassSoft_N3Tile,unchanged,NEEDS_COMPATIBILITY,DirtM6|GrassSoft|GrassSoft|DirtM6
+dirt_inner,-3,4,GrassSoftTile,unchanged,NEEDS_COMPATIBILITY,GrassSoft_N1|DirtM2|DirtM2|GrassSoft_N3
+dirt_inner,-2,5,GrassSoftTile,unchanged,NEEDS_COMPATIBILITY,GrassSoft_N1|DirtM2|DirtM2|GrassSoft_N1
+dirt_inner,4,5,GrassSoftTile,unchanged,NEEDS_COMPATIBILITY,GrassSoft_N3|GrassSoft|DirtM0|DirtM6
+dirt_inner,-2,6,GrassSoft_N1Tile,unchanged,NEEDS_COMPATIBILITY,DirtM7|DirtM1|GrassSoft|GrassSoft_N3
+dirt_inner,-3,8,GrassSoft_N1Tile,unchanged,NEEDS_COMPATIBILITY,GrassSoft_N1|DirtM6|DirtM6|GrassSoft
+dirt_inner,3,8,GrassSoft_N3Tile,unchanged,NEEDS_COMPATIBILITY,GrassSoft_N1|GrassSoft|DirtM4|DirtM2
+dirt_outer,13 cells,,DirtM or Dirt,unchanged,LEFT_AS_BASELINE,convex dirt corners. Sample -2,-9 DirtM7; 2,-9 DirtM3; 2,-6 DirtM0; -3,-5 DirtM2; -3,-3 DirtM0; 3,-2 DirtM5; -2,0 DirtM6; -3,1 DirtM4; -3,3 DirtM2; -2,4 DirtM2; 3,7 DirtM4; -2,9 DirtM5. No matching Camp bridge forced.
+dirt_edge,38 grass cells,,one dirt neighbor,unchanged,NORMAL_EDGE,straight grass-to-dirt edges. No wedge.
+dirt_edge,33 dirt cells,,one grass neighbor,unchanged,NORMAL_EDGE,straight dirt body edge. DirtM and Dirt.png not overwritten.

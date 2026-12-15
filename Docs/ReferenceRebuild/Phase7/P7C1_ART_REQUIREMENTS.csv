@@ -1,0 +1,10 @@
+id,kind,new_file,size_px,ppu,palette,must_not_overwrite,status
+G1,grass variant,IncomingAssets/art_review/p7c1/GrassSoft_N1.png,16x16,16,"#6C9A46 #6E9C48 #6F9D49 #6D9B47 #6F9D48 #709E49 #6B9945 #6D9A46",Assets/Art/Tiles/GrassSoft.png,NEEDS APPROVAL
+G2,grass variant,IncomingAssets/art_review/p7c1/GrassSoft_N2.png,16x16,16,same eight GrassSoft colors,Assets/Art/Tiles/GrassSoft.png,NEEDS APPROVAL
+G3,grass variant,IncomingAssets/art_review/p7c1/GrassSoft_N3.png,16x16,16,same eight GrassSoft colors,Assets/Art/Tiles/GrassSoft.png,NEEDS APPROVAL
+D1,dirt inner corner,IncomingAssets/art_review/p7c1/DirtIC_NE.png,16x16,16,"dirt #A88E60 shade #947A50, outside transparent",Assets/Art/Tiles/Dirt.png and DirtM0-DirtM15,NEEDS APPROVAL
+D2,dirt inner corner,IncomingAssets/art_review/p7c1/DirtIC_SE.png,16x16,16,same dirt pair,Assets/Art/Tiles/Dirt.png and DirtM0-DirtM15,NEEDS APPROVAL
+D3,dirt inner corner,IncomingAssets/art_review/p7c1/DirtIC_SW.png,16x16,16,same dirt pair,Assets/Art/Tiles/Dirt.png and DirtM0-DirtM15,NEEDS APPROVAL
+D4,dirt inner corner,IncomingAssets/art_review/p7c1/DirtIC_NW.png,16x16,16,same dirt pair,Assets/Art/Tiles/Dirt.png and DirtM0-DirtM15,NEEDS APPROVAL
+T1,camp tent,IncomingAssets/art_review/p7c1/Tent_GoblinHorn.png,64x80 canvas,16,"TentA greens #3A6C44 #244A34, wood #704A2C, cloth #181020, plus bone horns",Assets/Art/Environment/TentA.png and TentB.png,NEEDS APPROVAL
+R1,tree canopy,IncomingAssets/art_review/p7c1/Tree_Forest_C.png,80x72 canvas,16,match Tree_Forest_A greens and trunk browns,Assets/Art/GoblinCampPhase4/Tree_Forest_A.png and Tree_Forest_B.png,NEEDS APPROVAL

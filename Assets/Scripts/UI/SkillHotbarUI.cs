@@ -113,9 +113,16 @@ namespace GameplayPrototype
         void Update()
         {
             SyncCombatCanvasVisibility();
+            // Joystick only on the portrait (mobile) profile, as AspectProfileService intends.
+            bool stick = UiKit.IsMobile && !_controlsHidden;
+            if (_stickGo != null && _stickGo.activeSelf != stick) _stickGo.SetActive(stick);
+            TickMobileActions();
+            TickZoneControls();
             RefreshCooldowns();
             TickSlotGlows();
             TickHpBar();
+            SnapIcons();
+            RefreshHero();
             TickComboFade();
             RefreshBuffs();
             ApplySafeArea();
@@ -152,7 +159,9 @@ namespace GameplayPrototype
             }
             if (_combatCanvasGo == null) return;
             // Sandbox disables LevelFlow but leaves it on MainMenu, which hid the hotbar.
-            bool show = ReferenceSandboxController.IsActive ||
+            // The world zones (village, training, farm, boss area) keep LevelFlow on MainMenu but still need the hero HUD.
+            bool inWorld = WorldNavigator.Instance != null && WorldNavigator.Instance.Current != WorldZone.None;
+            bool show = ReferenceSandboxController.IsActive || inWorld ||
                         LevelFlow.Instance == null ||
                         (LevelFlow.Instance.State != LevelState.MainMenu &&
                          LevelFlow.Instance.State != LevelState.Loading);
@@ -194,6 +203,7 @@ namespace GameplayPrototype
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 1f;
+            UiKit.FitScaler(canvasGo);
             canvasGo.AddComponent<GraphicRaycaster>();
 
             var safeGo = new GameObject("SafeArea");
@@ -201,76 +211,73 @@ namespace GameplayPrototype
             _safeRoot = safeGo.AddComponent<RectTransform>();
             ApplySafeArea();
 
-            // TOP-LEFT — HP bar (landscape).
-            var hpFrame = CreateImage(_safeRoot, "HeroHpFrame", new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(24f, -18f), new Vector2(_hpWidth + 8f, HpBarHeight + 8f), new Color(0.05f, 0.03f, 0.04f, 0.95f));
-            hpFrame.rectTransform.pivot = new Vector2(0f, 1f);
-            _hpRoot = hpFrame.rectTransform;
-            var hpRim = CreateImage(hpFrame.transform, "Rim", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(_hpWidth + 4f, HpBarHeight + 4f), new Color(0.55f, 0.42f, 0.3f, 1f));
-            var hpWell = CreateImage(hpRim.transform, "Well", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(_hpWidth, HpBarHeight), new Color(0.16f, 0.06f, 0.07f, 1f));
-            _hpTrail = CreateImage(hpWell.transform, "HeroHpTrail", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                Vector2.zero, new Vector2(_hpWidth, HpBarHeight), new Color(1f, 0.86f, 0.62f, 1f));
-            _hpTrail.rectTransform.pivot = new Vector2(0f, 0.5f);
-            _hpTrailRt = _hpTrail.rectTransform;
-            _hpFill = CreateImage(hpWell.transform, "HeroHpFill", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                Vector2.zero, new Vector2(_hpWidth, HpBarHeight), new Color(0.85f, 0.12f, 0.12f, 1f));
-            _hpFill.rectTransform.pivot = new Vector2(0f, 0.5f);
-            _hpFillRt = _hpFill.rectTransform;
-            // 2px highlight along the top of the fill reads as a bevel at pixel scale.
-            var hpShine = CreateImage(_hpFill.transform, "Shine", new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, -1f), new Vector2(0f, 2f), new Color(1f, 0.55f, 0.5f, 0.85f));
-            hpShine.rectTransform.pivot = new Vector2(0.5f, 1f);
+            // TOP-LEFT — hero block: portrait, level badge, HP bar, EXP bar.
+            BuildHeroBlock();
 
             _buffs = new Image[8];
             for (int i = 0; i < _buffs.Length; i++)
             {
                 var b = CreateImage(_safeRoot, "Buff_" + i, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                    new Vector2(24f + i * 50f, -18f - (HpBarHeight + 16f)), new Vector2(48f, 48f), Color.white);
-                b.rectTransform.pivot = new Vector2(0f, 1f);
+                    Vector2.zero, new Vector2(48f, 48f), Color.white);
                 b.preserveAspect = true;
                 b.raycastTarget = false;
                 b.enabled = false;
+                UiKit.Place(b, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(6f + i * 18f, -48f), new Vector2(16f, 16f));
                 _buffs[i] = b;
             }
 
-            // TOP-CENTER — combo (high enough not to cover hero).
+            // TOP-CENTER — combo, under the wave ribbon and objective plate.
             var comboGo = new GameObject("ComboText");
             comboGo.transform.SetParent(_safeRoot, false);
             _comboRt = comboGo.AddComponent<RectTransform>();
-            _comboRt.anchorMin = _comboRt.anchorMax = new Vector2(0.5f, 1f);
-            _comboRt.pivot = new Vector2(0.5f, 1f);
-            _comboRt.anchoredPosition = new Vector2(0f, -56f);
-            _comboRt.sizeDelta = new Vector2(360f, 40f);
+            comboGo.AddComponent<UiLayout>()
+                .Landscape(UiLayout.Spec.At(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(160f, 18f)))
+                .Portrait(UiLayout.Spec.At(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -86f), new Vector2(160f, 18f)));
             _comboText = comboGo.AddComponent<Text>();
             _comboText.font = ResolveUiFont();
-            _comboText.fontSize = 22;
+            _comboText.fontSize = UiKit.Fs(24);
             _comboText.alignment = TextAnchor.MiddleCenter;
             _comboText.color = Color.white;
             _comboText.horizontalOverflow = HorizontalWrapMode.Overflow;
             _comboText.raycastTarget = false;
             WorldLabelsCanvas.ApplyPixelOutline(_comboText, Color.black);
+            LocText.Attach(_comboText);
+            var comboOutline = _comboText.GetComponent<Outline>();
+            if (comboOutline != null) comboOutline.effectDistance = new Vector2(2f, -2f);
             _comboText.text = "";
 
-            // BOTTOM-LEFT — joystick pad (mobile). Low-alpha placeholder on PC / WASD.
-            var stick = CreateImage(_safeRoot, "JoystickPad", new Vector2(0f, 0f), new Vector2(0f, 0f),
-                new Vector2(36f, 28f), new Vector2(140f, 140f), new Color(1f, 1f, 1f, 0.12f));
-            stick.rectTransform.pivot = new Vector2(0f, 0f);
+            // BOTTOM-LEFT — joystick (AspectProfileService shows it only on the portrait profile).
+            var stick = CreateImage(_safeRoot, "JoystickPad", Vector2.zero, Vector2.zero,
+                Vector2.zero, new Vector2(140f, 140f), new Color(1f, 1f, 1f, 0.12f));
             stick.raycastTarget = true;
             var stickKnob = CreateImage(stick.transform, "JoystickKnob", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, new Vector2(56f, 56f), new Color(1f, 1f, 1f, 0.45f));
             stickKnob.raycastTarget = false;
+            if (UiKit.Put(stick, "UI_Joystick_Base", false)) stick.color = new Color(1f, 1f, 1f, 0.85f);
+            if (UiKit.Put(stickKnob, "UI_Joystick_Knob", false)) stickKnob.color = Color.white;
+            UiKit.Place(stick, Vector2.zero, Vector2.zero, new Vector2(10f, 10f), new Vector2(48f, 48f))
+                .Portrait(UiLayout.Spec.At(Vector2.zero, Vector2.zero, new Vector2(10f, 22f), new Vector2(88f, 88f)));
+            UiKit.Place(stickKnob, UiKit.Center, UiKit.Center, Vector2.zero, new Vector2(20f, 20f))
+                .Portrait(UiLayout.Spec.At(UiKit.Center, UiKit.Center, Vector2.zero, new Vector2(40f, 40f)));
+            // Touch devices use thumb-sized controls in landscape too (PC keeps the compact mouse layout).
+            if (Touch)
+            {
+                stick.GetComponent<UiLayout>().Landscape(UiLayout.Spec.At(Vector2.zero, Vector2.zero, new Vector2(18f, 18f), new Vector2(96f, 96f)));
+                stickKnob.GetComponent<UiLayout>().Landscape(UiLayout.Spec.At(UiKit.Center, UiKit.Center, Vector2.zero, new Vector2(38f, 38f)));
+            }
             stick.gameObject.AddComponent<TouchMovePad>().Bind(stickKnob.rectTransform);
+            _stickGo = stick.gameObject;
+            _stickGo.SetActive(UiKit.IsMobile);
 
-            // BOTTOM-CENTER — skills in one horizontal row: 1, 2, 3, 4, 5.
+            // Skills: landscape = one row at the bottom centre (1..5); portrait = arc around the attack button.
             var bar = new GameObject("SkillBar");
+            _skillBar = bar;
             bar.transform.SetParent(_safeRoot, false);
-            var barRt = bar.AddComponent<RectTransform>();
-            barRt.anchorMin = barRt.anchorMax = new Vector2(0.5f, 0f);
-            barRt.pivot = new Vector2(0.5f, 0f);
-            barRt.anchoredPosition = new Vector2(0f, 28f);
-            barRt.sizeDelta = new Vector2(420f, 80f);
+            bar.AddComponent<RectTransform>();
+            bar.AddComponent<UiLayout>()
+                .Landscape(UiLayout.Spec.At(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(150f, 28f)))
+                .Portrait(UiLayout.Spec.At(new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-6f, 8f), new Vector2(124f, 124f)));
+            if (Touch) bar.GetComponent<UiLayout>().Landscape(UiLayout.Spec.At(new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-6f, 8f), new Vector2(124f, 124f)));
 
             var skillDefs = new (SkillId id, string key, string icon)[]
             {
@@ -283,29 +290,330 @@ namespace GameplayPrototype
 
             // BOTTOM-RIGHT — large R Attack (hold supported).
             var attackRoot = new GameObject("AttackButton");
+            _attackGo = attackRoot;
             attackRoot.transform.SetParent(_safeRoot, false);
             var attackRt = attackRoot.AddComponent<RectTransform>();
-            attackRt.anchorMin = attackRt.anchorMax = new Vector2(1f, 0f);
-            attackRt.pivot = new Vector2(1f, 0f);
-            attackRt.anchoredPosition = new Vector2(-36f, 28f);
-            attackRt.sizeDelta = new Vector2(120f, 120f);
+            attackRoot.AddComponent<UiLayout>()
+                .Landscape(UiLayout.Spec.At(new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-10f, 10f), new Vector2(40f, 40f)))
+                .Portrait(UiLayout.Spec.At(new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-14f, 20f), new Vector2(64f, 64f)));
+            if (Touch) attackRoot.GetComponent<UiLayout>().Landscape(UiLayout.Spec.At(new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-14f, 20f), new Vector2(64f, 64f)));
             _attackPunchRt = attackRt;
 
             _slots = new Slot[skillDefs.Length + 1];
             const float slotSize = 68f;
-            const float gap = 14f;
-            float rowWidth = skillDefs.Length * slotSize + (skillDefs.Length - 1) * gap;
-            float startX = -rowWidth * 0.5f + slotSize * 0.5f;
             for (int i = 0; i < skillDefs.Length; i++)
             {
-                float x = startX + i * (slotSize + gap);
                 _slots[i] = BuildSlot(bar.transform, skillDefs[i].id, skillDefs[i].key, UiPixelArt.Icon(skillDefs[i].icon),
-                    new Vector2(x, 0f), slotSize, false);
+                    Vector2.zero, slotSize, false);
+                // Arc centre = attack button centre, in SkillBar space (bottom-right anchor).
+                float a = (185f - 27f * i) * Mathf.Deg2Rad;
+                var arc = new Vector2(-28f + 72f * Mathf.Cos(a), 30f + 72f * Mathf.Sin(a));
+                _slots[i].root.gameObject.AddComponent<UiLayout>()
+                    .Landscape(UiLayout.Spec.At(UiKit.Center, UiKit.Center, new Vector2(-60f + i * 30f, 0f), new Vector2(26f, 26f)))
+                    .Portrait(UiLayout.Spec.At(new Vector2(1f, 0f), UiKit.Center, arc, new Vector2(34f, 34f)));
+                if (Touch)
+                {
+                    // Touch arc: centre = attack centre (-46, 52) from the corner = (-40, 44) in SkillBar space;
+                    // r 78, 30 deg steps from 195 to 75 deg keeps 36 px orbs at least 4 px apart.
+                    float t = (195f - 30f * i) * Mathf.Deg2Rad;
+                    var orbPos = new Vector2(-40f + 78f * Mathf.Cos(t), 44f + 78f * Mathf.Sin(t));
+                    var orbSpec = UiLayout.Spec.At(new Vector2(1f, 0f), UiKit.Center, orbPos, new Vector2(36f, 36f));
+                    _slots[i].root.GetComponent<UiLayout>().Landscape(orbSpec).Portrait(orbSpec);
+                }
             }
 
             _slots[skillDefs.Length] = BuildSlot(attackRoot.transform, SkillId.Sword, "R", UiPixelArt.Icon("sword"),
                 Vector2.zero, 112f, true);
+            SetRel(_slots[skillDefs.Length].root, UiKit.Center, Vector2.one);
             WireAttackHold(_slots[skillDefs.Length]);
+            BuildMobileActions();
+        }
+
+        GameObject _stickGo, _skillBar, _attackGo, _mobile;
+        /// <summary>Touch device (or the editor): thumb-sized controls in both orientations.</summary>
+        static bool Touch => UiKit.IsMobile;
+        static Sprite Orb(string name) => Resources.Load<Sprite>("UI/Interact/" + name);
+        Button _buildBtn, _eraseBtn;
+
+        void BuildMobileActions()
+        {
+            _mobile = new GameObject("MobileActions");
+            _mobile.transform.SetParent(_safeRoot, false);
+            // Fill the safe area so corner anchors on the buttons mean the screen corners.
+            UiKit.Fill(_mobile.AddComponent<RectTransform>());
+            BuildUseButton();
+            // No floating XAY button: build mode opens from the XAY DUNG button on the housing plate.
+            _eraseBtn = MakeAction("EraseButton", "XOA", MobileActionButton.Kind.Erase, new Vector2(-120f, 114f), new Vector2(48f, 32f));
+            _mobile.SetActive(UiKit.IsMobile);
+        }
+
+        Button MakeAction(string name, string label, MobileActionButton.Kind kind, Vector2 pos, Vector2 size)
+        {
+            var button = UiKit.Button(_mobile.transform, name, kind == MobileActionButton.Kind.Build ? "Primary" : "Secondary", label, size, null);
+            button.gameObject.AddComponent<MobileActionButton>().kind = kind;
+            button.GetComponent<UiLayout>()
+                .Landscape(UiLayout.Spec.At(new Vector2(1f, 0f), new Vector2(1f, 0f), pos, size))
+                .Portrait(UiLayout.Spec.At(new Vector2(1f, 0f), new Vector2(1f, 0f), pos, size));
+            return button;
+        }
+
+        GameObject _useGo;
+        Image _useIcon;
+        string _useIconName;
+
+        /// <summary>Round interact button left of the attack button. Its icon follows what E would do right now.</summary>
+        void BuildUseButton()
+        {
+            var img = UiKit.Rect(_mobile.transform, "UseButton").gameObject.AddComponent<Image>();
+            UiKit.Put(img, "UI_InteractButton_Normal", false);
+            img.preserveAspect = true;
+            var btn = img.gameObject.AddComponent<Button>();
+            btn.targetGraphic = img;
+            btn.transition = Selectable.Transition.SpriteSwap;
+            var state = btn.spriteState;
+            state.pressedSprite = UiKit.Get("UI_InteractButton_Pressed");
+            btn.spriteState = state;
+            img.gameObject.AddComponent<MobileActionButton>().kind = MobileActionButton.Kind.Interact;
+            UiKit.Place(img, new Vector2(1f, 0f), new Vector2(1f, 0f), Touch ? new Vector2(-146f, 12f) : new Vector2(-56f, 12f), Touch ? new Vector2(38f, 38f) : new Vector2(30f, 30f))
+                .Portrait(UiLayout.Spec.At(new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-146f, 12f), new Vector2(38f, 38f)));
+            _useIcon = UiKit.Rect(img.transform, "Icon").gameObject.AddComponent<Image>();
+            _useIcon.raycastTarget = false;
+            _useIcon.preserveAspect = true;
+            // 16 px icons drawn at x3 in both profiles (16 kit px landscape, 24 kit px portrait).
+            UiKit.Place(_useIcon, UiKit.Center, UiKit.Center, Vector2.zero, Touch ? new Vector2(21.33f, 21.33f) : new Vector2(16f, 16f))
+                .Portrait(UiLayout.Spec.At(UiKit.Center, UiKit.Center, Vector2.zero, new Vector2(24f, 24f)));
+            _useGo = img.gameObject;
+            _useGo.SetActive(false);
+        }
+
+        /// <summary>Icon for what E does now; null hides the button. UI-only guess from the target's components.</summary>
+        static string UseIcon()
+        {
+            if (SpendConfirm.Pending) return "UI_Icon_Confirm";
+            // Farm mode owns E (sow / water / harvest on the aimed cell); the world target is cleared meanwhile.
+            if (HomeFarm.Active) return string.IsNullOrEmpty(FarmMode.InteractIcon) ? "@IC_Sow" : FarmMode.InteractIcon;
+            var nav = WorldNavigator.Instance;
+            var t = nav != null ? nav.Target : null;
+            if (t == null) return null;
+            var go = t.gameObject;
+            string name = (t.DisplayName ?? "").ToUpperInvariant();
+            if (go.GetComponentInParent<FarmAnimal>() != null || name == "PET") return "@IC_Pet";
+            if (go.GetComponent<FarmEgg>() != null || name.StartsWith("PICK UP")) return "@IC_Pickup";
+            if (go.GetComponent<GatherNode>() != null || go.GetComponent<FarmPlot>() != null || go.GetComponent<HomeClearable>() != null) return "@IC_Harvest";
+            if (go.name == "FarmEntry" || go.GetComponentInParent<FarmMode>() != null)
+                return string.IsNullOrEmpty(FarmMode.InteractIcon) ? "@IC_Sow" : FarmMode.InteractIcon;
+            if (go.GetComponent<MailboxView>() != null || go.GetComponent<TreasureChest>() != null || go.GetComponent<HomeExpandSign>() != null
+                || go.GetComponent<WorldGate>() != null || go.name == "Back" || go.name.StartsWith("To")) return "@IC_Door";
+            if (name.EndsWith("SLOT")) return "UI_Icon_Housing";
+            return "UI_Icon_Talk";
+        }
+
+        void TickUseButton()
+        {
+            if (_useGo == null) return;
+            string icon = UseIcon();
+            bool show = icon != null;
+            if (_useGo.activeSelf != show) _useGo.SetActive(show);
+            if (!show || icon == _useIconName) return;
+            _useIconName = icon;
+            _useIcon.sprite = icon[0] == '@' ? Resources.Load<Sprite>("UI/Interact/" + icon.Substring(1)) : UiKit.Get(icon);
+            _useIcon.enabled = _useIcon.sprite != null;
+        }
+
+        void TickMobileActions()
+        {
+            if (_mobile == null) return;
+            // Build mode hides the whole touch cluster (E included); keep it hidden instead of re-enabling it every frame.
+            bool mobile = UiKit.IsMobile && !_controlsHidden;
+            if (_mobile.activeSelf != mobile) _mobile.SetActive(mobile);
+            if (!mobile) return;
+            TickUseButton();
+            bool housing = WorldNavigator.Instance != null && WorldNavigator.Instance.Current == WorldZone.Housing;
+            if (_buildBtn != null && _buildBtn.gameObject.activeSelf != housing) _buildBtn.gameObject.SetActive(housing);
+            bool erase = false;
+            if (_eraseBtn != null && _eraseBtn.gameObject.activeSelf != erase) _eraseBtn.gameObject.SetActive(erase);
+        }
+
+        bool _controlsHidden;
+
+        /// <summary>BUFF button (TestFreshBoot.Fill) on the hero plate.</summary>
+        public static bool ShowTestBuff = true;
+
+        public void SetSkillsVisible(bool show)
+        {
+            _controlsHidden = !show;
+            if (_skillBar != null) _skillBar.SetActive(show);
+            if (_attackGo != null) _attackGo.SetActive(show);
+            if (_stickGo != null) _stickGo.SetActive(show && UiKit.IsMobile);
+            if (_mobile != null) _mobile.SetActive(show && UiKit.IsMobile);
+            // The class / buff row sits where full-screen tools (build sidebar) open; it hides with the combat controls.
+            if (_classBtn != null) _classBtn.gameObject.SetActive(show);
+            if (_buffBtn != null) _buffBtn.gameObject.SetActive(show && ShowTestBuff);
+        }
+
+        CanvasGroup _skillFade, _attackFade;
+
+        /// <summary>
+        /// Housing and farm hide combat skills; the joystick and the E button stay.
+        /// </summary>
+        void TickZoneControls()
+        {
+            if (_controlsHidden) return;
+            var nav = WorldNavigator.Instance;
+            bool housing = nav != null && nav.Current == WorldZone.Housing;
+            bool show = !HomeFarm.Active && !housing;
+            if (_skillBar != null && _skillBar.activeSelf != show) _skillBar.SetActive(show);
+            if (_attackGo != null && _attackGo.activeSelf != show) _attackGo.SetActive(show);
+            float alpha = 1f;
+            Fade(_skillBar, ref _skillFade, alpha);
+            Fade(_attackGo, ref _attackFade, alpha);
+            bool buff = ShowTestBuff;
+            if (_buffBtn != null && _buffBtn.gameObject.activeSelf != buff) _buffBtn.gameObject.SetActive(buff);
+        }
+
+        static void Fade(GameObject go, ref CanvasGroup group, float alpha)
+        {
+            if (go == null) return;
+            if (group == null)
+            {
+                group = go.GetComponent<CanvasGroup>();
+                if (group == null) group = go.AddComponent<CanvasGroup>();
+            }
+            if (!Mathf.Approximately(group.alpha, alpha)) group.alpha = alpha;
+        }
+        Button _buffBtn;
+        UiBar _expBar;
+        Text _lvText;
+        Text _classText;
+        Button _classBtn;
+        Image _heroEmblem;
+        int _lvShown = -1;
+        int _expShown = -1;
+
+        /// <summary>Kit hero block. The plate keeps the HeroHpFrame name so enemy labels still avoid it.</summary>
+        void BuildHeroBlock()
+        {
+            var plate = UiKit.Panel(_safeRoot, "HeroHpFrame", "UI_Panel_HUD");
+            UiKit.Place(plate, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(6f, -6f), new Vector2(128f, 38f));
+            var shake = UiKit.Rect(plate.transform, "Shake");
+            UiKit.Fill(shake);
+            _hpRoot = shake;
+
+            var frame = UiKit.Panel(shake, "Portrait", "UI_PortraitFrame");
+            UiKit.Place(frame, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(4f, -4f), new Vector2(30f, 30f));
+            var back = UiKit.Panel(frame.transform, "Back", "UI_PortraitBack");
+            back.transform.SetAsFirstSibling();
+            UiKit.Place(back, UiKit.Center, UiKit.Center, Vector2.zero, new Vector2(26f, 26f));
+            _heroEmblem = UiKit.Icon(frame.transform, "UI_Icon_Attack", UiKit.Center, Vector2.zero, 20f);
+            _heroEmblem.preserveAspect = true;
+            var badge = UiKit.Panel(frame.transform, "Level", "UI_LevelBadge");
+            UiKit.Place(badge, new Vector2(1f, 0f), UiKit.Center, new Vector2(-1f, 1f), new Vector2(14f, 14f));
+            _lvText = UiKit.Label(badge.transform, "Lv", "", 8, Pal.GoldL, TextAnchor.MiddleCenter);
+            UiKit.Fill(_lvText);
+
+            _classText = UiKit.Label(shake, "Class", "HERO", 8, Pal.GoldL, TextAnchor.MiddleLeft);
+            LocText.Attach(_classText);
+            UiKit.Place(_classText, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(38f, -3f), new Vector2(86f, 10f));
+            _classBtn = UiKit.Button(plate.transform, "ClassCycle", "Secondary", "CLASS", new Vector2(52f, 14f), CycleClass);
+            UiKit.Place(_classBtn, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(38f, -16f), new Vector2(52f, 14f));
+            var buff = UiKit.Button(plate.transform, "TestBuff", "Primary", "BUFF", new Vector2(40f, 14f), () => TestFreshBoot.Fill());
+            UiKit.Place(buff, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(94f, -16f), new Vector2(40f, 14f));
+            _buffBtn = buff;
+            // Taller tap area (down only would be ideal; symmetric is enough, nothing sits right above).
+            UiKit.Reach(_classBtn, 52f, 26f);
+            UiKit.Reach(buff, 40f, 26f);
+
+            var hpFrame = UiKit.Panel(shake, "HpBar", "UI_Bar_Frame");
+            UiKit.Place(hpFrame, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(38f, -14f), new Vector2(86f, 12f));
+            var well = CreateImage(hpFrame.transform, "Well", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
+                new Color(0.16f, 0.06f, 0.07f, 1f));
+            UiKit.Fill(well, 3f);
+            _hpTrail = CreateImage(well.transform, "HeroHpTrail", Vector2.zero, new Vector2(0f, 1f),
+                Vector2.zero, new Vector2(_hpWidth, 0f), new Color(1f, 0.86f, 0.62f, 1f));
+            _hpTrail.rectTransform.pivot = new Vector2(0f, 0.5f);
+            _hpTrailRt = _hpTrail.rectTransform;
+            _hpFill = CreateImage(well.transform, "HeroHpFill", Vector2.zero, new Vector2(0f, 1f),
+                Vector2.zero, new Vector2(_hpWidth, 0f), new Color(0.85f, 0.12f, 0.12f, 1f));
+            _hpFill.rectTransform.pivot = new Vector2(0f, 0.5f);
+            _hpFillRt = _hpFill.rectTransform;
+            if (UiKit.Put(_hpFill, "UI_Bar_Fill_HP", false)) _hpFill.color = Color.white;
+
+            _expBar = UiKit.Bar(shake, "Exp", "EXP", 86f, true, false);
+            UiKit.Place(_expBar, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(38f, -29f), new Vector2(86f, 6f));
+        }
+
+        /// <summary>Level and EXP from the world save (shared by village and dungeon).</summary>
+        void RefreshHero()
+        {
+            if (_lvText == null) return;
+            int lv = WorldSave.Level;
+            if (lv != _lvShown)
+            {
+                _lvShown = lv;
+                _lvText.text = lv.ToString();
+            }
+            int exp = WorldSave.Exp;
+            if (exp != _expShown && _expBar != null)
+            {
+                _expShown = exp;
+                int step = Mathf.Max(1, WorldCatalog.ExpPerLevel);
+                _expBar.Set(exp % step, step, false);
+            }
+        }
+
+        Canvas _hudCanvas;
+
+        /// <summary>
+        /// Skill icons at a whole-number scale of their source pixels (e.g. 32 px -> 64 on screen),
+        /// so every art pixel is the same size. Re-checked each frame; only writes when the size changes.
+        /// </summary>
+        void SnapIcons()
+        {
+            if (_slots == null) return;
+            if (_hudCanvas == null && _safeRoot != null) _hudCanvas = _safeRoot.GetComponentInParent<Canvas>();
+            float sf = _hudCanvas != null ? Mathf.Max(0.01f, _hudCanvas.scaleFactor) : 1f;
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                var img = _slots[i].icon;
+                if (img == null || img.sprite == null || _slots[i].root == null) continue;
+                float slotPx = _slots[i].root.rect.width * sf;
+                if (slotPx < 1f) continue;
+                Vector2 native = img.sprite.rect.size;
+                float fit = slotPx * (_slots[i].isPrimary ? 0.86f : 0.9f);
+                int n = Mathf.Max(1, Mathf.FloorToInt(fit / Mathf.Max(1f, native.x)));
+                Vector2 size = native * n / sf;
+                var rt = img.rectTransform;
+                // Icons inside a round mask (touch orbs) sit dead centre; square slots keep the raised centre.
+                var centre = rt.parent == _slots[i].root ? new Vector2(0.5f, 0.55f) : new Vector2(0.5f, 0.5f);
+                if (rt.anchorMin != rt.anchorMax || rt.anchorMin != centre)
+                {
+                    rt.anchorMin = rt.anchorMax = centre;
+                    rt.pivot = new Vector2(0.5f, 0.5f);
+                    rt.anchoredPosition = Vector2.zero;
+                }
+                if ((rt.sizeDelta - size).sqrMagnitude > 0.0001f) rt.sizeDelta = size;
+            }
+        }
+
+        /// <summary>Turns fixed-size slot children into fractions of the slot, so the slot can resize per profile.</summary>
+        static void MakeRelative(RectTransform frame, float slotSize)
+        {
+            for (int i = 0; i < frame.childCount; i++)
+            {
+                var rt = frame.GetChild(i) as RectTransform;
+                if (rt == null || rt.anchorMin != rt.anchorMax) continue;
+                Vector2 center = rt.anchorMin + (rt.anchoredPosition + Vector2.Scale(new Vector2(0.5f, 0.5f) - rt.pivot, rt.sizeDelta)) / slotSize;
+                SetRel(rt, center, rt.sizeDelta / slotSize);
+            }
+        }
+
+        static void SetRel(RectTransform rt, Vector2 center, Vector2 size)
+        {
+            rt.anchorMin = center - size * 0.5f;
+            rt.anchorMax = center + size * 0.5f;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = Vector2.zero;
         }
 
         Slot BuildSlot(Transform parent, SkillId id, string key, Sprite iconSprite, Vector2 pos, float slotSize, bool primary)
@@ -314,11 +622,18 @@ namespace GameplayPrototype
                 pos, new Vector2(slotSize, slotSize), Color.white);
             frame.sprite = UiPixelArt.Frame;
             frame.raycastTarget = true;
+            bool orb = Touch && !primary && Orb("UI_SkillOrb_Default") != null;
+            if (orb) frame.sprite = Orb("UI_SkillOrb_Default");
+            else UiKit.Put(frame, primary ? "UI_AttackButton_Normal" : "UI_SkillSlot_Default", false);
 
             var glow = CreateImage(frame.transform, "ReadyGlow", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, new Vector2(slotSize + 8f, slotSize + 8f), new Color(0.55f, 0.9f, 1f, 0.35f));
             glow.enabled = false;
             glow.raycastTarget = false;
+            // Skills: square kit outline flash. Attack: round soft glow to match the round button.
+            if (orb) { glow.sprite = Orb("UI_SkillOrb_Ready"); glow.color = new Color(1f, 1f, 1f, 0.9f); }
+            else if (!primary && UiKit.Put(glow, "UI_SkillSlot_ReadyFlash", false)) glow.color = new Color(1f, 1f, 1f, 0.8f);
+            else if (primary && UiKit.Put(glow, "UI_Mask_Circle32", false)) glow.color = new Color(0.55f, 0.9f, 1f, 0.25f);
 
             var icon = CreateImage(frame.transform, "Icon", new Vector2(0.5f, 0.55f), new Vector2(0.5f, 0.55f),
                 Vector2.zero, new Vector2(slotSize * 0.72f, slotSize * 0.72f), Color.white);
@@ -340,6 +655,18 @@ namespace GameplayPrototype
             cd.fillClockwise = false;
             cd.fillAmount = 0f;
             cd.raycastTarget = false;
+            if (orb && UiKit.Put(cd, "UI_Mask_Circle32", false))
+            {
+                cd.type = Image.Type.Filled;
+                cd.fillMethod = Image.FillMethod.Radial360;
+                cd.color = new Color(0f, 0f, 0f, 0.62f);
+            }
+            else if (UiKit.Put(cd, "UI_SkillSlot_CooldownFill", false))
+            {
+                cd.type = Image.Type.Filled;
+                cd.fillMethod = Image.FillMethod.Radial360;
+                cd.color = Color.white;
+            }
 
             var cdTextGo = new GameObject("CdText");
             cdTextGo.transform.SetParent(frame.transform, false);
@@ -348,12 +675,17 @@ namespace GameplayPrototype
             cdRt.sizeDelta = new Vector2(slotSize, slotSize);
             var cdText = cdTextGo.AddComponent<Text>();
             cdText.font = ResolveUiFont();
-            cdText.fontSize = primary ? 20 : 16;
+            cdText.fontSize = UiKit.Fs(primary ? 20 : 16);
             cdText.alignment = TextAnchor.MiddleCenter;
+            cdText.verticalOverflow = VerticalWrapMode.Overflow;
+            cdText.horizontalOverflow = HorizontalWrapMode.Overflow;
             cdText.color = Color.white;
             cdText.text = "";
             cdText.raycastTarget = false;
             WorldLabelsCanvas.ApplyPixelOutline(cdText, Color.black);
+            var cdFont = cdTextGo.AddComponent<UiLayout>();
+            cdFont.fontPx = 8;
+            cdFont.Apply(true);
 
             var keyGo = new GameObject("Key");
             keyGo.transform.SetParent(frame.transform, false);
@@ -365,12 +697,31 @@ namespace GameplayPrototype
             keyRt.sizeDelta = new Vector2(slotSize, 22f);
             var keyText = keyGo.AddComponent<Text>();
             keyText.font = ResolveUiFont();
-            keyText.fontSize = primary ? 18 : 15;
+            keyText.fontSize = UiKit.Fs(primary ? 18 : 15);
             keyText.alignment = TextAnchor.LowerCenter;
+            // VT323's line box is taller than the 22-unit rect; overflow instead of dropping the digit.
+            keyText.verticalOverflow = VerticalWrapMode.Overflow;
+            keyText.horizontalOverflow = HorizontalWrapMode.Overflow;
             keyText.color = Color.white;
             keyText.text = key;
             keyText.raycastTarget = false;
             WorldLabelsCanvas.ApplyPixelOutline(keyText, Color.black);
+            var keyFont = keyGo.AddComponent<UiLayout>();
+            keyFont.fontPx = 8;
+            keyFont.Apply(true);
+            MakeRelative(frame.rectTransform, slotSize);
+            if (orb || (Touch && primary))
+            {
+                // Round crop: the 32 px kit icons carry a square border; a 26/36 circle hides it inside the orb.
+                var maskImg = CreateImage(frame.transform, "IconMask", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    Vector2.zero, Vector2.one, Color.white);
+                UiKit.Put(maskImg, "UI_Mask_Circle32", false);
+                maskImg.raycastTarget = false;
+                maskImg.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+                SetRel(maskImg.rectTransform, new Vector2(0.5f, 0.5f), Vector2.one * (primary ? 0.72f : 26f / 36f));
+                maskImg.transform.SetSiblingIndex(icon.transform.GetSiblingIndex());
+                icon.transform.SetParent(maskImg.transform, false);
+            }
 
             if (!primary)
             {
@@ -406,13 +757,22 @@ namespace GameplayPrototype
             down.callback.AddListener(_ =>
             {
                 _attackPunch = 0.12f;
+                UiKit.Put(slot.frame, "UI_AttackButton_Pressed", false);
                 combat?.SetSwordHeld(true);
                 combat?.TryCast(SkillId.Sword);
             });
             var up = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
-            up.callback.AddListener(_ => combat?.SetSwordHeld(false));
+            up.callback.AddListener(_ =>
+            {
+                combat?.SetSwordHeld(false);
+                UiKit.Put(slot.frame, "UI_AttackButton_Normal", false);
+            });
             var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
-            exit.callback.AddListener(_ => combat?.SetSwordHeld(false));
+            exit.callback.AddListener(_ =>
+            {
+                combat?.SetSwordHeld(false);
+                UiKit.Put(slot.frame, "UI_AttackButton_Normal", false);
+            });
             trigger.triggers.Add(down);
             trigger.triggers.Add(up);
             trigger.triggers.Add(exit);
@@ -434,9 +794,22 @@ namespace GameplayPrototype
         void OnSelected(SkillId id)
         {
             if (_slots == null) return;
+            // The kit "Selected" sprite is a whole slot, so it replaces the frame instead of covering the icon.
+            bool kit = UiKit.Get("UI_SkillSlot_Selected") != null;
             for (int i = 0; i < _slots.Length; i++)
             {
-                _slots[i].select.enabled = _slots[i].id == id;
+                bool on = _slots[i].id == id;
+                if (!kit)
+                {
+                    _slots[i].select.enabled = on;
+                    continue;
+                }
+                _slots[i].select.enabled = false;
+                if (_slots[i].isPrimary) continue;
+                if (Touch && Orb("UI_SkillOrb_Default") != null)
+                    _slots[i].frame.sprite = Orb(on ? "UI_SkillOrb_Selected" : "UI_SkillOrb_Default");
+                else
+                    UiKit.Put(_slots[i].frame, on ? "UI_SkillSlot_Selected" : "UI_SkillSlot_Default", false);
             }
         }
 
@@ -457,25 +830,25 @@ namespace GameplayPrototype
             if (hits >= 20)
             {
                 _comboEmphasis = 1.35f;
-                _comboText.fontSize = 22;
+                _comboText.fontSize = UiKit.Fs(40);
                 _comboText.color = new Color(1f, 0.92f, 0.55f, 1f);
             }
             else if (hits >= 10)
             {
                 _comboEmphasis = 1f;
-                _comboText.fontSize = 20;
+                _comboText.fontSize = UiKit.Fs(32);
                 _comboText.color = new Color(0.85f, 0.95f, 1f, 1f);
             }
             else if (hits >= 5)
             {
                 _comboEmphasis = 0.55f;
-                _comboText.fontSize = 18;
+                _comboText.fontSize = UiKit.Fs(32);
                 _comboText.color = Color.white;
             }
             else
             {
                 _comboEmphasis = 0.2f;
-                _comboText.fontSize = 16;
+                _comboText.fontSize = UiKit.Fs(24);
                 _comboText.color = Color.white;
             }
         }
@@ -493,6 +866,15 @@ namespace GameplayPrototype
             else
                 c.a = _comboFade / ComboFadeTime;
             _comboText.color = c;
+        }
+
+        void CycleClass()
+        {
+            if (_classes == null) _classes = FindFirstObjectByType<ClassCombat>();
+            if (_classes == null) return;
+            int slot = _classes.ActiveSlot;
+            bool dungeon = LevelFlow.Instance != null && LevelFlow.Instance.ActiveLevel != null;
+            _classes.Select(slot < 0 ? 0 : (slot + 1) % 5, dungeon);
         }
 
         void OnKitChanged(ClassKit _)
@@ -516,26 +898,37 @@ namespace GameplayPrototype
                 Sprite sprite = icons != null && classId != null ? icons.Skill(classId, _slots[i].id) : null;
                 if (sprite != null)
                 {
-                    float px = _slots[i].isPrimary ? 96f : 64f;
+                    float f = _slots[i].isPrimary ? 96f / 112f : 64f / 68f;
                     _slots[i].icon.sprite = sprite;
-                    _slots[i].icon.rectTransform.sizeDelta = new Vector2(px, px);
                     // Leave the painted icon frame outside the cooldown disc.
-                    float cd = px * 0.62f;
-                    _slots[i].cooldownOverlay.rectTransform.sizeDelta = new Vector2(cd, cd);
+                    SetRel(_slots[i].cooldownOverlay.rectTransform, UiKit.Center, new Vector2(f * 0.62f, f * 0.62f));
                 }
                 else if (_slots[i].fallbackIcon != null)
                 {
                     _slots[i].icon.sprite = _slots[i].fallbackIcon;
-                    _slots[i].icon.rectTransform.sizeDelta = _slots[i].fallbackSize;
-                    float slot = _slots[i].root.sizeDelta.x;
-                    _slots[i].cooldownOverlay.rectTransform.sizeDelta = new Vector2(slot - 10f, slot - 10f);
+                    float cd = _slots[i].isPrimary ? 102f / 112f : 58f / 68f;
+                    SetRel(_slots[i].cooldownOverlay.rectTransform, UiKit.Center, new Vector2(cd, cd));
                 }
+            }
+            if (_classText != null)
+                _classText.text = string.IsNullOrEmpty(classId) ? "HERO" : classId.ToUpperInvariant();
+            if (_classBtn != null)
+            {
+                var label = _classBtn.GetComponentInChildren<Text>();
+                if (label != null) label.text = string.IsNullOrEmpty(classId) ? "CLASS" : classId.ToUpperInvariant();
+            }
+            if (_heroEmblem != null)
+            {
+                Sprite emblem = icons != null && classId != null ? icons.Skill(classId, SkillId.Sword) : null;
+                if (emblem != null) _heroEmblem.sprite = emblem;
+                else UiKit.Put(_heroEmblem, "UI_Icon_Attack", false);
             }
         }
 
         void RefreshBuffs()
         {
             if (_buffs == null) return;
+            PetBuffSlots.Tick(_safeRoot);
             var icons = ClassUiIcons.Active;
             bool show = icons != null && combat != null;
             var health = combat.GetComponent<Health>();
@@ -579,6 +972,8 @@ namespace GameplayPrototype
                 bool ready = rem <= 0.01f;
                 _slots[i].cooldownOverlay.fillAmount = n;
                 _slots[i].cooldownText.text = rem > 0.05f ? rem.ToString("0.0") : "";
+                // Key label and cooldown number share the slot; show one at a time.
+                if (_slots[i].keyText != null) _slots[i].keyText.enabled = rem <= 0.05f;
                 if (_slots[i].icon != null)
                     _slots[i].icon.color = ready ? Color.white : new Color(0.75f, 0.75f, 0.75f, 1f);
 
@@ -634,30 +1029,43 @@ namespace GameplayPrototype
             else if (n > _hpTrailValue)
                 _hpTrailValue = n; // heals snap the trail up too
             _hpShown = n;
-            _hpFillRt.sizeDelta = new Vector2(_hpWidth * n, HpBarHeight);
+            _hpFillRt.sizeDelta = new Vector2(_hpWidth * n, 0f);
         }
 
         void TickHpBar()
         {
             if (_hpTrailRt == null) return;
             float dt = Time.unscaledDeltaTime;
+            var well = _hpTrailRt.parent as RectTransform;
+            if (well != null && well.rect.width > 1f) _hpWidth = well.rect.width;
+            if (_hpFillRt != null) _hpFillRt.sizeDelta = new Vector2(_hpWidth * _hpShown, 0f);
             if (_hpTrailDelay > 0f)
                 _hpTrailDelay -= dt;
             else if (_hpTrailValue > _hpShown)
                 _hpTrailValue = Mathf.MoveTowards(_hpTrailValue, _hpShown, 0.6f * dt);
-            _hpTrailRt.sizeDelta = new Vector2(_hpWidth * _hpTrailValue, HpBarHeight);
+            _hpTrailRt.sizeDelta = new Vector2(_hpWidth * _hpTrailValue, 0f);
 
             // Low HP: fill pulses toward a brighter red.
             if (_hpFill != null)
             {
-                var baseRed = new Color(0.85f, 0.12f, 0.12f, 1f);
-                if (_hpShown > 0f && _hpShown < 0.3f)
+                // Kit fill is tinted white; the low-HP pulse still shows on top of it.
+                bool kitFill = _hpFill.sprite != null && _hpFill.sprite.name == "UI_Bar_Fill_HP";
+                if (kitFill)
                 {
-                    float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 10f);
-                    _hpFill.color = Color.Lerp(baseRed, new Color(1f, 0.45f, 0.35f, 1f), p);
+                    float p = _hpShown > 0f && _hpShown < 0.3f ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 10f) : 0f;
+                    _hpFill.color = Color.Lerp(Color.white, new Color(1f, 0.7f, 0.65f, 1f), p);
                 }
                 else
-                    _hpFill.color = baseRed;
+                {
+                    var baseRed = new Color(0.85f, 0.12f, 0.12f, 1f);
+                    if (_hpShown > 0f && _hpShown < 0.3f)
+                    {
+                        float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 10f);
+                        _hpFill.color = Color.Lerp(baseRed, new Color(1f, 0.45f, 0.35f, 1f), p);
+                    }
+                    else
+                        _hpFill.color = baseRed;
+                }
             }
 
             if (_hpRoot != null)
@@ -668,7 +1076,7 @@ namespace GameplayPrototype
                     _hpShake -= dt;
                     x = (Mathf.Repeat(_hpShake * 40f, 1f) < 0.5f ? -2f : 2f); // 2px pixel jitter
                 }
-                _hpRoot.anchoredPosition = new Vector2(x, -22f);
+                _hpRoot.anchoredPosition = new Vector2(x, 0f);
             }
         }
 
@@ -709,7 +1117,7 @@ namespace GameplayPrototype
 
         static Font ResolveUiFont()
         {
-            var pixel = Resources.Load<Font>("Fonts/PressStart2P-Regular");
+            var pixel = UiKit.Font;
             if (pixel != null) return pixel;
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font != null) return font;

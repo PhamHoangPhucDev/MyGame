@@ -78,4 +78,4 @@ MonoBehaviour:
   targetCompletionTime: 210
   starHpRatio: 0.4
   recommendedMaxAlive: 9
-  nextLevelNumber: 5
+  nextLevelNumber: 0

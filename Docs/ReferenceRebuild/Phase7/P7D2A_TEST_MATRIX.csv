@@ -1,0 +1,24 @@
+id,method,expected,actual,evidence,status
+T01,OBSERVE,HEAD 2f554ad and stash untouched,reference_rebuild_r2c at 2f554ad; 0cb5172 and a79eb1b present; stash@{0} unchanged,git log,PASS
+T02,OBSERVE,Level 2 ground and overlay still present after Play,Trail 999 cells N1/N2/N3 36/11/17; DirtCorners 35; trees A B Compact at the 7D.1A positions; scene not dirty,edit-mode count after stop,PASS
+T03,OBSERVE,Wave 1 gate is locked,ExitUnlocked false; gate (0.30 8.20) color 0.35 0.35 0.40; objective CLEAR WAVES TO OPEN EXIT,wave1_portrait.png,PASS
+T04,OBSERVE,Wave rosters match LevelFlow,W1 2 goblin + 1 archer; W2 2+2 archers; W3 2 goblin + 1 archer + 1 gobrider; W4 2 goblin + 1 archer + 2 gobriders,play census,PASS
+T05,METHOD_CALL,Four waves complete without a stuck wave,Waves advanced 1 to 4 after Health.TakeDamage on the alive set and the real transition delays. Not a keyboard clear,wave2_portrait.png wave3_portrait.png wave4_locked.png,PARTIAL
+T06,OBSERVE,Gate stays locked through wave 4 and opens only after the last transition,During wave 4 Playing exit was false. After the 1.75s transition exit true color 0.45 0.90 0.55 and objective REACH THE EXIT. State stayed Playing,exit_unlocked.png,PASS
+T07,POSITION_SET,Locked gate does not award victory,Hero crossed the gate area during wave 1. State stayed Playing and ExitUnlocked stayed false,eval,PASS
+T08,POSITION_SET,Unlocked gate trigger calls victory,Hero placed on the open gate. Overlap included LevelExitGate. State became Victory on level 2. Kills 21 score 585 stars 3 time 109.82s,victory.png,PARTIAL
+T09,METHOD_CALL,NextLevel starts Level 3,NextLevel opened ABANDONED CAMP map AbandonedCamp wave 1/4 spawn (0.20 -8.20) HP 400 one hero. Trail inactive,level3_arrived.png,PARTIAL
+T10,OBSERVE,Real damage can reach Game Over,Wave 1 HP fell 400 to 0 from enemy hits. State GameOver one hero one GameOver root. A second death happened as wave 4 started on the first attempt. Not DebugKillHero,game_over.png wave4_gameover.png,PASS
+T11,METHOD_CALL,Retry restarts Level 2 wave 1,Retry returned Playing FOREST TRAIL wave 1/4 HP 400/400 one hero spawn (0.20 -7.50) exit locked,retry_wave1.png,PARTIAL
+T12,OBSERVE,Labels do not overlap HUD on the wave 1 frame,3 labels on screen pairs 0 unresolved px 0. Anchors (308 684) (240 592) (368 952). Names Goblin Lv.3 and Goblin Archer Lv.3,eval plus wave1_portrait.png,PASS
+T13,NOT_TESTED,Archer bolt is visible and damages the hero,Ranged config standOff 2.40 range 7. No R2CBolt object was seen. Hero HP did fall from contact,eval,NOT_TESTED
+T14,NOT_TESTED,R Space and skills 1-5 damage a mob,No keyboard. TakeDamage was the test method not a hero attack,n/a,BLOCKED
+T15,NOT_TESTED,Combo counter increments from hero hits,Not exercised,n/a,NOT_TESTED
+T16,OBSERVE,Portrait 576x1024 ortho 8 and landscape 1920x1080 ortho 8.44,Both captured on Level 2,wave1_portrait.png landscape_wave1.png,PASS
+T17,OBSERVE,Level 1 still starts,StartLevelByNumber(1) GOBLIN FOREST CAMP wave 1/4 spawn (0.20 -6.20),eval,PASS
+T18,OBSERVE,Level 3 and 4 ground were not edited,AbandonedCamp 999 with 0 variants. GoblinOutpost 2115 with 0 variants. Camp N 45/19/25,edit-mode count,PASS
+T19,OBSERVE,QA victory does not pretend to be a new save,Before and after unlock 5. L2 stayed 832/22/3/21.49 because score 585 time 109.82 and combo did not beat the stored bests,prefs snapshot,PASS
+T20,OBSERVE,No new console errors,groundTruth.consoleErrors 0 after stop. Buffer still has old tool GUID lines,console,PASS
+T21,OBSERVE,New Windows player builds,StandaloneWindows64 Development succeeded 0 errors. Game01_Level2.exe. Campaign scene packed. DirtBr_L2 textures packed. Not the 7C.7A exe,build_5e3662d3f7ba,PASS
+T22,BLOCKED,Player launches and accepts real input,Exe was not started. Desktop control was not used,n/a,BLOCKED
+T23,NOT_TESTED,Canopy alpha 0.40 on this pass,Not remeasured. Trees were still at the saved positions,n/a,NOT_TESTED

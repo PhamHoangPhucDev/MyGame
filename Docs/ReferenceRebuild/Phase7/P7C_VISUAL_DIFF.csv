@@ -1,0 +1,7 @@
+area,result,evidence
+ground texture,NEEDS ART,Live ground is still GrassSoftTile. GrassA/B/C and Rebuild GrassSoft_V1/V2 are a different green and were not mixed in.
+dirt path,PARTIAL,25 GrassSoft cells became live Dirt/DirtM shoulders. The south approach still reads as a road. No inner-corner tile exists for this dirt color.
+tree density,PARTIAL,The 14 Camp trees stay where Phase 7A placed them. They were not scaled. Reference canopies are larger.
+camp props,PARTIAL,TentA, TentB, Brazier_Bowl, barrels, crate, bones, flag, and cauldron were already on Camp. None were moved. They are not the horned reference tents.
+hero visibility,PASS,Portrait spawn and camp shots keep the hero on open dirt. Center samples from y -6.2 to 7.2 hit only the existing campfire at y 3.4.
+reference similarity,PARTIAL,Same scene, spawn, and portrait framing as the before shots. Not a 90 to 100 percent match.

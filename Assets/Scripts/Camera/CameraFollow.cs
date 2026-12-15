@@ -23,6 +23,9 @@ namespace GameplayPrototype
 
         Vector3 _velocity;
         Vector3 _basePos;
+        Vector2 _pan;
+        float _zoom = 1f;
+        float _baseOrtho = -1f;
         bool _initialized;
         float _shakeAmp;
         float _shakeDuration;
@@ -33,6 +36,43 @@ namespace GameplayPrototype
 
         public Vector3 BasePosition => _basePos;
         public Vector3 FollowOffset => offset;
+        /// <summary>Build mode looks around the yard. The hero follow returns when this is off.</summary>
+        public bool LooseFollow { get; set; }
+
+        public void AddPan(Vector2 worldDelta)
+        {
+            _pan.x = Mathf.Clamp(_pan.x + worldDelta.x, -10f, 10f);
+            _pan.y = Mathf.Clamp(_pan.y + worldDelta.y, -10f, 10f);
+        }
+
+        public void ClearPan()
+        {
+            _pan = Vector2.zero;
+            _zoom = 1f;
+            if (_cam == null) _cam = GetComponent<Camera>();
+            if (_cam != null && _baseOrtho > 0f) _cam.orthographicSize = _baseOrtho;
+        }
+
+        /// <summary>1 is the current size. Higher looks closer. Kept between 0.75 and 1.5.</summary>
+        public float Zoom
+        {
+            get => _zoom;
+            set => ZoomAt(value / Mathf.Max(0.01f, _zoom), new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+        }
+
+        public void ZoomAt(float factor, Vector2 screenPivot)
+        {
+            if (_cam == null) _cam = GetComponent<Camera>();
+            if (_cam == null) return;
+            if (_baseOrtho < 0f) _baseOrtho = _cam.orthographicSize;
+            float next = Mathf.Clamp(_zoom * factor, 0.75f, 1.5f);
+            if (Mathf.Approximately(next, _zoom)) return;
+            Vector3 before = _cam.ScreenToWorldPoint(new Vector3(screenPivot.x, screenPivot.y, -transform.position.z));
+            _zoom = next;
+            _cam.orthographicSize = _baseOrtho / _zoom;
+            Vector3 after = _cam.ScreenToWorldPoint(new Vector3(screenPivot.x, screenPivot.y, -transform.position.z));
+            _pan += (Vector2)(before - after);
+        }
 
         public void SetTarget(Transform followTarget)
         {
@@ -91,7 +131,7 @@ namespace GameplayPrototype
             if (target == null)
                 return;
 
-            Vector3 desired = target.position + offset;
+            Vector3 desired = target.position + offset + new Vector3(_pan.x, _pan.y, 0f);
             if (lockZ)
                 desired.z = offset.z;
 
@@ -103,10 +143,13 @@ namespace GameplayPrototype
             }
 
             _basePos = Vector3.SmoothDamp(_basePos, desired, ref _velocity, smoothTime);
-            if (useBounds)
-                ClampToBounds(ref _basePos);
-            // Authored bounds can leave the hero under the HUD or off-screen on wide maps.
-            KeepTargetOnScreen(ref _basePos);
+            if (!LooseFollow)
+            {
+                if (useBounds)
+                    ClampToBounds(ref _basePos);
+                // Authored bounds can leave the hero under the HUD or off-screen on wide maps.
+                KeepTargetOnScreen(ref _basePos);
+            }
 
             Vector3 shakeOffset = Vector3.zero;
             if (_shakeElapsed < _shakeDuration)
@@ -125,6 +168,11 @@ namespace GameplayPrototype
             if (lockZ)
                 finalPos.z = offset.z;
             transform.position = finalPos;
+            if (LooseFollow && _zoom != 1f)
+            {
+                if (_baseOrtho < 0f) _baseOrtho = _cam != null ? _cam.orthographicSize * _zoom : 0f;
+                if (_cam != null && _baseOrtho > 0f) _cam.orthographicSize = _baseOrtho / _zoom;
+            }
         }
 
         void ClampToBounds(ref Vector3 pos)

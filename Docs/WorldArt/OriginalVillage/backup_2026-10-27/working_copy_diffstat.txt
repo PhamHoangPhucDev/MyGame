@@ -1,0 +1,19 @@
+ Assets/Data/Levels/Level4_GoblinOutpost.asset      |     2 +-
+ Assets/IncomingAssets.meta                         |     8 -
+ .../Resources/Fonts/PressStart2P-Regular.ttf.meta  |     2 +-
+ Assets/Scenes/GameplayPrototype_Phase4Test.unity   | 11574 ++++++++++---------
+ Assets/Scripts/Combat/DamagePopup.cs               |   298 +-
+ Assets/Scripts/Enemy/EnemySpawner.cs               |     6 +-
+ Assets/Scripts/Enemy/EnemyWorldUI.cs               |   241 +-
+ Assets/Scripts/Level/LevelFlow.cs                  |    43 +-
+ Assets/Scripts/Level/LevelFlowUI.cs                |   193 +-
+ Assets/Scripts/Level/LevelMapController.cs         |    11 +
+ Assets/Scripts/UI/BossHudUI.cs                     |    22 +-
+ Assets/Scripts/UI/SkillHotbarUI.cs                 |   285 +-
+ Assets/Settings/DefaultVolumeProfile.asset         |     3 +
+ Assets/Settings/InputSystem_Actions.inputactions   |    58 +-
+ Assets/Settings/UniversalRP.asset                  |    66 +-
+ .../UniversalRenderPipelineGlobalSettings.asset    |    16 +-
+ ProjectSettings/ProjectSettings.asset              |     8 +-
+ ProjectSettings/UnityConnectSettings.asset         |     2 +-
+ 18 files changed, 7404 insertions(+), 5434 deletions(-)

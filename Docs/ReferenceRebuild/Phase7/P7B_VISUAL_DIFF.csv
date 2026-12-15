@@ -1,0 +1,11 @@
+id,severity,area,clip,timecode,reference,current,action
+V1,P1,damage size,C03,0:40.6,Very large stacked white numbers above the name,Font was 24 or 32. Now 42 or 54 with a 2px black outline and a 0.1s scale punch. One popup per successful hit.,DONE presentation
+V2,P1,damage position,C03,0:40.6,Numbers sit above the name and clear the hero,Mid-screen Aren hit: number y 656 and name y 620 on 576x1024. Low numbers are clamped above y 150 so they miss the hotbar.,DONE partial
+V3,P1,top overlap,C20,0:57.7,Crowd numbers stay readable without covering every name,Opening mobs stand at the top of the camera. The number shifts 84px aside when it would leave the screen and can still cover a neighbor name.,REMAINING
+V4,P1,combo counter,C03,0:57.7,xN HITS beside the mob and smaller than the damage numbers,Existing HUD counter. Font 28 to 36 at y -118 under the objective. Shows from 2 hits. Timeout stays 1.8s unscaled.,DONE presentation
+V5,P2,combo placement,C20,0:41.2,Counter sits next to the target,Counter stays on the combat HUD. Moving it into the world is a layout change that can cover names.,NEEDS APPROVAL
+V6,P2,pixel font,C03,0:40.6,Chunky pixel glyphs,Unity dynamic font with an outline. No PNG and no new font asset.,NEEDS APPROVAL
+V7,P2,labels,C22,0:17.7,Name and level stay up. HP shows in combat.,Name and level were not faded. HP bar true at 0.45s and 2.0s and false at 3.6s. Stun and bleed icons stayed.,KEEP
+V8,P2,hotbar,C22,0:04.8,Bottom skill row,Five slots plus a separate R button. Keys and kits were not changed.,KEEP
+V9,P2,landscape,C22,0:17.7,Wide camp with HUD clear of the fight,1920x1080 ortho 8.44. Combo and hotbar are clear. The top name cluster still meets the damage number.,DONE with overlap
+V10,P2,boss bar,C22,0:33.8,Cyclops screen bar and no Lv. on the world name,Not edited. BossWarlordController was not opened for changes.,KEEP

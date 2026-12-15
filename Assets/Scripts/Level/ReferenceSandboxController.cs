@@ -160,7 +160,7 @@ namespace GameplayPrototype
         void Update()
         {
             // F8 toggles aspect in Play Mode for dual-aspect QA (Editor + device).
-            var kb = Keyboard.current;
+            var kb = PlayerChat.Typing ? null : Keyboard.current; // chat line open: game keys off
             if (kb != null && kb.f8Key.wasPressedThisFrame && aspectService != null)
                 aspectService.Toggle();
         }

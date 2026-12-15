@@ -495,7 +495,12 @@ namespace GameplayPrototype
             else if (service == "map")
             {
                 if (_panel != null) _panel.SetActive(false);
-                WorldMapPanel.Open();
+                TravelDialog.Open(); // map travel: NPC Map sends the hero to a map gate
+            }
+            else if (service == "dungeon")
+            {
+                if (_panel != null) _panel.SetActive(false);
+                DungeonSelectPanel.Open();
             }
             else Show(service);
         }
@@ -1026,7 +1031,8 @@ namespace GameplayPrototype
             var zone = UiKit.Panel(canvasGo.transform, "ZonePlate", "UI_Panel_HUD");
             UiKit.Place(zone, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(120f, 26f))
                 .Portrait(UiLayout.Spec.At(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -50f), new Vector2(112f, 26f)));
-            _mapText = UiKit.Label(zone.transform, "Minimap", "Here: Hub", 8, Pal.TextBlue, TextAnchor.MiddleCenter);
+            _mapText = UiKit.Label(zone.transform, "Minimap", "", 8, Pal.TextBlue, TextAnchor.MiddleCenter);
+            _mapText.gameObject.SetActive(false);
             UiKit.Place(_mapText, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -3f), new Vector2(112f, 10f));
             _clockText = UiKit.Label(zone.transform, "Clock", "Day", 8, Pal.TextMute, TextAnchor.MiddleCenter);
             UiKit.Place(_clockText, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 3f), new Vector2(112f, 10f));

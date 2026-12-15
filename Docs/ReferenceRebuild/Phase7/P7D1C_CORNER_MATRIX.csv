@@ -1,0 +1,18 @@
+cell,kind,ground,wedge,N,E,S,W,NE,SE,SW,NW,bridges,flood_missed,fringe_on_join,note
+"-3,-6",single,GrassSoft_N3,DirtJoin_NE,DirtM2,DirtM4,GrassSoft_N3,GrassSoft,GrassSoft_N1,Dirt,DirtM5,GrassSoft_N1,"-3,-5 DirtBr_L2_M2_8_m3xm5",0,0,M4 west edge already body. Grass N3 kept under the wedge.
+"-4,-5",single,GrassSoft_N1,DirtJoin_NE,DirtM0,DirtM2,GrassSoft,GrassSoft_N1,Dirt,Dirt,GrassSoft_N3,GrassSoft_N1,none,0,0,M0 is full body. M2 west edge is body. No bridge.
+"2,-5",double,GrassSoft,DirtJoin_NW_SW,DirtM6,GrassSoft_N2,DirtM0,DirtM6,Dirt,GrassSoft_N1,Dirt,Dirt,"1,-5 DirtBr_L2_M6_41_1xm5; 2,-4 DirtBr_M6_S00",0,0,NW+SW. M0 south neighbor needs no bridge.
+"-4,-3",single,GrassSoft,DirtJoin_SE,GrassSoft_N1,DirtM0,DirtM0,GrassSoft_N1,GrassSoft,GrassSoft,Dirt,GrassSoft,none,0,0,Both dirt neighbors are full-body M0.
+"2,-3",double,GrassSoft,DirtJoin_NW_SW,DirtM4,GrassSoft,DirtM6,DirtM4,DirtM5,GrassSoft,GrassSoft_N1,Dirt,"1,-3 DirtBr_L2_M4_10_1xm3; 2,-2 DirtBr_M4_S00",0,0,M6 north edge of the south neighbor is already body.
+"-2,-2",single,GrassSoft,DirtJoin_SE,GrassSoft,DirtM1,DirtM1,GrassSoft,DirtM0,Dirt,Dirt,DirtM0,"-2,-3 DirtBr_M1_N11",0,0,Reused Camp bridge. Pixel set matched M1 north span.
+"-2,-1",single,GrassSoft,DirtJoin_NE,DirtM6,DirtM0,GrassSoft,GrassSoft_N3,Dirt,DirtM1,GrassSoft,GrassSoft_N1,"-2,0 DirtBr_L2_M6_26_m2x0",0,0,New south-edge span on M6.
+"4,-1",single,GrassSoft,DirtJoin_NW,DirtM4,GrassSoft,GrassSoft_N2,DirtM4,GrassSoft_N3,GrassSoft,GrassSoft_N2,DirtM5,"4,0 DirtBr_M4_S00",0,0,M4 east edge north span already body.
+"-3,0",single,GrassSoft_N1,DirtJoin_NE,DirtM4,DirtM6,GrassSoft_N3,GrassSoft,Dirt,GrassSoft,GrassSoft_N1,GrassSoft_N2,"-3,1 DirtBr_M4_S11",0,0,M6 west edge north span already body. N1 kept.
+"2,1",single,GrassSoft,DirtJoin_SW,GrassSoft_N1,GrassSoft_N3,DirtM2,DirtM0,GrassSoft,DirtM3,Dirt,Dirt,"none",0,0,M2 north span 0 and M0 east edge are already body.
+"2,3",single,GrassSoft_N3,DirtJoin_NW,DirtM6,GrassSoft,GrassSoft,DirtM6,DirtM7,GrassSoft_N1,DirtM7,Dirt,"1,3 DirtBr_M6_E00; 2,4 DirtBr_M6_S00",0,0,Both bridges reused. N3 kept.
+"-3,4",single,GrassSoft,DirtJoin_SE,GrassSoft_N1,DirtM2,DirtM2,GrassSoft_N3,GrassSoft,Dirt,GrassSoft_N1,GrassSoft,"-3,3 DirtBr_L2_M2_15_m2x4",0,0,Same new M2 north asset as -2,4.
+"-2,5",single,GrassSoft,DirtJoin_SE,GrassSoft_N1,DirtM2,DirtM2,GrassSoft_N1,DirtM1,Dirt,GrassSoft,GrassSoft_N3,"-2,4 DirtBr_L2_M2_15_m2x4",0,0,Shared asset with -3,3. Different dirt cell.
+"4,5",single,GrassSoft,DirtJoin_SW,GrassSoft_N3,GrassSoft,DirtM0,DirtM6,GrassSoft_N1,GrassSoft_N1,DirtM7,DirtM5,"3,5 DirtBr_L2_M6_29_3x5",0,0,South span only. The both-span bridge is not used here.
+"-2,6",single,GrassSoft_N1,DirtJoin_NE,DirtM7,DirtM1,GrassSoft,GrassSoft_N3,Dirt,DirtM2,GrassSoft_N1,DirtM6,"-2,7 DirtBr_L2_M7_32_m2x7",0,0,M1 west edge already body. N1 kept.
+"-3,8",single,GrassSoft_N1,DirtJoin_SE,GrassSoft_N1,DirtM6,DirtM6,GrassSoft,DirtM5,DirtM7,GrassSoft_N2,GrassSoft,"-2,8 DirtBr_L2_M6_16_m2x8; -3,7 DirtBr_L2_M6_16_m3x7",0,0,Two different M6 spans. N1 kept.
+"3,8",single,GrassSoft_N3,DirtJoin_SW,GrassSoft_N1,GrassSoft,DirtM4,DirtM2,GrassSoft,GrassSoft_N1,Dirt,Dirt,"2,8 DirtBr_M2_E11",0,0,Reused fixture bridge from 7C.4.1. M4 north span already body. N3 kept.

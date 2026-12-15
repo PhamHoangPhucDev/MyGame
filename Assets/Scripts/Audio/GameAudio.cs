@@ -86,6 +86,9 @@ namespace GameplayPrototype
             }
         }
 
+        /// <summary>Master SFX level, or 0 while muted. 0.7 when the player is not in the scene yet.</summary>
+        public static float SfxGain => _instance == null ? 0.7f : (_instance._muted ? 0f : _instance.masterVolume);
+
         public static void Play(Sfx id) => _instance?.PlayInternal(id, 1f);
         public static void Play(Sfx id, float volumeScale) => _instance?.PlayInternal(id, volumeScale);
 

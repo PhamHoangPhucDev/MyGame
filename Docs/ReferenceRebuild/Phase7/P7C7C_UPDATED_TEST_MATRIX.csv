@@ -1,0 +1,27 @@
+id,area,expected,actual,method,evidence,result
+C01,Menu,Main menu of the Windows build,GOBLIN CAMP with PLAY LEVEL SELECT CONTINUE SETTINGS EXIT and Development Build,SCREEN_VIDEO,Screenshot 2026-10-23 141745.png,PASS
+C02,Settings,Settings screen then gameplay,Video 1 0-10s shows Settings then gameplay,SCREEN_VIDEO,Owner review of 20261023-0719 mp4,PASS
+C03,Move,Hero leaves spawn,Hero is in the camp during Wave 3. Which WASD key was not logged,SCREEN_VIDEO,Screenshot 2026-10-23 142135.png,PASS visual / exact key NOT TESTED
+C04,Combat,Damage numbers and combo,Numbers and xN HITS visible. Hit confirmed by footage,SCREEN_VIDEO,Owner review video 1 12-32s,PASS
+C05,Waves,More than one wave,Wave 2 in video 1. WAVE 3/4 in the 14:21 screenshot. Wave 4 index not isolated,SCREEN_VIDEO,Screenshot 142135 and owner review,PASS for multi-wave
+C06,Victory,Level Complete from play,LEVEL COMPLETE with NEXT LEVEL REPLAY LEVEL MAIN MENU around 78-84s,SCREEN_VIDEO,Owner review video 1. Frames not re-extracted here,PASS visible
+C07,Replay,Replay after victory returns to play,Gameplay resumes and the hotbar sprite changes,SCREEN_VIDEO,Owner review video 1 85-130s,PASS visible
+C08,Game Over,Death panel from play,GAME OVER and RETRY around 10-18s of video 2,SCREEN_VIDEO,Owner review of 20261023-0721 mp4,PASS visible
+C09,Retry,Retry returns to gameplay,Gameplay returns twice. Hero enemy and HUD counts were not taken,SCREEN_VIDEO,Owner review video 2 19-21s and 58-63s,PASS visible / reset count NOT TESTED
+C10,F1,F1 selects Aren during Update,Select Aren from ClassCombat.Update line 74,PLAYER_LOG,Player.log after the Windows session,PASS
+C11,F2,F2 selects Brom,Select Brom from Update line 75 more than once,PLAYER_LOG,Player.log,PASS
+C12,F3,F3 selects Lyra,Select Lyra from Update line 76,PLAYER_LOG,Player.log,PASS
+C13,F4,F4 selects Selene,Select Selene from Update line 77,PLAYER_LOG,Player.log,PASS
+C14,F5,F5 selects Vex,Select Vex from Update line 78,PLAYER_LOG,Player.log,PASS
+C15,R Space,Each key fires basic attack,Attacks happened. The log does not name R or Space,NOT_TESTED,No key overlay,NOT TESTED
+C16,Skills 1-5,Each number casts the shown skill and cooldown matches spec,Hotbar changes with class. No per-key cooldown log,NOT_TESTED,No key overlay,NOT TESTED
+C17,Save editor,Editor progress stays 5 and L1 1174/40/3/14.52,Registry ints match. Backup double for L1 time decodes to 14.52,PLAYER_LOG,Editor hive read only,PASS
+C18,Save player,Victory stores L1 and unlocks the next level,Player hive after exit: unlock 2 score 843 combo 21 stars 3. No L2-L4 keys,PLAYER_LOG,Player hive read only,PASS write
+C19,Save reopen,Menu after a new launch still shows that unlock,EXE was not started again,NOT_TESTED,none,NOT TESTED
+C20,Save time,Best time is a real clear duration,Player time value is not the same 8-byte form as the editor and was not decoded,NOT_TESTED,reg query type mismatch,NOT TESTED
+C21,Portrait,Player 576x1024 PPC 144x256 PPU 16,Log applied Landscape auto 1920x1009 PPC 480x270,PLAYER_LOG,Player.log first aspect line,NOT TESTED
+C22,Console,No gameplay exception,No Exception in this Player.log. Analytics Curl and one shutdown buffer warning,PLAYER_LOG,Player.log,PASS for exceptions
+C23,Retry counts,One hero wave reset full HP one HUD no leftover enemies,Not counted,NOT_TESTED,none,NOT TESTED
+C24,Tree walk,Walk under compact tree then out,Not in this evidence set,NOT_TESTED,none,NOT TESTED
+C25,Method,No method-call victory,Victory and death were not invoked from the editor,NOT_TESTED,7C.7A method table not reused,NOT TESTED
+C26,Position,No transform teleport as play,No position set this phase,NOT_TESTED,none,NOT TESTED

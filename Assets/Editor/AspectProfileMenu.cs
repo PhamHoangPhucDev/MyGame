@@ -34,24 +34,6 @@ public static class AspectProfileMenu
         Apply(AspectProfileId.Landscape);
     }
 
-    [MenuItem("Tools/Gameplay Prototype/R1/Aspect/Apply Portrait 9:16 (576x1024)")]
-    public static void ApplyPortrait()
-    {
-        EnsureAssets();
-        Apply(AspectProfileId.Portrait);
-    }
-
-    [MenuItem("Tools/Gameplay Prototype/R1/Aspect/Toggle Landscape/Portrait")]
-    public static void Toggle()
-    {
-        EnsureAssets();
-        var svc = Object.FindFirstObjectByType<AspectProfileService>();
-        var next = svc != null && svc.ActiveId == AspectProfileId.Landscape
-            ? AspectProfileId.Portrait
-            : AspectProfileId.Landscape;
-        Apply(next);
-    }
-
     static void Apply(AspectProfileId id)
     {
         var land = AssetDatabase.LoadAssetAtPath<AspectVisualProfile>(LandPath);

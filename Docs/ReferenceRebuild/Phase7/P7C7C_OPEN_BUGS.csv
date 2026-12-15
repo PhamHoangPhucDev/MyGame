@@ -1,0 +1,9 @@
+id,severity,title,status,notes
+BUG-00,none,No new P0 or P1,CLOSED for this pass,Play loop and F1-F5 are evidenced. Do not change gameplay from this report.
+OBS-01,not filed,Camp name labels sit close together,OPEN observe,Wave 3 screenshot shows several Goblin Lv.3 labels in the camp. Top HUD is still readable. No pixel overlap measurement. Do not edit EnemyWorldUI.
+OBS-02,not filed,Player best-time registry form,OPEN observe,Editor stores gp.bestTime as 8 bytes and L1 decodes to 14.52. The player query showed a 4-byte value. Seconds were not confirmed. Unlock score combo and stars are readable. Do not rewrite the save.
+OBS-03,not filed,F2 logged twice in a row,OPEN observe,wasPressedThisFrame fired on two Updates. That is two presses or a repeat, not a held key. No stuck-key fix.
+OBS-04,not a game bug,Editor key queue from 7C.7A,CLOSED,The Windows Player log shows the same F-key lines inside ClassCombat.Update. The old queue miss stays a harness limit.
+OBS-05,not a game bug,Analytics and shutdown lines,CLOSED as noise,Curl failures and one ComputeBuffer warning at exit. No gameplay exception.
+FID-01,HIGH art,Straight dirt lane,OPEN fidelity,Not a code defect. No tile edit in this pass.
+FID-02,HIGH art,Tree silhouettes still mostly one shape,OPEN fidelity,Compact tree stays the single swap. No new art.

@@ -28,7 +28,7 @@ namespace GameplayPrototype
             v._sr = go.AddComponent<SpriteRenderer>();
             v._sr.sprite = frames[0];
             v._sr.flipX = flipX;
-            v._sr.sortingOrder = 4000 + Mathf.RoundToInt(-pos.y * 100f) + orderOffset;
+            v._sr.sortingOrder = WorldOrder(pos, orderOffset);
             return v;
         }
 
@@ -50,10 +50,23 @@ namespace GameplayPrototype
             v._sr.sprite = frames[0];
             v._sr.flipX = flipX;
             var body = host.GetComponentInChildren<SpriteRenderer>();
-            int baseOrder = body != null ? body.sortingOrder : 4000;
-            v._sr.sortingOrder = baseOrder + orderOffset;
-            if (body != null) v._sr.sortingLayerID = body.sortingLayerID;
+            if (body != null)
+            {
+                v._sr.sortingOrder = body.sortingOrder + orderOffset;
+                v._sr.sortingLayerID = body.sortingLayerID;
+            }
+            else
+                v._sr.sortingOrder = WorldOrder(host.position, orderOffset);
             return v;
+        }
+
+        /// <summary>Same Y sort as characters. Never drop under the ground when a skill asks to draw behind the body.</summary>
+        public static int OrderAt(Vector3 pos, int offset) => WorldOrder(pos, offset);
+
+        static int WorldOrder(Vector3 pos, int offset)
+        {
+            int ySort = 4000 + Mathf.RoundToInt(-pos.y * 100f);
+            return ySort + Mathf.Max(12, offset);
         }
 
         /// <summary>Full-screen tint that fades out (Execute darkening). Uses unscaled time.</summary>

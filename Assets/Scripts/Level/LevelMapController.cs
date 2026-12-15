@@ -86,15 +86,16 @@ namespace GameplayPrototype
             if (abandonedCampRoot != null) abandonedCampRoot.SetActive(isAbandoned);
             if (goblinOutpostRoot != null) goblinOutpostRoot.SetActive(isOutpost);
             if (gobriderStrongholdRoot != null) gobriderStrongholdRoot.SetActive(isStronghold);
-            if (id.Equals("FenceMaze", System.StringComparison.OrdinalIgnoreCase))
-                DungeonFenceMaze.Show();
-            else
+            // One global 2D light per sorting layer. Turn the outgoing map off before the next map adds its light.
+            bool fence = id.Equals("FenceMaze", System.StringComparison.OrdinalIgnoreCase);
+            if (!fence)
                 DungeonFenceMaze.Hide();
-            // Dungeon stage maps (Goblin Camp stages 1, 3, 4, 5) are built at runtime like the maze.
             if (DungeonStageMap.Handles(id))
                 DungeonStageMap.Show(id);
             else
                 DungeonStageMap.HideAll();
+            if (fence)
+                DungeonFenceMaze.Show();
 
             var forestGrid = GameObject.Find("ForestGrid");
             var forestProps = GameObject.Find("ForestProps");

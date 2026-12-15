@@ -1,0 +1,40 @@
+id,kind,visual_slot,art_type,ppu,replacement,notes
+zone_hub,zone,slot.zone.hub,world ground,16,WorldVisual on Hub/Ground,Existing village. Do not change camera ortho.
+zone_training,zone,slot.zone.training,world ground,16,WorldVisual on Training/Ground,Existing yard.
+zone_resource,zone,slot.zone.resource,world ground,16,WorldVisual on Resource/Ground,Existing field.
+zone_farm,zone,slot.zone.farm,world ground,16,WorldVisual on Farm/Ground,Existing farm.
+zone_boss,zone,slot.zone.boss,world ground,16,WorldVisual on Boss/Ground,Cyclops arena.
+zone_explore,zone,slot.zone.explore,world ground,16,WorldVisual on zone_explore/Ground,New placeholder field.
+zone_treasure,zone,slot.zone.treasure,world ground,16,WorldVisual on zone_treasure/Ground,New placeholder field.
+zone_ward,zone,slot.zone.ward,world ground,16,WorldVisual on zone_ward/Ground,New placeholder field.
+zone_boss_extra,zone,slot.zone.boss_extra,world ground,16,WorldVisual on zone_boss_extra/Ground,Same Cyclops. No new boss art required.
+zone_housing,zone,slot.zone.housing,world ground,16,WorldVisual on zone_housing/Ground,Village expansion placeholder.
+npc_warden,npc,slot.npc.warden,character,16,Hub/Warden label,Dungeon service.
+npc_shop,npc,slot.npc.mira,character,16,Hub/npc_shop label,Mira.
+npc_smith,npc,slot.npc.bram,character,16,Hub/npc_smith label,Bram.
+npc_quest,npc,slot.npc.lark,character,16,Hub/npc_quest label,Lark.
+npc_storage,npc,slot.npc.nell,character,16,Hub/npc_storage label,Nell.
+npc_map,npc,slot.npc.map,character,16,Hub/npc_map label,Map post.
+poi_chest,prop,slot.poi.chest,prop,16,zone_treasure/poi_chest,One working chest.
+poi_ward,prop,slot.poi.ward,prop,16,zone_ward/poi_ward,Watch post.
+hazard_water,hazard,slot.biome.water,ground overlay,16,zone_explore/hazard_water,No damage art.
+hazard_lava,hazard,slot.biome.lava,ground overlay,16,zone_explore/hazard_lava,No damage art.
+node_ore,resource,slot.node.ore,prop,16,Resource/Mine,Existing node.
+node_wood,resource,slot.node.wood,prop,16,Resource/Wood,Existing node.
+node_herb,resource,slot.node.herb,prop,16,Resource/Herb,Existing node.
+crop_sprout,crop,slot.crop.sprout,prop,16,Farm/Plot0,One crop.
+boss_cyclops,boss,slot.boss.cyclops,character,16,R2C roster Cyclops,Do not restat.
+boss_ridge_2,boss,slot.boss.cyclops,character,16,Same roster entry,Reuse. Do not draw a second boss.
+slot_building,building,slot.build.building,building,16,zone_housing/slot_building,Select only.
+slot_house,building,slot.build.house,building,16,zone_housing/slot_house,Select only.
+slot_decor,building,slot.build.decor,prop,16,zone_housing/slot_decor,Select only.
+slot_service,building,slot.build.service,prop,16,zone_housing/slot_service,Select only.
+ui_bag,ui,slot.ui.bag,icon 32,16,Service and bag canvases,Runtime UI text.
+ui_map,ui,slot.ui.map,icon 32,16,Map panel,Button list.
+ui_shop,ui,slot.ui.shop,icon 32,16,Shop panel,No icon art.
+ui_quest,ui,slot.ui.quest,icon 32,16,Quest panel,No icon art.
+ui_coin,ui,slot.ui.coin,icon 32,16,Bag coin line,Currency has no sprite.
+ui_clock,ui,slot.ui.clock,overlay,16,ServiceCanvas/DayTint,Tint only.
+item_training_blade,item,slot.item.training_blade,icon 32,16,Item row training_blade,No combat effect.
+item_potion,item,slot.item.potion,icon 32,16,Item row potion,Shop sample.
+item_quest_token,item,slot.item.quest_token,icon 32,16,Item row quest_token,Chest reward.

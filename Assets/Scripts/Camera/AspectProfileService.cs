@@ -15,8 +15,7 @@ namespace GameplayPrototype
         [SerializeField] AspectVisualProfile landscape;
         [SerializeField] AspectVisualProfile portrait;
         [SerializeField] AspectProfileId activeId = AspectProfileId.Landscape;
-        [Tooltip("Pick Portrait when Screen.height > Screen.width, and re-check when the resolution changes. " +
-                 "A manual Apply/Toggle (menu, F8) turns this off for the rest of the session.")]
+        [Tooltip("Kept for the serialized component. Portrait is never applied; the profile stays 16:9.")]
         [SerializeField] bool autoDetectFromScreen = true;
         bool _manualOverride;
         Vector2Int _lastScreen;
@@ -56,8 +55,7 @@ namespace GameplayPrototype
             if (want != activeId) ApplyInternal(want);
         }
 
-        public static AspectProfileId Detect() =>
-            Screen.height > Screen.width ? AspectProfileId.Portrait : AspectProfileId.Landscape;
+        public static AspectProfileId Detect() => AspectProfileId.Landscape;
 
         /// <summary>Apply the profile matching the current screen orientation and resume auto-detect.</summary>
         public void ApplyDetected()
@@ -103,18 +101,15 @@ namespace GameplayPrototype
         {
             EnsureProfiles();
             CacheCamera();
-            activeId = id;
-            _active = id == AspectProfileId.Portrait ? portrait : landscape;
+            activeId = AspectProfileId.Landscape;
+            _active = landscape;
             ApplyCamera(_active);
             ApplyHud(_active);
             ApplyJoystick(_active);
             Debug.Log($"[Aspect] Applied {_active.id} ({(_manualOverride ? "manual" : "auto " + Screen.width + "x" + Screen.height)}) PPC {_active.pixelPerfectRef.x}x{_active.pixelPerfectRef.y} world {_active.WorldWidth:F2}x{_active.WorldHeight:F2}");
         }
 
-        public void Toggle()
-        {
-            Apply(activeId == AspectProfileId.Landscape ? AspectProfileId.Portrait : AspectProfileId.Landscape);
-        }
+        public void Toggle() => Apply(AspectProfileId.Landscape);
 
         void ApplyCamera(AspectVisualProfile p)
         {
@@ -153,7 +148,7 @@ namespace GameplayPrototype
                 if (go != null) _joystick = go.transform;
             }
             if (_joystick != null)
-                _joystick.gameObject.SetActive(p.showMobileJoystick);
+                _joystick.gameObject.SetActive(UiKit.IsMobile || p.showMobileJoystick);
         }
 
         /// <summary>Hero sprite height / camera ortho height (viewport fraction).</summary>

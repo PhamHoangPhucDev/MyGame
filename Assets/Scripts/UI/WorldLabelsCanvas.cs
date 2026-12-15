@@ -75,7 +75,7 @@ namespace GameplayPrototype
 
         static Font LoadPixelFont()
         {
-            var runtime = Resources.Load<Font>("Fonts/PressStart2P-Regular");
+            var runtime = UiKit.Font;
             if (runtime != null) return runtime;
             return Font.CreateDynamicFontFromOSFont(new[] { "Press Start 2P", "Consolas", "Courier New" }, 16);
         }

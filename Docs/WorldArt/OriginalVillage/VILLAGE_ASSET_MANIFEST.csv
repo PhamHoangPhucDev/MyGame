@@ -1,0 +1,20 @@
+asset,file (Assets/Resources/World/OriginalVillage/),size_px,pivot,ppu,unity_target,reference_frame,status
+Cobble A/B,OV_Cobble_A.png / OV_Cobble_B.png,48x48,center (3x3 cells of 16),16,ground: streets + square,(23) 0:03.5 / 0:13.6,VISUAL_MATCH_REVIEW
+Slab A/B,OV_Slab_A.png / OV_Slab_B.png,16x16,center,16,forecourts + SW corner,(23) 0:03.5 / 0:15.1,VISUAL_MATCH_REVIEW
+Curbs,OV_Curb_Top/Left/Right.png,16x16,center,16,forecourt edges + door paths,(23) 0:03.5,VISUAL_MATCH_REVIEW
+Diagonal split x9,OV_Split_00..22.png,16x16,center,16,45-degree slab/cobble border,(23) 0:13.6,VISUAL_MATCH_REVIEW
+Dirt,OV_Dirt.png,32x32,center (2x2 cells),16,Farm + Future paths,(28) 0:03.0 (dirt path),VISUAL_MATCH_REVIEW
+Apothecary (Mira),OV_Shop_Apothecary.png,112x100,bottom-center,16,frontage + collider,(23) 0:03.5 scale/materials (GAME01 design),RECONSTRUCTED (approved style)
+Smithy (Bram),OV_Shop_Smithy.png,112x100,bottom-center,16,frontage + collider,none (locked style),OWNER_APPROVAL_REQUIRED
+Guild hall (Lark),OV_Shop_GuildHall.png,144x104,bottom-center,16,frontage + collider,(16) 0:10.1 guild idea (GAME01 design),OWNER_APPROVAL_REQUIRED
+Storehouse (Nell),OV_Shop_Storehouse.png,112x100,bottom-center,16,frontage + collider,(27)/(28) plank houses (GAME01 design),OWNER_APPROVAL_REQUIRED
+Signs x4,OV_Sign_Apothecary/Smithy/GuildHall/Storehouse.png,26x28,bottom-center,16,hanging shop signs,(23) 0:03.5 placement idea,RECONSTRUCTED
+Wares table,OV_Table_Wares.png,36x22,bottom-center,16,apothecary forecourt,(23) 0:03.5,RECONSTRUCTED
+Herb crate / crate / barrel / anvil,OV_Crate_Herbs.png / OV_Crate.png / OV_Barrel.png / OV_Anvil.png,20x16 / 16x14 / 14x18 / 22x14,bottom-center,16,forecourt props + colliders,(23) 0:15.1 produce crates,RECONSTRUCTED
+Signposts x3,OV_Signpost_Up/Left/Right.png,24x30,bottom-center,16,zone gates (ToBoss/ToTraining/ToFarm/ToResource),none,OWNER_APPROVAL_REQUIRED
+Notice + map boards,OV_NoticeBoard.png / OV_MapBoard.png,26x28,bottom-center,16,Notice (menu) + square map board,none,OWNER_APPROVAL_REQUIRED
+Barrier,OV_Barrier.png,36x22,bottom-center,16,FutureRegion (locked),none,OWNER_APPROVAL_REQUIRED
+Tree shadow,OV_Shadow_Tree.png,44x14,center,16,under each tree,(23) 0:13.6,VISUAL_MATCH_REVIEW
+Grass (reused),Assets/Art/Tiles/Grass.png,16x16,center,16,ground,(23) 0:13.6,REFERENCE_CONFIRMED
+Tree (reused),Assets/Art/GoblinCampPhase4/Tree_Forest_C.png,80x72,bottom-center,16,14 village trees,(23) 0:13.6,REFERENCE_CONFIRMED
+NPC Mira / Bram / Lark / Nell / Map / Warden,OV_Npc_Mira/Bram/Lark/Nell/Map/Warden.png,128x32 (4 idle frames of 32x32),feet (0.5 1/32) via NpcIdle.Slice,16,npc_shop / npc_smith / npc_quest / npc_storage / npc_map / Warden + NpcIdle,Aren grid (R2C) + (23) 0:09.6 NPC at door,APPROVED (owner 2026-10-27)

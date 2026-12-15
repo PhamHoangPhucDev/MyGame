@@ -1,0 +1,12 @@
+id,method,expected,actual,status
+T01,OBSERVE,One hero one camera one event system and combat enabled in the village,heroes=1 cams=1 events=1 move=True combat=True,PASS
+T02,OBSERVE,Dungeon board can take a click and shows START,GraphicRaycaster present sortingOrder 260 label START 1 button interactable,PASS
+T03,REAL_INPUT,Player walks with WASD and presses E on Warden,Not sent. Editor key injection was not retried,NOT_TESTED
+T04,POSITION_SET,Gather does nothing from far away and adds ore on the node,Far ore stayed 0. On the node ore became 1 and the bag listed Ore 1. E itself was not pressed,PASS
+T05,POSITION_SET,Plant stays after leaving the farm and is not instantly ready,Planted true ready false after a zone round trip. Harvest after 8 seconds was not waited,PARTIAL
+T06,OBSERVE,Training spawns a capped pack,Alive 3. No hit was applied. R and skills were not pressed,PARTIAL
+T07,OBSERVE,Boss arena has one Cyclops and does not add a second on re-entry,First 1 re-enter 1 connected true. The Cyclops was not struck,PARTIAL
+T08,OBSERVE,Dungeon progress save is untouched,Unlock 5 and Level 2 832/21.49 before and after. QA world keys were removed,PASS
+T09,NOT_TESTED,Windows player relaunch keeps the bag and the farm,Exe was not started,NOT_TESTED
+T10,NOT_TESTED,Portrait 576x1024 and landscape 1920x1080 both frame the village,Editor view was not resized this pass,NOT_TESTED
+T11,OBSERVE,No new console errors,groundTruth consoleErrors 0,PASS

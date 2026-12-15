@@ -1,0 +1,329 @@
+using UnityEngine;
+
+namespace GameplayPrototype
+{
+    /// <summary>
+    /// The Village in the locked reference style (Docs/WorldArt/OriginalVillage): cobble streets,
+    /// slab forecourts and one frontage per service. Every NPC, gate and board keeps its own
+    /// interaction; this only moves and dresses them. Set Enabled = false to get the old hub back.
+    /// </summary>
+    public static class OriginalVillage
+    {
+        public static readonly bool Enabled = true;
+
+        // Hub-local bounds (world units = 16 px tiles).
+        public const int MinX = -22, MaxX = 22, MinY = -11, MaxY = 26;
+        const int GroundOrder = -9000, CurbOrder = -8900, ShadowOrder = -8800;
+
+        struct Frontage
+        {
+            public string sprite, sign, npc;
+            public float x;          // pivot x (bottom centre)
+            public int baseY;        // plinth row; the 3-row forecourt sits under it
+            public int doorCol;      // cobble path column through the forecourt
+            public int minCol, maxCol;
+        }
+
+        // Door columns are chosen so each door lines up with a 16 px column.
+        static readonly Frontage[] Frontages =
+        {
+            new Frontage { sprite = "OV_Shop_Apothecary", sign = "OV_Sign_Apothecary", npc = "npc_shop",    x = -16.5f - 31f / 16f + 3.5f, baseY = 3,  doorCol = -17, minCol = -19, maxCol = -11 },
+            new Frontage { sprite = "OV_Shop_Smithy",     sign = "OV_Sign_Smithy",     npc = "npc_smith",   x = 13.5f - 82f / 16f + 3.5f,  baseY = 0,  doorCol = 13,  minCol = 8,   maxCol = 16 },
+            new Frontage { sprite = "OV_Shop_GuildHall",  sign = "OV_Sign_GuildHall",  npc = "npc_quest",   x = -6.5f,                     baseY = 18, doorCol = -7,  minCol = -11, maxCol = -2 },
+            new Frontage { sprite = "OV_Shop_Storehouse", sign = "OV_Sign_Storehouse", npc = "npc_storage", x = 6.5f,                      baseY = 18, doorCol = 6,   minCol = 3,   maxCol = 10 },
+        };
+
+        static readonly Vector2[] Trees =
+        {
+            new Vector2(-20.6f, 3.4f), new Vector2(-8.6f, 4.8f), new Vector2(5.0f, 3.6f), new Vector2(19.6f, 2.2f),
+            new Vector2(20.2f, 7.6f), new Vector2(8.0f, -10.2f), new Vector2(14.4f, -9.6f), new Vector2(20.6f, -10.4f),
+            new Vector2(-16.0f, 17.0f), new Vector2(-20.0f, 22.0f), new Vector2(-13.6f, 23.6f),
+            new Vector2(14.6f, 17.4f), new Vector2(19.6f, 22.2f), new Vector2(12.8f, 23.8f)
+        };
+
+        public static ZoneLayout Extend(ZoneLayout hub)
+        {
+            if (!Enabled) return hub;
+            hub.boundsMin = hub.origin + new Vector2(MinX, MinY);
+            hub.boundsMax = hub.origin + new Vector2(MaxX, MaxY);
+            return hub;
+        }
+
+        public static void Apply(Transform hub)
+        {
+            if (!Enabled || hub == null) return;
+            ClearOld(hub);
+            var root = new GameObject("OriginalVillage").transform;
+            root.SetParent(hub, false);
+            var art = Resources.Load<OriginalVillageArt>("World/OriginalVillage/OriginalVillageArt");
+
+            PaintGround(root, art != null ? art.grass : null);
+
+            for (int i = 0; i < Frontages.Length; i++) BuildFrontage(root, hub, Frontages[i]);
+
+            // forecourt wares (feet positions)
+            Solid(Prop(root, "Table_Wares", new Vector2(-18.3f, 0.4f), S("OV_Table_Wares")), 2.0f, 0.4f);
+            Solid(Prop(root, "Crate_Herbs", new Vector2(-14.1f, 0.5f), S("OV_Crate_Herbs")), 1.1f, 0.4f);
+            Solid(Prop(root, "Barrel_A", new Vector2(-11.9f, 0.6f), S("OV_Barrel")), 0.7f, 0.4f);
+            Solid(Prop(root, "Anvil", new Vector2(10.6f, -2.1f), S("OV_Anvil")), 1.2f, 0.4f);
+            Solid(Prop(root, "Crate_Smith", new Vector2(8.9f, -2.6f), S("OV_Crate")), 0.9f, 0.4f);
+            Solid(Prop(root, "Barrel_Smith", new Vector2(15.2f, -2.2f), S("OV_Barrel")), 0.7f, 0.4f);
+            Solid(Prop(root, "Barrel_Hall", new Vector2(-10.3f, 15.6f), S("OV_Barrel")), 0.7f, 0.4f);
+            Solid(Prop(root, "Crate_Hall", new Vector2(-3.0f, 15.5f), S("OV_Crate")), 0.9f, 0.4f);
+            Solid(Prop(root, "Crate_Store_A", new Vector2(3.9f, 15.5f), S("OV_Crate")), 0.9f, 0.4f);
+            Prop(root, "Crate_Store_B", new Vector2(4.1f, 16.25f), S("OV_Crate"), 30);
+            Solid(Prop(root, "Barrel_Store_A", new Vector2(8.7f, 15.6f), S("OV_Barrel")), 0.7f, 0.4f);
+            Solid(Prop(root, "Barrel_Store_B", new Vector2(9.5f, 15.7f), S("OV_Barrel")), 0.7f, 0.4f);
+            Solid(Prop(root, "MapBoard", new Vector2(1.7f, 12.0f), S("OV_MapBoard")), 1.3f, 0.3f);
+
+            if (art != null && art.tree != null)
+                for (int i = 0; i < Trees.Length; i++) Tree(root, Trees[i], art.tree, S("OV_Shadow_Tree"));
+
+            // existing interactables: new spots + dressing
+            Place(hub, "npc_map", new Vector2(0f, 12f), null);
+            Place(hub, "Warden", new Vector2(-1.2f, 23.2f), null);
+            Place(hub, "ToBoss", new Vector2(0.6f, 25.2f), S("OV_Signpost_Up"));
+            Place(hub, "ToTraining", new Vector2(-21.2f, -4f), S("OV_Signpost_Left"));
+            Place(hub, "ToResource", new Vector2(21.2f, -5f), S("OV_Signpost_Right"));
+            Place(hub, "ToFarm", new Vector2(-21.2f, 12f), S("OV_Signpost_Left"));
+            Place(hub, "FutureRegion", new Vector2(21.0f, 11.6f), S("OV_Barrier"));
+            Place(hub, "Notice", new Vector2(3.4f, -9.4f), S("OV_NoticeBoard"));
+
+            // villager art (replaces the graybox villagers)
+            Npc(hub, "npc_shop", "OV_Npc_Mira");
+            Npc(hub, "npc_smith", "OV_Npc_Bram");
+            Npc(hub, "npc_quest", "OV_Npc_Lark");
+            Npc(hub, "npc_storage", "OV_Npc_Nell");
+            Npc(hub, "npc_map", "OV_Npc_Map");
+            Npc(hub, "Warden", "OV_Npc_Warden");
+
+            Walls(root);
+        }
+
+        // ---------- ground ----------
+        enum G { Grass, Cobble, Slab, Split, Dirt }
+
+        static G Kind(int cx, int cy)
+        {
+            for (int i = 0; i < Frontages.Length; i++)
+            {
+                var f = Frontages[i];
+                if (cx >= f.minCol && cx < f.maxCol && cy >= f.baseY - 3 && cy < f.baseY)
+                    return cx == f.doorCol ? G.Cobble : G.Slab;
+            }
+            if (cx >= -2 && cx < 2) return G.Cobble;                                   // main street
+            if (cx >= -11 && cx < 11 && cy >= 9 && cy < 15) return G.Cobble;           // north square
+            if (cx < -2 && cy >= -8 && cy < 0) return G.Cobble;                        // west street
+            if (cx < -2 && cy < -8)                                                    // south-west, slab corner
+            {
+                int d = cx + cy;
+                if (d <= -27) return G.Slab;
+                if (d == -26) return G.Split;
+                return G.Cobble;
+            }
+            if (cx >= 2 && cy >= -7 && cy < -3) return G.Cobble;                       // east street
+            if (cy >= 11 && cy < 13 && (cx < -11 || cx >= 11)) return G.Dirt;          // farm + future paths
+            return G.Grass;
+        }
+
+        static void PaintGround(Transform root, Sprite grass)
+        {
+            var ground = new GameObject("Ground").transform;
+            ground.SetParent(root, false);
+            var cobA = S("OV_Cobble_A"); var cobB = S("OV_Cobble_B");
+            var slabA = S("OV_Slab_A"); var slabB = S("OV_Slab_B"); var dirt = S("OV_Dirt");
+            for (int cy = MinY; cy < MaxY; cy++)
+            for (int cx = MinX; cx < MaxX; cx++)
+            {
+                int qx = Mod(cx, 3), qy = 2 - Mod(cy, 3);      // 48 px cobble tile = 3x3 cells
+                Sprite tile = null;
+                switch (Kind(cx, cy))
+                {
+                    case G.Grass: tile = grass; break;
+                    case G.Slab: tile = Hash(cx, cy) % 4 == 0 ? slabB : slabA; break;
+                    case G.Split: tile = S("OV_Split_" + qx + qy); break;
+                    case G.Dirt: tile = Sub(dirt, Mod(cx, 2), 1 - Mod(cy, 2), 2); break;
+                    default:
+                        bool nearSplit = cx < -2 && cy < -5;
+                        var cob = (!nearSplit && Hash(Div(cx, 3), Div(cy, 3)) % 3 == 0) ? cobB : cobA;
+                        tile = Sub(cob, qx, qy, 3);
+                        break;
+                }
+                Stamp(ground, tile, cx, cy, GroundOrder);
+            }
+
+            var top = S("OV_Curb_Top"); var left = S("OV_Curb_Left"); var right = S("OV_Curb_Right");
+            for (int i = 0; i < Frontages.Length; i++)
+            {
+                var f = Frontages[i];
+                int below = f.baseY - 4;
+                for (int cx = f.minCol; cx < f.maxCol; cx++)
+                    if (cx != f.doorCol && Kind(cx, below) == G.Cobble) Stamp(ground, top, cx, below, CurbOrder);
+                for (int cy = f.baseY - 3; cy < f.baseY; cy++)
+                {
+                    Stamp(ground, left, f.doorCol, cy, CurbOrder);
+                    Stamp(ground, right, f.doorCol, cy, CurbOrder);
+                }
+            }
+        }
+
+        // ---------- frontages ----------
+        static void BuildFrontage(Transform root, Transform hub, Frontage f)
+        {
+            var sprite = S(f.sprite);
+            if (sprite == null) return;
+            var shop = Prop(root, f.sprite, new Vector2(f.x, f.baseY), sprite);
+            float w = sprite.rect.width / 16f;
+            var box = shop.AddComponent<BoxCollider2D>();
+            box.size = new Vector2(w - 0.4f, 1.0f);
+            box.offset = new Vector2(0f, 0.5f);
+
+            // sign hangs off the left wall, bracket end on the corner post
+            var sign = S(f.sign);
+            if (sign != null)
+            {
+                float left = f.x - w * 0.5f;
+                float wallTop = f.baseY + (sprite.rect.height - 58f) / 16f;
+                float sy = wallTop - sign.rect.height / 16f + 0.1f;
+                Prop(root, f.sign, new Vector2(left - 0.375f, sy), sign, Mathf.RoundToInt((sy - f.baseY) * 100f) + 5);
+            }
+
+            var npc = hub.Find(f.npc);
+            if (npc != null) npc.localPosition = new Vector3(f.doorCol + 0.5f, f.baseY - 0.7f, 0f);
+        }
+
+        static void Place(Transform hub, string name, Vector2 local, Sprite sprite)
+        {
+            var t = hub.Find(name);
+            if (t == null) return;
+            t.localPosition = new Vector3(local.x, local.y, 0f);
+            if (sprite == null) return;
+            var sr = t.GetComponent<SpriteRenderer>();
+            if (sr == null) return;
+            sr.sprite = sprite;
+            sr.color = Color.white;
+            t.localScale = Vector3.one;
+            if (t.GetComponent<SpriteSorter>() == null) t.gameObject.AddComponent<SpriteSorter>();
+            var label = t.Find("Label");
+            if (label != null) label.localPosition = new Vector3(0f, sprite.rect.height / 16f + 0.12f, 0f);
+        }
+
+        static void Npc(Transform hub, string name, string sheet)
+        {
+            var t = hub.Find(name);
+            var frames = NpcIdle.Slice(S(sheet));
+            if (t == null || frames == null) return;
+            var sr = t.GetComponent<SpriteRenderer>();
+            if (sr == null) return;
+            sr.sprite = frames[0];
+            sr.color = Color.white;
+            t.localScale = Vector3.one;
+            if (t.GetComponent<SpriteSorter>() == null) t.gameObject.AddComponent<SpriteSorter>();
+            var idle = t.GetComponent<NpcIdle>() ?? t.gameObject.AddComponent<NpcIdle>();
+            idle.frames = frames;
+            // name label just above the head (the head top sits ~22 px above the feet)
+            var label = t.Find("Label");
+            if (label != null) label.localPosition = new Vector3(0f, 23f / 16f + 0.1f, 0f);
+        }
+
+        // Old hub dressing (VillageHubDress) is removed at runtime; its files stay untouched.
+        static readonly string[] OldProps =
+        {
+            "EntranceL", "EntranceR", "ShopStall", "Forge", "QuestBanner", "StoreCrates",
+            "TravelBoard", "PlazaWell", "DungeonL", "DungeonR", "BushW", "BushE", "VillageGround"
+        };
+
+        static void ClearOld(Transform hub)
+        {
+            for (int i = hub.childCount - 1; i >= 0; i--)
+            {
+                var c = hub.GetChild(i);
+                bool old = c.name.StartsWith("VillageTree");
+                for (int k = 0; !old && k < OldProps.Length; k++) old = c.name == OldProps[k];
+                if (old) Object.Destroy(c.gameObject);
+            }
+        }
+
+        static void Walls(Transform root)
+        {
+            var go = new GameObject("VillageEdge");
+            go.transform.SetParent(root, false);
+            var edge = go.AddComponent<EdgeCollider2D>();
+            edge.points = new[]
+            {
+                new Vector2(MinX, MinY), new Vector2(MaxX, MinY), new Vector2(MaxX, MaxY),
+                new Vector2(MinX, MaxY), new Vector2(MinX, MinY)
+            };
+        }
+
+        // ---------- helpers ----------
+        static GameObject Prop(Transform root, string name, Vector2 feet, Sprite sprite, int baseOrder = 0)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = feet;
+            go.AddComponent<SpriteRenderer>().sprite = sprite;
+            go.AddComponent<SpriteSorter>().baseOrder = baseOrder;
+            return go;
+        }
+
+        static void Solid(GameObject go, float w, float h)
+        {
+            var box = go.AddComponent<BoxCollider2D>();
+            box.size = new Vector2(w, h);
+            box.offset = new Vector2(0f, h * 0.5f);
+        }
+
+        static void Tree(Transform root, Vector2 feet, Sprite tree, Sprite shadow)
+        {
+            if (shadow != null)
+            {
+                var sh = new GameObject("TreeShadow");
+                sh.transform.SetParent(root, false);
+                sh.transform.localPosition = feet + new Vector2(0f, 0.15f);
+                var ssr = sh.AddComponent<SpriteRenderer>();
+                ssr.sprite = shadow;
+                ssr.sortingOrder = ShadowOrder;
+            }
+            var go = new GameObject("VillageStreetTree");
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = feet;
+            go.AddComponent<SpriteRenderer>().sprite = tree;
+            go.AddComponent<SpriteSorter>();
+            go.AddComponent<TreeCanopyOcclusion>();
+            go.AddComponent<BoxCollider2D>();
+            go.AddComponent<TreeForestCFoot>();
+        }
+
+        static void Stamp(Transform parent, Sprite sprite, int x, int y, int order)
+        {
+            if (sprite == null) return;
+            var go = new GameObject(sprite.name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(x + 0.5f, y + 0.5f, 0f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sortingOrder = order;
+        }
+
+        static readonly System.Collections.Generic.Dictionary<string, Sprite> _subs = new System.Collections.Generic.Dictionary<string, Sprite>();
+
+        // 16x16 cell (qx, qy counted from the top-left) of an n x n tile, so tiles repeat seamlessly.
+        static Sprite Sub(Sprite tile, int qx, int qy, int n)
+        {
+            if (tile == null) return null;
+            string key = tile.name + "_" + qx + qy;
+            if (_subs.TryGetValue(key, out var s) && s != null) return s;
+            var src = tile.rect;
+            s = Sprite.Create(tile.texture, new Rect(src.x + qx * 16, src.y + (n - 1 - qy) * 16, 16, 16), new Vector2(0.5f, 0.5f), 16f, 0, SpriteMeshType.FullRect);
+            s.name = key;
+            _subs[key] = s;
+            return s;
+        }
+
+        static Sprite S(string name) => Resources.Load<Sprite>("World/OriginalVillage/" + name);
+        static int Mod(int a, int m) => ((a % m) + m) % m;
+        static int Div(int a, int m) => (a - Mod(a, m)) / m;
+        static int Hash(int x, int y) { unchecked { int h = x * 73856093 ^ y * 19349663; return (h ^ (h >> 13)) & 0x7fffffff; } }
+    }
+}

@@ -33,6 +33,8 @@ namespace GameplayPrototype
                 if (map == null) continue;
                 bool on = !string.IsNullOrEmpty(zoneId) && map.ZoneId == zoneId;
                 if (map.gameObject.activeSelf != on) map.gameObject.SetActive(on);
+                if (on) AreaCharts.SetCurrent(map.ZoneId);
+                else if (AreaCharts.Current != null && AreaCharts.Current.id == map.ZoneId) AreaCharts.ClearCurrent();
             }
         }
 
@@ -88,6 +90,7 @@ namespace GameplayPrototype
 
             var body = go.AddComponent<FieldMapBody>();
             body.Init(map.zoneId, spawner, ward);
+            AreaCharts.BakeField(map);
             return body;
         }
 
@@ -302,6 +305,7 @@ namespace GameplayPrototype
         public string SpawnReport { get; private set; } = "";
         public int SpawnedEnemies => _spawned.Count;
         public bool BossSpawned => _boss != null;
+        public Transform BossTransform => _boss != null ? _boss.transform : null;
 
         public void Init(string zoneId, EnemySpawner spawner, WardWatch ward)
         {

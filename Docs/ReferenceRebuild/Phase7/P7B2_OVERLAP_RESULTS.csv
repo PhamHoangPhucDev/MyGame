@@ -1,0 +1,8 @@
+case,mobs,popups,nameLabels,nameOverlapPairs,outsideViewport,onHud,notes
+before_10,10,10,10,3,0,0,Same grid as 7B.1. Two raw clips were 4px and 24px into a name box. HUD top 853-1024 and bottom 0-133 on 576x1024.
+after_1,1,1,1,0,0,0,Portrait sandbox
+after_3,3,3,3,0,0,0,Portrait sandbox
+after_6,6,6,6,0,0,0,Shot after_6.png
+after_10,10,10,10,0,0,0,Includes the 1.18 punch size. Shot after_10.png
+after_edges,4,4,4,0,0,0,Top left right and above the hotbar. Shot portrait_hotbar.png
+landscape_10,10,10,10,0,0,0,1920x1080 ortho 8.44. Shot landscape_10.png

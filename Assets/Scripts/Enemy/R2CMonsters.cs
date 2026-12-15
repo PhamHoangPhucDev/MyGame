@@ -100,6 +100,7 @@ namespace GameplayPrototype
         public void Fire(Vector2 target, Rigidbody2D targetMotion = null)
         {
             HideAim();
+            if (!DungeonFenceMaze.Lit(transform.position)) return;
             if (_bolt == null || _bolt.Length < 8) return;
             Vector2 from = (Vector2)transform.position + SpawnLocal();
             Vector2 aim = target;

@@ -1,0 +1,9 @@
+element,reference,current,match,impact,note
+Dirt path shape,C25 0:02.9 horizontal dirt lip on a contact sheet,Vertical dirt band y -9 to 9 about 5 to 7 tiles wide with small jogs,Not a Level 2 frame,High,No trail-specific clip. Path was not repainted
+Grass variation,C25 grass is mottled. Level 1 uses GrassSoft_N,Trail Ground is 656 GrassSoft and 240 GrassDark. Zero N1 N2 N3,Not compared as a level,Medium,Do not copy the camp pattern until a trail frame is chosen
+Path trees,C25 and C12 show large round crowns,Six TreeA TreeB TreeC bushes rocks and a stump on the path. No collider and no canopy fade,Different art,High,Approved Tree_Forest_A/B are at abs(x) about 10 to 15 outside the portrait corridor
+Camp props,C22 and C19 are camp,Trail has no horn tent,Correct to omit,Low,Camp clips were not used as the Level 2 layout
+Exit landmark,No trail exit frame,Gate at (0.30 8.20) scale 1.80x1.40 while locked. The north still shows no readable marker,Open,Medium,Do not invent a gate sprite in this pass
+Combat on the path,No goblin-on-trail frame in the catalog,Wave 1 scouts reach the hero. Names and a damage number 4 are visible,Observed not matched,Medium,Input was not a real key
+Tree occlusion,C24 canopy fade,Edge Tree_Forest canopy alpha 0.40 and trunk 1.00. Path placeholders have no occlusion script,Partial,Medium,Measured on the off-path tree only
+Fidelity score,No paired trail frames,Baseline only,Not scored,High,Do not claim 90 to 100 percent

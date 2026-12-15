@@ -1,0 +1,6 @@
+case,aspect,labels,before_pairs,before_px,after_pairs,after_px,notes
+top_hud_three_mobs,portrait,3,6,7000,0,0,Same camera and mob spots. Before hit Objective HP Pause Wave Level. After glyph rects clear and on screen.
+camp_natural,portrait,3,,,0,0,Wave 1 mobs left where they walked. Flag at the new spot.
+top_edge,landscape,1,,,0,0,One mob placed at the top of the landscape frame.
+six_mobs,landscape,6,,,0,0,Three wave mobs plus three SpawnGoblin calls in the campaign scene. Not the sandbox scene.
+sandbox_10,portrait,,,,,NOT TESTED,Sandbox scene was not opened.

@@ -1,0 +1,231 @@
+// Prototype: rebake the Home ground with soft edges + scattered detail, swap it in at runtime (Play Mode only).
+bool OLD = false, FAKE = true;
+const int Size = 18, Px = Size * 16, WideU = 34, PxW = WideU * 16, GroundOrder = -9000;
+var hd = typeof(GameplayPrototype.HomeDistrict);
+var kindM = hd.GetMethod("Kind", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+int Hash(int x, int y) { unchecked { int h = x * 73856093 ^ y * 19349663 ^ 0x5bd1e995; return (h ^ (h >> 13)) & 0x7fffffff; } }
+Color32 Shade(Color32 c, int pct) => new Color32((byte)Mathf.Min(255, c.r * pct / 100), (byte)Mathf.Min(255, c.g * pct / 100), (byte)Mathf.Min(255, c.b * pct / 100), 255);
+float Noise(int x, int y, int cell, int seed)
+{
+    int gx = Mathf.FloorToInt((float)x / cell), gy = Mathf.FloorToInt((float)y / cell);
+    float fx = (x - gx * cell) / (float)cell, fy = (y - gy * cell) / (float)cell;
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    float a = Hash(gx + seed * 101, gy) % 1000 / 1000f, b = Hash(gx + 1 + seed * 101, gy) % 1000 / 1000f;
+    float c = Hash(gx + seed * 101, gy + 1) % 1000 / 1000f, d = Hash(gx + 1 + seed * 101, gy + 1) % 1000 / 1000f;
+    return Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fy);
+}
+bool[] Morph(bool[] m, int r, bool dilate)
+{
+    var o = new bool[m.Length];
+    for (int y = 0; y < Px; y++) for (int x = 0; x < PxW; x++)
+    {
+        bool hit = !dilate;
+        for (int dy = -r; dy <= r && hit == !dilate; dy++)
+        {
+            int yy = y + dy; if (yy < 0 || yy >= Px) continue;
+            for (int dx = -r; dx <= r; dx++)
+            {
+                if (dx * dx + dy * dy > r * r) continue;
+                int xx = x + dx; if (xx < 0 || xx >= PxW) continue;
+                bool v = m[yy * PxW + xx];
+                if (dilate && v) { hit = true; break; }
+                if (!dilate && !v) { hit = false; break; }
+            }
+        }
+        o[y * PxW + x] = hit;
+    }
+    return o;
+}
+Color32[] Pix(string n, out int w, out int h) { var t = Resources.Load<Sprite>(n).texture; w = t.width; h = t.height; return t.GetPixels32(); }
+var grass = Pix("World/OriginalVillage/OV_Grass", out int gw, out int gh);
+var dirt = Pix("World/OriginalVillage/OV_Dirt", out int dw, out int dh);
+
+// ---- classes (same as the game) ----
+var paint = new int[WideU * Size];
+for (int cy = 0; cy < Size; cy++) for (int cx = 0; cx < WideU; cx++)
+{
+    int k = GameplayPrototype.HomeLand.Kind(new Vector2Int(cx - WideU / 2, cy - 8));
+    paint[cy * WideU + cx] = k == GameplayPrototype.HomeLand.Path ? 1 : k == GameplayPrototype.HomeLand.Plot ? 4 : k == GameplayPrototype.HomeLand.Grass ? 0 : -1;
+}
+if (FAKE) { for (int i = 0; i < paint.Length; i++) paint[i] = 0; int[] fk = { 2,2,1, 3,2,1, 4,2,1, 5,2,1, 6,2,1, 6,3,1, 6,4,1, 6,5,1, 6,6,1, 7,6,1, 8,6,1, 9,6,1, 4,3,1, 4,4,1, 9,2,1, 10,3,1, 11,4,1, 12,5,1, 13,6,1, 9,3,1, 10,4,1, 11,5,1, 12,6,1, 2,4,4, 3,4,4, 2,5,4, 3,5,4, 2,6,4, 3,6,4, 8,2,4, 8,3,4, 7,3,4, 15,2,1,16,2,1,17,2,1,15,3,1,16,3,1,17,3,1,15,4,1,17,4,1,15,5,1,16,5,1,17,5,1, 16,4,4 }; for (int j = 0; j < fk.Length; j += 3) paint[fk[j+1] * WideU + fk[j]] = fk[j+2]; }
+int N = PxW * Px;
+var cls = new int[N];
+for (int y = 0; y < Px; y++) for (int x = 0; x < PxW; x++)
+{
+    int p = paint[(y / 16) * WideU + x / 16];
+    int baked = (int)kindM.Invoke(null, new object[] { -WideU / 2f + (x + 0.5f) / 16f, -8f + (y + 0.5f) / 16f });
+    cls[y * PxW + x] = p >= 0 ? p : baked;
+}
+
+// ================= NEW BAKE =================
+var sTop = new Color32(0xB4, 0xAC, 0xA2, 255); var sMid = new Color32(0x9C, 0x94, 0x8A, 255); var sLow = new Color32(0x7A, 0x72, 0x6A, 255);
+// sand: cell mask warped by low-frequency noise (wavy, not grid-straight), then closed + opened so concave AND convex corners are round
+var cellSand = new bool[N];
+for (int i = 0; i < N; i++) cellSand[i] = cls[i] == 1 || cls[i] == 4;
+var sandM = new bool[N];
+for (int y = 0; y < Px; y++) for (int x = 0; x < PxW; x++)
+{
+    int wx = x + Mathf.RoundToInt((Noise(x, y, 20, 1) - 0.5f) * 6f + (Noise(x, y, 6, 3) - 0.5f) * 2f);
+    int wy = y + Mathf.RoundToInt((Noise(x, y, 20, 2) - 0.5f) * 6f + (Noise(x, y, 6, 4) - 0.5f) * 2f);
+    wx = Mathf.Clamp(wx, 0, PxW - 1); wy = Mathf.Clamp(wy, 0, Px - 1);
+    sandM[y * PxW + x] = OLD ? cellSand[y * PxW + x] : cellSand[wy * PxW + wx];
+}
+sandM = Morph(Morph(sandM, 4, true), 4, false);   // closing: concave corners round
+if (!OLD) sandM = Morph(Morph(sandM, 4, false), 4, true);   // opening: convex corners round
+var plotM = new bool[N];
+for (int i = 0; i < N; i++) plotM[i] = cls[i] == 4;
+plotM = Morph(Morph(plotM, 3, false), 3, true);
+var plotPad = Morph(plotM, 2, true);
+for (int i = 0; i < N; i++) if (plotPad[i]) sandM[i] = true;   // a plot always sits on sand
+bool S(int x, int y) => x >= 0 && y >= 0 && x < PxW && y < Px && sandM[y * PxW + x];
+bool Pm(int x, int y) => x >= 0 && y >= 0 && x < PxW && y < Px && plotM[y * PxW + x];
+var egDark = new Color32(0x50, 0x78, 0x68, 255); var egMid = new Color32(0x60, 0x88, 0x78, 255); var egSoft = new Color32(0x68, 0xA0, 0x80, 255);
+var face1 = new Color32(0x9A, 0x6E, 0x48, 255); var face2 = new Color32(0x7E, 0x5A, 0x3A, 255); var lit = new Color32(0x86, 0xBE, 0x96, 255);
+var sdSpeck = new Color32(0xC0, 0x8E, 0x68, 255);
+var tpOut = new Color32(0x5A, 0x30, 0x16, 255); var tpRim = new Color32(0x7A, 0x46, 0x1E, 255); var tpFur = new Color32(0x64, 0x36, 0x12, 255);
+var tpHi = new Color32(0xA8, 0x6E, 0x3A, 255); var tpMid = new Color32(0x96, 0x60, 0x30, 255); var tpLo = new Color32(0x80, 0x50, 0x2A, 255);
+int[] bayer = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+var outPx = new Color32[N];
+var free = new byte[N];   // 1 = open grass (room for a tuft), 2 = open sand (room for a pebble)
+for (int y = 0; y < Px; y++) for (int x = 0; x < PxW; x++)
+{
+    int i = y * PxW + x, c = cls[i];
+    if (c == 3)
+    {
+        bool top = y + 2 >= Px || cls[i + 2 * PxW] != 3;
+        bool low = y == 0 || cls[i - PxW] != 3;
+        outPx[i] = top ? sTop : (low ? sLow : sMid);
+        continue;
+    }
+    if (S(x, y))
+    {
+        if (Pm(x, y))
+        {
+            bool e1 = !Pm(x - 1, y) || !Pm(x + 1, y) || !Pm(x, y - 1) || !Pm(x, y + 1);
+            bool e2 = !e1 && (!Pm(x - 2, y) || !Pm(x + 2, y) || !Pm(x, y - 2) || !Pm(x, y + 2));
+            if (e1) { outPx[i] = tpOut; continue; }
+            if (e2) { outPx[i] = tpRim; continue; }
+            int p = ((Px - 1 - y) % 12 + 12) % 12, hs = Hash(x, y) % 23;
+            outPx[i] = p == 0 ? tpHi : (p < 8 ? (hs == 0 ? tpHi : (hs < 4 ? tpLo : tpMid)) : (p == 8 ? tpLo : (hs < 3 ? tpLo : tpFur)));
+            continue;
+        }
+        var sc = dirt[(y % dh) * dw + (x % dw)];
+        if (Hash(x, y) % 61 == 0) sc = sdSpeck;
+        // soft tonal patches on the sand too (worn / damp spots)
+        float sn = Noise(x, y, 28, 9) + (bayer[(y & 3) * 4 + (x & 3)] / 16f - 0.5f) * 0.08f;
+        if (OLD) { } else if (sn < 0.28f) sc = Shade(sc, 95); else if (sn > 0.74f) sc = Shade(sc, 103);
+        if (!S(x, y + 1)) sc = face1;
+        else if (!S(x, y + 2)) sc = face2;
+        else if (!S(x, y + 3)) sc = Shade(sc, 80);
+        else if (!S(x, y + 4)) sc = Shade(sc, 90);
+        else if (!S(x - 1, y)) sc = Shade(sc, 84);
+        else if (!Pm(x, y) && !plotPad[i] && S(x - 3, y) && S(x + 3, y) && S(x, y - 3) && S(x, y + 6)) free[i] = 2;
+        outPx[i] = sc;
+        continue;
+    }
+    int dv = 99, dh2 = 99;
+    for (int k = 1; k <= 9; k++) if (S(x, y + k) || S(x, y - k)) { dv = k; break; }
+    for (int k = 1; k <= 9; k++) if (S(x + k, y) || S(x - k, y)) { dh2 = k; break; }
+    int d = dv < dh2 ? dv : dh2;
+    var gc = grass[(y % gh) * gw + (x % gw)];
+    // big soft colour patches break the 64 px repeat: darker cool hollows, sunlit tufts (dithered borders)
+    float n = Noise(x, y, 44, 5) * 0.7f + Noise(x, y, 14, 6) * 0.3f + (bayer[(y & 3) * 4 + (x & 3)] / 16f - 0.5f) * 0.07f;
+    if (OLD) { } else if (n < 0.33f) gc = new Color32((byte)(gc.r * 92 / 100), (byte)(gc.g * 95 / 100), (byte)(gc.b * 94 / 100), 255);
+    else if (n > 0.67f) gc = new Color32((byte)Mathf.Min(255, gc.r * 108 / 100), (byte)Mathf.Min(255, gc.g * 105 / 100), (byte)Mathf.Min(255, gc.b * 104 / 100), 255);
+    if (d <= 9)
+    {
+        int line = dv <= dh2 ? x : y;
+        int hsl = Hash(line, dv <= dh2 ? 1 : 2);
+        bool stroke = hsl % 3 == 0 || (hsl % 7 == 1 && Hash(line + 1, 4) % 2 == 0);
+        int len = 3 + hsl % 4 + (hsl % 11 == 0 ? 2 : 0);
+        if (d == 1) gc = egDark;
+        else if (d == 2) gc = Hash(x, y) % 4 == 0 ? egSoft : egMid;
+        else if (stroke && d <= len) gc = d <= len - 1 ? egMid : egSoft;
+        else if (d == 3 && Hash(x + 7, y) % 3 == 0) gc = egSoft;
+    }
+    if (S(x, y + 1) && !S(x, y - 1)) gc = lit;
+    if (d > 6) free[i] = 1;
+    outPx[i] = gc;
+}
+
+// ---- scattered detail stamps (rows listed top first); placed by hash with jitter, never on a 16 px grid ----
+string[][] tufts = {
+    new[] { "l...l", ".d.d.", "dmdmd" },
+    new[] { ".l...", ".d.l.", "dmdd." },
+    new[] { "..l..", "l.d.l", "d.d.d", "dmdmd" },
+    new[] { "l..", "d.l", "dmd" },
+};
+string[] flower = { ".p.", "pyp", ".p.", ".g." };
+string[] pebbleG = { ".hh", "hgg", ".ss" };
+string[] leaf = { "oL.", ".oo" };
+string[] pebbleS = { ".hh.", "hggg", ".ss." };
+string[] pebbleS2 = { "hg", "ss" };
+string[] crack = { "c.c", ".c." };
+var tdark = new Color32(0x5A, 0x90, 0x70, 255); var tmid = new Color32(0x64, 0xA0, 0x78, 255); var ttip = new Color32(0x86, 0xBE, 0x96, 255);
+Color32[] petals = { new Color32(0xF4, 0xF0, 0xE0, 255), new Color32(0xE8, 0xA0, 0xB8, 255), new Color32(0xB8, 0xA0, 0xE0, 255), new Color32(0xF0, 0xD0, 0x60, 255) };
+void Stamp(string[] rows, int ox, int oy, byte need, Color32 petal)
+{
+    int hgt = rows.Length;
+    for (int r = 0; r < hgt; r++) for (int cI = 0; cI < rows[r].Length; cI++)
+    {
+        char ch = rows[r][cI]; if (ch == '.') continue;
+        int x = ox + cI, y = oy + (hgt - 1 - r);
+        if (x < 0 || y < 0 || x >= PxW || y >= Px) continue;
+        int i = y * PxW + x; if (free[i] != need) continue;
+        var u = outPx[i];
+        Color32 col = ch switch
+        {
+            'd' => tdark, 'm' => tmid, 'l' => ttip, 'p' => petal, 'y' => new Color32(0xF0, 0xC0, 0x48, 255), 'g' => tdark,
+            'h' => need == 1 ? new Color32(0xC8, 0xC4, 0xB8, 255) : new Color32(0xC8, 0xB4, 0x98, 255),
+            'G' => new Color32(0x9C, 0x94, 0x8A, 255),
+            's' => Shade(u, 80), 'o' => new Color32(0xC0, 0x80, 0x40, 255), 'L' => new Color32(0xE0, 0xAC, 0x60, 255),
+            'c' => new Color32(0xB0, 0x87, 0x66, 255), _ => u
+        };
+        if (ch == 'g' && rows == pebbleG) col = need == 1 ? new Color32(0x9C, 0x98, 0x8C, 255) : new Color32(0xA0, 0x88, 0x70, 255);
+        if (ch == 'g' && (rows == pebbleS || rows == pebbleS2)) col = new Color32(0xA8, 0x8C, 0x70, 255);
+        outPx[i] = col;
+    }
+}
+const int B = 11;
+for (int by = 0; by < Px && !OLD; by += B) for (int bx = 0; bx < PxW; bx += B)
+{
+    int h = Hash(bx * 3 + 11, by * 5 + 7);
+    int ox = bx + h % (B - 3), oy = by + (h >> 6) % (B - 3), roll = (h >> 12) % 100;
+    int ci = Mathf.Clamp(oy + 1, 0, Px - 1) * PxW + Mathf.Clamp(ox + 1, 0, PxW - 1);
+    if (free[ci] == 1)
+    {
+        if (roll < 24) Stamp(tufts[(h >> 20) % 4], ox, oy, 1, default);
+        else if (roll < 28) Stamp(flower, ox, oy, 1, petals[(h >> 20) % 4]);
+        else if (roll < 30) Stamp(pebbleG, ox, oy, 1, default);
+        else if (roll < 32) Stamp(leaf, ox, oy, 1, default);
+    }
+    else if (free[ci] == 2)
+    {
+        if (roll < 8) Stamp(pebbleS, ox, oy, 2, default);
+        else if (roll < 16) Stamp(pebbleS2, ox, oy, 2, default);
+        else if (roll < 21) Stamp(crack, ox, oy, 2, default);
+        else if (roll < 24) Stamp(leaf, ox, oy, 2, default);
+    }
+}
+
+// ---- swap into the running scene ----
+var go = GameObject.Find("HomeGroundBaked");
+var tex = new Texture2D(PxW, Px, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "HomeGroundBaked" };
+tex.SetPixels32(outPx); tex.Apply(false, false);
+var dir = @"C:\Users\PC-119\AppData\Local\Temp\claude\D--My-Doc-You-Game01-My-project\5deefaae-8bd4-4031-bd19-f1d330b2d17f\scratchpad\";
+System.IO.File.WriteAllBytes(dir + (FAKE ? (OLD ? "fake_old.png" : "fake_new.png") : "baked_new.png"), tex.EncodeToPNG()); if (FAKE) return "fake saved";
+go.GetComponent<SpriteRenderer>().sprite = Sprite.Create(tex, new Rect(0, 0, PxW, Px), Vector2.zero, 16f, 0, SpriteMeshType.FullRect);
+// flowers / tall grass: jitter off the cell centres, a little fewer tall grass
+var root = go.transform.parent; int moved = 0, hidden = 0;
+foreach (Transform t in root)
+{
+    if (!(t.name.StartsWith("OV_Flower") || t.name.StartsWith("OV_TallGrass"))) continue;
+    var lp = t.localPosition; int tx = Mathf.FloorToInt(lp.x), ty = Mathf.FloorToInt(lp.y);
+    if (Mathf.Abs(lp.x - tx - 0.5f) > 0.01f) continue; // already moved
+    int h = Hash(tx * 7 + 3, ty * 13 + 5);
+    if (t.name.StartsWith("OV_TallGrass") && h % 3 == 0) { t.gameObject.SetActive(false); hidden++; continue; }
+    var np = new Vector3(lp.x + ((h % 9) - 4) * 0.075f, lp.y + (((h >> 5) % 7) - 3) * 0.07f, lp.z);
+    int px = Mathf.FloorToInt((np.x + WideU / 2f) * 16), py = Mathf.FloorToInt((np.y + 8f) * 16);
+    if (px >= 0 && py >= 0 && px < PxW && py < Px && free[py * PxW + px] == 1) { t.localPosition = np; moved++; }
+}
+return "ok moved " + moved + " hidden " + hidden;

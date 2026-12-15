@@ -27,6 +27,11 @@ namespace GameplayPrototype
         /// <summary>Class stat (R2C ClassCombat, Sandbox). 1 = scene value, unchanged everywhere else.</summary>
         public float SpeedMultiplier { get; set; } = 1f;
         public float HasteMultiplier { get; set; } = 1f;
+        /// <summary>Water slow. Only ordinary walking reads it; OverrideVelocity (dash/charge/leap) does not.</summary>
+        public float WaterMultiplier { get; set; } = 1f;
+        /// <summary>Chat line is open: keep the body still without touching the build/pause lock.</summary>
+        public bool SuppressInput { get; set; }
+        public bool MovementLocked => _movementLocked;
 
         public void SetExternalInput(Vector2 input, bool enabled = true)
         {
@@ -64,7 +69,7 @@ namespace GameplayPrototype
 
         void Update()
         {
-            if (_movementLocked && _overrideTimer <= 0f)
+            if ((_movementLocked && _overrideTimer <= 0f) || SuppressInput)
             {
                 _input = Vector2.zero;
                 return;
@@ -90,7 +95,9 @@ namespace GameplayPrototype
                 return;
             }
 
-            _rb.linearVelocity = _input * moveSpeed * SpeedMultiplier * HasteMultiplier;
+            float petMove = 1f;
+            if (TryGetComponent<PetBuffs>(out var petBuffs)) petMove = petBuffs.MoveMul;
+            _rb.linearVelocity = _input * moveSpeed * SpeedMultiplier * HasteMultiplier * WaterMultiplier * petMove;
         }
 
         static Vector2 ReadMoveInput()

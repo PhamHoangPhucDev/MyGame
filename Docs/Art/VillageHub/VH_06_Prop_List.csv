@@ -1,0 +1,68 @@
+zone,sprite,family,width_px,height_px,size_tiles,pivot,hub_anchor,collider,priority,villageartset_slot,notes
+Entrance,VH_EntranceArch,Landmark,54,40,3.38 x 2.5,"bottom-center (0.5, 0)","0, -7.7",2 post boxes 0.4x0.3 at the feet,P1,post (replace EntranceL/R),Sits on the fence line; canopy fade like trees
+Entrance,VH_Signpost,Signpost,20,26,1.25 x 1.63,"bottom-center (0.5, 0)","-2.6, -5.7",0.2x0.2 post,P2,,
+Entrance,VH_WelcomeBoard,Notice board,20,24,1.25 x 1.5,"bottom-center (0.5, 0)","3.4, -6.3",2 post boxes,P2,,"Replaces the current ""Notice"" placeholder art"
+Entrance,VH_LampPost,Signpost,11,28,0.69 x 1.75,"bottom-center (0.5, 0)","+/-1.6, -4.3",0.2x0.2,P2,,Pair; flanks the street
+Entrance,VH_FenceRail,Fence,18,14,1.13 x 0.88,"bottom-center (0.5, 0)",y -7.7 and 4.7 rows,edge collider along the row,P1,,Tiles every 1 unit
+Entrance,VH_FenceRailV,Fence,6,18,0.38 x 1.13,"bottom-center (0.5, 0)",x +/-8.1 columns,edge collider,P1,,Side fence
+Plaza,VH_Tile_Cobble_A/B/C,Ground,16,16,1 x 1,center,"tiles x -3..2, y -1..2",none,P1,new cobble[] slot,3 variants; octagon footprint
+Plaza,VH_Well,Landmark,32,34,2 x 2.13,"bottom-center (0.5, 0)","-1.75, 1.0",ellipse/box 1.6x0.6 at base,P1,well,Hub landmark
+Plaza,VH_Bench,Hub prop,24,12,1.5 x 0.75,"bottom-center (0.5, 0)","-1.0, -0.6",1.2x0.3,P3,,
+Plaza,VH_Planter,Hub prop,18,14,1.13 x 0.88,"bottom-center (0.5, 0)","-3.6, 2.4",0.9x0.3,P3,,
+Warden,VH_WardenBoard,Notice board,32,32,2 x 2,"bottom-center (0.5, 0)","-2.4, 3.3",2 post boxes,P1,post (replace DungeonL),Dungeon board; interaction stays on Warden NPC
+Warden,VH_Brazier,Hub prop,14,20,0.88 x 1.25,"bottom-center (0.5, 0)","-0.9 / 1.6, 3.2",0.4x0.2,P2,post (replace DungeonR),Pixel glow only; optional 2-frame flicker
+Warden,VH_Banner_Warden,Banner,14,30,0.88 x 1.88,"bottom-center (0.5, 0)",optional,0.15x0.15 pole,P3,,
+Quest,VH_QuestBoard,Notice board,28,28,1.75 x 1.75,"bottom-center (0.5, 0)","-4.6, -3.15",2 post boxes,P1,banner slot neighbour,"Lark stands at -3, -3.75"
+Quest,VH_Banner_Quest,Banner,14,30,0.88 x 1.88,"bottom-center (0.5, 0)","-6.2, -3.0",0.15x0.15 pole,P1,banner,Blue = quest
+Quest,VH_Barrel,Container,14,17,0.88 x 1.06,"bottom-center (0.5, 0)","-2.6, -2.75",0.6x0.3,P3,,
+Shop,VH_Stall,Shop prop,50,40,3.13 x 2.5,"bottom-center (0.5, 0)","-4.3, -1.05",counter box 2.6x0.4,P1,stall,Coin plaque on the street-facing end
+Shop,VH_PotionShelf,Shop prop,18,24,1.13 x 1.5,"bottom-center (0.5, 0)","-6.7, -0.1",0.9x0.3,P2,,
+Shop,VH_AppleCrate,Shop prop,18,14,1.13 x 0.88,"bottom-center (0.5, 0)","-6.6, -1.0",0.9x0.3,P2,,
+Shop,VH_HangSign_Shop,Signpost,14,16,0.88 x 1,"bottom-center (0.5, 0)",on stall post,none,P3,,
+Smith,VH_Forge,Blacksmith prop,36,38,2.25 x 2.38,"bottom-center (0.5, 0)","4.6, -1.05",box 2.0x0.6,P1,forge,Mouth faces south/street
+Smith,VH_Smoke,VFX,12,14,0.75 x 0.88,"bottom-center (0.5, 0)","5.1, 1.2",none,P3,,"3-frame loop, alpha allowed"
+Smith,VH_Anvil,Blacksmith prop,20,14,1.25 x 0.88,"bottom-center (0.5, 0)","2.4, -0.6",0.9x0.3,P1,,
+Smith,VH_QuenchBarrel,Blacksmith prop,15,17,0.94 x 1.06,"bottom-center (0.5, 0)","6.6, -1.0",0.7x0.3,P2,,
+Smith,VH_WeaponRack,Blacksmith prop,24,24,1.5 x 1.5,"bottom-center (0.5, 0)","7.0, 0.3",1.2x0.3,P2,,
+Smith,VH_CoalPile,Blacksmith prop,18,11,1.13 x 0.69,"bottom-center (0.5, 0)",optional,none,P3,,
+Smith,VH_Grindstone,Blacksmith prop,18,16,1.13 x 1,"bottom-center (0.5, 0)",optional,0.8x0.3,P3,,
+Smith,VH_Tile_Ash,Ground,16,16,1 x 1,center,"tiles x 3..5, y -2..-1",none,P2,,Smith yard floor
+Storage,VH_Warehouse,Container,52,44,3.25 x 2.75,"bottom-center (0.5, 0)","5.4, -3.15",box 2.8x0.6 (door gap optional),P1,crates,"Thatch roof, open doors"
+Storage,VH_CrateStack,Container,22,26,1.38 x 1.63,"bottom-center (0.5, 0)","7.3, -3.3",1.2x0.4,P1,crates,
+Storage,VH_Crate,Container,16,16,1 x 1,"bottom-center (0.5, 0)",loose,0.8x0.4,P2,,Matches Environment/Crate.png palette
+Storage,VH_SackPile,Container,26,17,1.63 x 1.06,"bottom-center (0.5, 0)","7.4, -4.7",1.4x0.3,P2,,
+Storage,VH_Sack,Container,14,15,0.88 x 0.94,"bottom-center (0.5, 0)",loose,0.6x0.3,P3,,
+Storage,VH_LedgerDesk,Container,20,15,1.25 x 0.94,"bottom-center (0.5, 0)",optional,1.0x0.3,P3,,
+Storage,VH_Tile_Plank,Ground,16,16,1 x 1,center,"tiles x 3..6, y -4",none,P2,,Boardwalk
+Travel,VH_MapBoard,Notice board,28,28,1.75 x 1.75,"bottom-center (0.5, 0)","1.85, 1.1",2 post boxes,P1,board,Map interaction
+Travel,VH_Waystone,Landmark,18,32,1.13 x 2,"bottom-center (0.5, 0)","3.3, 1.4",0.7x0.3,P2,,Rune can pulse (2 frames)
+Training gate,VH_Gate_Training,Gate,28,36,1.75 x 2.25,"bottom-center (0.5, 0)","-3, 4.6 (now -2.7, 5.4)",2 post boxes 0.25x0.25,P1,arch,Crimson + sword
+Training gate,VH_Dummy,Training prop,18,28,1.13 x 1.75,"bottom-center (0.5, 0)","-3.5, 7.4",0.4x0.3,P2,,Zone glimpse
+Training gate,VH_Target,Training prop,18,24,1.13 x 1.5,"bottom-center (0.5, 0)","-2.6, 8.6",0.6x0.2,P3,,
+Training gate,VH_SandBag,Training prop,16,26,1 x 1.63,"bottom-center (0.5, 0)",zone,0.5x0.3,P3,,Also usable inside Training zone
+Training gate,VH_WeaponRack_Wood,Training prop,24,24,1.5 x 1.5,"bottom-center (0.5, 0)",zone,1.2x0.3,P3,,
+Training gate,VH_RopeFence,Fence,18,12,1.13 x 0.75,"bottom-center (0.5, 0)",zone,edge,P3,,
+Training gate,VH_Tile_Sand,Ground,16,16,1 x 1,center,"tiles x -4..-3, y 6..8",none,P2,,
+Resource gate,VH_Gate_Resource,Gate,28,36,1.75 x 2.25,"bottom-center (0.5, 0)","1, 4.6 (now 0.9, 5.4)",2 post boxes,P1,arch,Teal + pickaxe
+Resource gate,VH_OreCart,Resource prop,28,20,1.75 x 1.25,"bottom-center (0.5, 0)","0.9, 7.0",1.4x0.4,P2,,
+Resource gate,VH_OreRock,Resource prop,22,17,1.38 x 1.06,"bottom-center (0.5, 0)","1.4, 8.6",1.0x0.4,P2,,Also the Resource-zone node look
+Resource gate,VH_LogPile,Resource prop,26,17,1.63 x 1.06,"bottom-center (0.5, 0)","0.5, 9.2",1.3x0.4,P3,,
+Resource gate,VH_AxeStump,Resource prop,18,16,1.13 x 1,"bottom-center (0.5, 0)",zone,0.8x0.4,P3,,
+Resource gate,VH_Tile_Stone,Ground,16,16,1 x 1,center,"tiles x 0..1, y 6..8",none,P2,,
+Farm gate,VH_Gate_Farm,Gate,28,36,1.75 x 2.25,"bottom-center (0.5, 0)","-1, 4.6 (now -0.9, 5.4)",2 post boxes,P1,arch,Gold + wheat
+Farm gate,VH_Scarecrow,Farm prop,20,32,1.25 x 2,"bottom-center (0.5, 0)","-1.5, 8.6",0.3x0.2,P2,,
+Farm gate,VH_HayBale,Farm prop,18,14,1.13 x 0.88,"bottom-center (0.5, 0)","-0.5, 8.3",0.9x0.4,P2,,
+Farm gate,VH_Wheat,Farm prop,14,17,0.88 x 1.06,"bottom-center (0.5, 0)","-0.6, 7.0",none,P2,,Farm plot growth stage art can reuse
+Farm gate,VH_Pumpkin,Farm prop,13,11,0.81 x 0.69,"bottom-center (0.5, 0)","-1.6, 6.4",none,P3,,
+Farm gate,VH_Trough,Farm prop,24,13,1.5 x 0.81,"bottom-center (0.5, 0)",zone,1.2x0.3,P3,,
+Farm gate,VH_Rake,Farm prop,14,24,0.88 x 1.5,"bottom-center (0.5, 0)",zone,none,P3,,
+Farm gate,VH_Picket,Fence,18,14,1.13 x 0.88,"bottom-center (0.5, 0)",zone,edge,P3,,
+Farm gate,VH_FieldGate,Fence,22,14,1.38 x 0.88,"bottom-center (0.5, 0)",zone,edge,P3,,
+Farm gate,VH_Tile_Tilled,Ground,16,16,1 x 1,center,"tiles x -2..-1, y 6..8",none,P2,,
+Boss gate,VH_Gate_Locked,Gate,28,36,1.75 x 2.25,"bottom-center (0.5, 0)","3, 4.6 (now 2.7, 5.4)",2 post boxes + bar,P2,arch,Swap to an open purple arch on unlock
+Boss gate,VH_Crystal,Resource prop,16,18,1 x 1.13,"bottom-center (0.5, 0)","2.6, 7.4 / 3.5, 8.4",0.5x0.3,P3,,
+Boss gate,VH_Tile_DarkGround,Ground,16,16,1 x 1,center,"tiles x 2..3, y 6..8",none,P3,,
+Shared,VH_Banner_Village,Banner,14,30,0.88 x 1.88,"bottom-center (0.5, 0)",any,pole,P3,,
+Shared,VH_Bush,Hub prop,22,16,1.38 x 1,"bottom-center (0.5, 0)",fence edges,none,P2,,Matches Environment/Bush palette
+Shared,VH_Tile_PathEdge,Ground,16,16,1 x 1,center,auto,none,P2,dirt,Use existing DirtM/DirtJoin autotile; only add a 1px D0 rim
+Shared,VH_Tile_Flowers,Ground,16,16,1 x 1,center,decor,none,P3,grass[],Overlay variant of GrassSoft

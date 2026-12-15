@@ -1,0 +1,6 @@
+id,severity,title,status,notes
+BUG-01,not a game bug,Editor key queue does not select a class,CLOSED as a harness limit,7C.7A queued F2 and F3. isPressed became true. Class stayed Aren because wasPressedThisFrame did not occur inside ClassCombat.Update. Do not change PlayerCombat for this. Retest on a focused exe.
+BUG-02,not a game bug,Goblins did not run to the spawn,CLOSED as matching aggro,Nearest goblin was about 5.7 units from (0.20 -6.20). Default detection is 5.2. Not filed. Retest only after the hero walks into that radius.
+WARN-01,P2 compile,No RuntimePipelineConfig,OPEN note,Disables the package pipeline in the player. No player frame shows a missing renderer. Do not refactor for a warning-free build.
+WARN-02,P2 compile,OverlapBoxNonAlloc obsolete,OPEN note,TreeCanopyOcclusion.cs. Call still runs. Not changed.
+WARN-03,P2 compile,EnemyWorldUI.maxNudge unused,OPEN note,Compile only. Not changed.

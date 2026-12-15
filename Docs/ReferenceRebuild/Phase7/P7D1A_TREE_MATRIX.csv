@@ -1,0 +1,10 @@
+id,object,before,after,prefab,scale,box,occlusion,role
+T0,TreeA path south left,"(-4.20, -6.20) sprite TreeA, no box, no canopy","(-4.20, -6.20) Tree_Forest_A",8f9a94f7dbe70de46ab25cbc0dc2971a,1,"runtime 1.36x0.83 offset (0, 0.42), not trigger",hero out 1.00 / under 0.40 / out again 1.00 trunk 1.00,trunk obstacle at the path edge
+T1,TreeB path south right,"(4.50, -5.00) sprite TreeB, no box, no canopy","(4.50, -5.00) Tree_Forest_B",3c8f71fac4a82f14680090b13a817034,1,"runtime 1.18x0.69 offset (0, 0.35), not trigger",same component as A,second crown beside the south path
+T2,TreeA path mid right,"(4.60, 0.80) sprite TreeA, no box, no canopy","(4.60, 0.80) Tree_Forest_C_Compact",54e01de7041bc764d8f4f999a441f034,1,"runtime 1.40x0.55 offset (0, 0.28), not trigger",out 1.00 / under 0.40 / out 1.00 trunk 1.00,lobed silhouette at the combat edge
+T3,TreeC left mid,"(-4.80, -1.50) sprite TreeC",unchanged,scene object,1,none,none,decoration kept
+T4,TreeB left north,"(-4.40, 3.50) sprite TreeB",unchanged,scene object,1,none,none,decoration kept
+T5,TreeC right north,"(4.20, 5.50) sprite TreeC",unchanged,scene object,1,none,none,decoration kept
+T6,Bush Rock Stump,six props on or near the path,unchanged,scene object,1,none,none,kept
+T7,Far Tree_Forest_A/B,eight instances at abs(x) about 10 to 15,not moved,existing prefab instances,1,foot box already,already present,left outside the portrait corridor
+T8,Camp and other maps,Camp A10 B11 Compact1; Abandoned A12 B12; Outpost A6 B6,same counts after the save,unchanged,1,unchanged,unchanged,not edited

@@ -1,0 +1,26 @@
+id,area,input,class,expected,actual,method,result
+T01,Baseline,none,Aren,Player_Aren at (0.2 -6.2) one hero,Player_Aren spawn (0.20 -6.20) heroes=1,SCENE_READ,PASS
+T02,Baseline,none,Aren,Level 1 reports 4 waves,WaveCount=4 WaveNumber=1 after menu start,METHOD_CALL PlayFromMenu,PASS
+T03,Baseline,none,Aren,Compact tree at (4.70 1.20) and 70 trees,compact=1 trees=70,SCENE_READ,PASS
+T04,Baseline,none,Aren,Camp flag at (-3.15 6.55) tent at (-2.15 5.80),active Flag and Tent_GoblinHorn match,SCENE_READ,PASS
+T05,Menu,Play button,Aren,Menu click starts Level 1,PlayFromMenu(false) started wave 1/4 menu hidden,METHOD_CALL,NOT TESTED as a click
+T06,Input,F1,Aren,Select Aren,Not sent to a focused Game View,REAL_KEY,BLOCKED
+T07,Input,F2,Brom,Select Brom,Queued F2 set isPressed but class stayed Aren slot 0,INPUT_SYSTEM_QUEUE,FAIL harness edge
+T08,Input,F3,Lyra,Select Lyra,onBeforeUpdate queue set f3 isPressed class stayed Aren,INPUT_SYSTEM_QUEUE,FAIL harness edge
+T09,Input,F4,Selene,Select Selene,Not reached,REAL_KEY,BLOCKED
+T10,Input,F5,Vex,Select Vex,Not reached,REAL_KEY,BLOCKED
+T11,Input,R and Space,Aren,Basic attack,Not reached Keyboard.current during Update,REAL_KEY,BLOCKED
+T12,Input,1-5,Aren,Cast skills,Not reached,REAL_KEY,BLOCKED
+T13,Input,WASD,Aren,Hero moves,Hero stayed at spawn while game time advanced,REAL_KEY,BLOCKED
+T14,Combat,enemy hit,Aren,Hero HP drops from a real hit,HP stayed 400/400 mobs drifted slightly not into melee,OBSERVE,NOT TESTED
+T15,Combat,basic attack,Aren,Mob HP drops and a number appears,No attack input,REAL_KEY,BLOCKED
+T16,HUD,none,Aren,3 names do not overlap the HUD,SampleHudOverlap on=3 pairs=0 px=0,OBSERVE,PASS
+T17,Tree,position set,Aren,Under compact crown alpha 0.40 then 1.00,4.70 2.50 canopy 0.40 trunk 1.00 then spawn canopy 1.00,POSITION_SET,PASS
+T18,Tree,walk,Aren,Hero walks around the trunk,No movement input,REAL_KEY,BLOCKED
+T19,Loop,waves 2-4,Aren,Wave 2/4 3/4 4/4 then Victory,Still wave 1/4,OBSERVE,NOT TESTED
+T20,Loop,death,Aren,Normal hits then Game Over then Retry,Hero never died,OBSERVE,NOT TESTED
+T21,Save,none,Aren,QA does not overwrite prefs,unlock 5 and L1-L4 scores unchanged,PREFS_READ,PASS
+T22,Aspect,none,Aren,Portrait 576x1024 and landscape 1920x1080,Both game views captured wave 1,OBSERVE,PASS
+T23,Console,none,Aren,No new errors,groundTruth consoleErrors=0,CONSOLE,PASS
+T24,Build,none,Aren,Windows player launches,Exe built 0 errors not started,BUILD,NOT TESTED launch
+T25,Crowd,6 and 10 mobs,Aren,Sandbox overlap,Not run,OBSERVE,NOT TESTED

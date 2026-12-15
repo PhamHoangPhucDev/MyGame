@@ -1,0 +1,50 @@
+feature,status,notes
+Village hub,IMPLEMENTED,WORLD-02 hub kept. Map now has a second page for the new sites.
+Dungeon 1-4,IMPLEMENTED,Unchanged. Level 5 stays closed.
+Dungeon reward hook,IMPLEMENTED,Still grants 5 coins after RecordRun.
+Training yard,IMPLEMENTED,Revisited in this smoke. 3 alive.
+Training dummy,SKELETON,Hurtbox remains. Real swing not injected.
+Gather ore wood herb,IMPLEMENTED,Existing nodes still present.
+Farm plots,IMPLEMENTED,Three plots still present.
+Regional boss Cyclops,IMPLEMENTED,Same arena and stats. Second ridge uses the same BossArea.
+Second boss area,IMPLEMENTED,zone_boss_extra spawns the same Cyclops through BossArea. No new controller and no Warlord.
+Future region,SKELETON,Locked sign remains.
+Inventory and world save,IMPLEMENTED,Not rewritten. Smoke restored gw.v1 keys. gp unlock 5 and L2 score 832 stayed.
+Equipment effects,SKELETON,training_blade row exists with appliedToCombat false. Damage unchanged.
+Shop storage blacksmith quests,IMPLEMENTED,Unchanged from the previous skeleton.
+World map,IMPLEMENTED,Original zones plus Explore Treasure Ward Ridge 2 Housing.
+Minimap,SKELETON,Zone name label only.
+Day night weather,SKELETON,Clock and tint only.
+Exploration field,IMPLEMENTED,Zone with return gate and seen flag.
+Hazard water lava,SKELETON,Two volumes return an id. They do not damage the hero.
+Treasure chest,IMPLEMENTED,One chest pays 8 coins and one quest token once. Restored after the smoke.
+Ward defense,SKELETON,Start spawns 2 Goblin Lv.3 outside the dungeon wave. Clear reward was not run. No kill was injected.
+Housing slots,IMPLEMENTED,Four slots can be selected and the id is stored. No placement and no art.
+Skill tree,SKELETON,Two node rows. No unlock UI and no combat change.
+Gem upgrade,SKELETON,One blank gem row. Not applied.
+Hero travel roll sprint,LIMITED,HeroTravel is off by default and does not read keys. A sample roll works only while Enabled is set.
+Clip C01 lava water meteor,SKELETON,Hazard ids only. Meteor stays in the existing class kit.
+Clip C02 weather hotbar,SKELETON,Weather state only. Hotbar unchanged.
+Clip C03 sprint Dryad,DEFERRED,Dryad roster exists for combat. Sprint stays off so dungeon input is unchanged.
+Clip C04 co-op revive,DEFERRED,No networking.
+Clip C05 dye,DEFERRED,No dye data invented.
+Clip C06 minimap quest,SKELETON,Quest and zone label. No drawn map.
+Clip C07 skill tree,SKELETON,Node rows only.
+Clip C08 C10 gathering,IMPLEMENTED,Existing nodes.
+Clip C09 training dummy,SKELETON,Dummy exists. No DPS board.
+Clip C11 Cyclops,IMPLEMENTED,Original arena. Co-op not added.
+Clip C12 treasure,IMPLEMENTED,One chest. No hunt event beyond that.
+Clip C13 ward,SKELETON,One watch post and two goblins. Completion not smoked.
+Clip C14 gems level-up,SKELETON,EXP level remains. Gem row is data only.
+Clip C15 dialogue landscape,IMPLEMENTED,Existing NPC lines and aspect. No new story.
+Clip C16 C23 town shop,SKELETON,Hub placeholders and one shop. Housing slots added. No town art.
+Clip C17 C25 C26 combat,IMPLEMENTED,Untouched.
+Clip C18 roll,LIMITED,Sample only while HeroTravel.Enabled. No new key.
+Clip C19 day night,SKELETON,Clock only.
+Clip C20 C30 later bosses,DEFERRED,Level 5 and Warlord stay out. Second ridge reuses Cyclops.
+Clip C21,UNVERIFIED,Catalog could not decode this clip.
+Clip C22 camp,IMPLEMENTED,Dungeon maps kept.
+Clip C24 trees,IMPLEMENTED,Occlusion untouched.
+Clip C27 farm,IMPLEMENTED,Three plots.
+Clip C28 housing,SKELETON,Slots can be selected. No build mode.
+Clip C29,UNVERIFIED,Not a gameplay system.

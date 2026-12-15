@@ -1,0 +1,14 @@
+case,mobs,popups,nameLabels,nameOverlapPairs,outsideViewport,onHud,notes
+before_6_cluster,6,6,8,15,0,0,Old 2.05 lift and 200x64 box. Shot before_6.png
+after_1,1,1,1,0,0,0,Portrait sandbox
+after_3,3,3,3,0,0,0,Portrait sandbox
+after_6,6,6,6,0,0,0,Same cluster as before_6. Shot after_6.png
+after_10,10,10,10,1,0,0,One name pair remains. Shot after_10.png
+after_edges,4,4,4,0,0,0,Top left right and above the hotbar. Shot after_edges.png
+landscape_opening,3,3,3,0,0,0,1920x1080 ortho 8.44. Shot landscape.png
+skill_sword,1,1,1,0,0,0,HP 5000 to 4982
+skill_1_bash,1,1,1,0,0,0,HP 5000 to 4976
+skill_2_charge,1,1,1,0,0,0,HP 5000 to 4974
+skill_3_whirl,1,2,1,0,0,0,Two of three waves landed. 40 damage. 2 popups
+skill_4_guard,1,0,1,0,0,0,No damage and no popup
+skill_5_crescent,1,1,1,0,0,0,42 damage. 1 popup

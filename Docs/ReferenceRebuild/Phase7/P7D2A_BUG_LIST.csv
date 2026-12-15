@@ -1,0 +1,3 @@
+id,severity,summary,steps,expected,actual,evidence,suspected,fix
+B01,note,First kill pass after Retry reported 8 damaged controllers while wave 1 budget is 3,Retry then TakeDamage in the same call,3 alive scouts,hit=8 then WaveTransition. Later waves matched 4 4 and 5 with no carry-over,eval census,EnemyController count on the Retry frame,No fix. Not a stuck wave. Re-count on a manual play if it shows duplicate mobs.
+B02,note,Build warns that RuntimePipelineConfig is missing,Build the player,No new runtime error,One warning: Pipeline will be disabled in Player builds,build report,Project Settings Pipeline,Do not refactor in this phase. Same warning as 7C.7A.

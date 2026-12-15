@@ -31,14 +31,36 @@ namespace GameplayPrototype
         Image[] _statusIcons;
         Vector2 _layoutNudge;
         Vector2 _nudgeTarget;
+        Vector2 _hudShift;
         float _desiredY;
         float _hpVisibleUntil = -1f;
         static Sprite _white;
         static Transform _hero;
         static readonly System.Collections.Generic.List<EnemyWorldUI> Active = new();
+        static readonly System.Collections.Generic.List<Rect> HudRects = new();
+        static readonly Vector3[] HudCorners = new Vector3[4];
+        static readonly string[] HudNames =
+        {
+            "WaveLabel", "LevelLabel", "Objective", "PauseBtn", "HeroHpFrame", "SkillBar", "AttackButton", "ComboText",
+            // Kit plates behind the wave / objective texts (bigger than the texts themselves).
+            "WavePlate", "ObjectivePlate"
+        };
+        static RectTransform[] _hudWidgets;
         static int _layoutFrame = -1;
+        static int _hudFrame = -1;
         static Camera _cam;
         const float NudgeSmooth = 14f;
+        const float MaxHudShift = 140f;
+        const float HudGap = 6f;
+
+        public int HudOverlapPixels { get; private set; }
+        public static int HudOverlapCount { get; private set; }
+        public static int UnresolvedHudPixels { get; private set; }
+
+        public static string SampleHudOverlap()
+        {
+            return "on=" + ActiveOnScreenCount + " pairs=" + HudOverlapCount + " px=" + UnresolvedHudPixels;
+        }
 
         public string LabelText
         {
@@ -162,6 +184,12 @@ namespace GameplayPrototype
             }
             if (_root == null || WorldLabelsCanvas.Instance == null || _health == null || _health.IsDead)
                 return;
+            if (!DungeonFenceMaze.Lit(transform.position))
+            {
+                if (_root.gameObject.activeSelf)
+                    _root.gameObject.SetActive(false);
+                return;
+            }
 
             if (_layoutFrame != Time.frameCount)
             {
@@ -188,9 +216,22 @@ namespace GameplayPrototype
             // Smooth toward layout target so labels don't jitter when mobs pack/unpack.
             float t = 1f - Mathf.Exp(-NudgeSmooth * Time.unscaledDeltaTime);
             _layoutNudge = Vector2.Lerp(_layoutNudge, _nudgeTarget, t);
-            Vector2 screen = ScreenAnchor + _layoutNudge;
+            bool portrait = Screen.height > Screen.width;
+            Vector2 screen = ScreenAnchor + (portrait ? Vector2.zero : _layoutNudge);
             screen = NudgeOffHero(screen);
-            _root.position = ClampLabel(screen);
+            screen = ClampLabel(screen);
+            Vector2 clear = PushOutOfHud(screen);
+            _hudShift = Vector2.Lerp(_hudShift, clear - screen, t);
+            Vector2 placed = screen + _hudShift;
+            if (portrait)
+                placed.y += _layoutNudge.y;
+            placed.x = Mathf.Round(placed.x / 4f) * 4f;
+            placed.y = Mathf.Round(placed.y / 4f) * 4f;
+            _root.position = placed;
+            HudOverlapPixels = MeasureHudOverlap(LabelStackRect(placed));
+            if (HudOverlapPixels > 0)
+                HudOverlapCount++;
+            UnresolvedHudPixels += HudOverlapPixels;
             ApplyAlpha(1f);
             RefreshStatus();
         }
@@ -208,11 +249,14 @@ namespace GameplayPrototype
 
         static void LayoutBatch()
         {
+            HudOverlapCount = 0;
+            UnresolvedHudPixels = 0;
             for (int i = 0; i < Active.Count; i++)
             {
                 var ui = Active[i];
                 if (ui == null) continue;
                 ui._nudgeTarget = Vector2.zero;
+                ui.HudOverlapPixels = 0;
                 ui.RefreshAnchor();
             }
 
@@ -230,7 +274,6 @@ namespace GameplayPrototype
             // R3D: keep-out sized to "Goblin Lv.3" + HP bar footprint (~110×40 screen px at 576×1024).
             float minX = sandbox ? 118f : 104f;
             float minY = sandbox ? 42f : 36f;
-            float limit = sandbox ? 96f : 72f;
 
             // Resolve overlaps into _nudgeTarget (then smooth toward it in LateUpdate).
             for (int pass = 0; pass < 5; pass++)
@@ -266,12 +309,26 @@ namespace GameplayPrototype
                 }
             }
 
+            float step = 20f;
+            int lane = 0;
+            float clusterY = -99999f;
             for (int i = 0; i < Active.Count; i++)
             {
                 var ui = Active[i];
                 if (ui == null) continue;
-                ui._nudgeTarget.x = Mathf.Clamp(ui._nudgeTarget.x, -limit, limit);
-                ui._nudgeTarget.y = Mathf.Clamp(ui._nudgeTarget.y, -limit, limit);
+                if (!ui.IsOnScreen)
+                {
+                    ui._nudgeTarget = Vector2.zero;
+                    continue;
+                }
+                if (Mathf.Abs(ui.ScreenAnchor.y - clusterY) > 64f)
+                {
+                    lane = 0;
+                    clusterY = ui.ScreenAnchor.y;
+                }
+                float y = Mathf.Clamp(-lane * step, -ui.maxNudge, ui.maxNudge);
+                ui._nudgeTarget = new Vector2(0f, y);
+                lane++;
             }
         }
 
@@ -316,16 +373,175 @@ namespace GameplayPrototype
             return screen;
         }
 
+        float GlyphWidth()
+        {
+            if (_label == null) return barWidth;
+            int chars = string.IsNullOrEmpty(_label.text) ? 8 : _label.text.Length;
+            float fromChars = chars * Mathf.Max(8f, _label.fontSize);
+            return Mathf.Max(barWidth, _label.preferredWidth, fromChars);
+        }
+
+        float LabelScale()
+        {
+            var canvas = WorldLabelsCanvas.Instance != null ? WorldLabelsCanvas.Instance.Canvas : null;
+            return canvas != null ? Mathf.Max(0.01f, canvas.scaleFactor) : 1f;
+        }
+
+        Rect LabelStackRect(Vector2 rootCenter)
+        {
+            float scale = LabelScale();
+            float nameH = 16f * scale;
+            if (_label != null)
+                nameH = Mathf.Max(nameH, _label.preferredHeight * scale, _label.fontSize * scale);
+            float nameW = GlyphWidth() * scale;
+            float rootTop = rootCenter.y + 17f * scale;
+            bool icon = false;
+            if (_statusIcons != null)
+            {
+                for (int i = 0; i < _statusIcons.Length; i++)
+                    icon |= _statusIcons[i] != null && _statusIcons[i].enabled;
+            }
+            float yMax = icon ? rootTop + 50f * scale : rootTop;
+            float yMin = rootTop - nameH;
+            if (_barBg != null && _barBg.gameObject.activeSelf)
+                yMin = Mathf.Min(yMin, rootCenter.y - 17f * scale);
+            float half = nameW * 0.5f + 2f;
+            return Rect.MinMaxRect(rootCenter.x - half, yMin, rootCenter.x + half, yMax);
+        }
+
+        void CollectHudRects()
+        {
+            if (_hudFrame == Time.frameCount) return;
+            _hudFrame = Time.frameCount;
+            EnsureHudWidgets();
+            HudRects.Clear();
+            if (_hudWidgets == null) return;
+            for (int i = 0; i < _hudWidgets.Length; i++)
+            {
+                var rt = _hudWidgets[i];
+                if (rt == null || !rt.gameObject.activeInHierarchy) continue;
+                if (rt.name == "ComboText")
+                {
+                    var text = rt.GetComponent<Text>();
+                    if (text == null || string.IsNullOrEmpty(text.text)) continue;
+                }
+                HudRects.Add(WidgetRect(rt, 0f));
+            }
+        }
+
+        static void EnsureHudWidgets()
+        {
+            if (_hudWidgets != null)
+            {
+                bool intact = true;
+                for (int i = 0; i < _hudWidgets.Length; i++)
+                {
+                    if (_hudWidgets[i] == null)
+                    {
+                        intact = false;
+                        break;
+                    }
+                }
+                if (intact) return;
+            }
+
+            _hudWidgets = new RectTransform[HudNames.Length];
+            var all = Object.FindObjectsByType<RectTransform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < all.Length; i++)
+            {
+                for (int n = 0; n < HudNames.Length; n++)
+                {
+                    if (_hudWidgets[n] == null && all[i].name == HudNames[n])
+                        _hudWidgets[n] = all[i];
+                }
+            }
+        }
+
+        static Rect WidgetRect(RectTransform rt, float pad)
+        {
+            rt.GetWorldCorners(HudCorners);
+            float x0 = HudCorners[0].x, y0 = HudCorners[0].y, x1 = x0, y1 = y0;
+            for (int i = 1; i < 4; i++)
+            {
+                x0 = Mathf.Min(x0, HudCorners[i].x);
+                y0 = Mathf.Min(y0, HudCorners[i].y);
+                x1 = Mathf.Max(x1, HudCorners[i].x);
+                y1 = Mathf.Max(y1, HudCorners[i].y);
+            }
+            return Rect.MinMaxRect(x0 - pad, y0 - pad, x1 + pad, y1 + pad);
+        }
+
+        int MeasureHudOverlap(Rect mine)
+        {
+            CollectHudRects();
+            int px = 0;
+            for (int i = 0; i < HudRects.Count; i++)
+            {
+                Rect h = HudRects[i];
+                float w = Mathf.Min(mine.xMax, h.xMax) - Mathf.Max(mine.xMin, h.xMin);
+                float height = Mathf.Min(mine.yMax, h.yMax) - Mathf.Max(mine.yMin, h.yMin);
+                if (w > 0.5f && height > 0.5f)
+                    px += Mathf.CeilToInt(w * height);
+            }
+            return px;
+        }
+
+        Vector2 PushOutOfHud(Vector2 screen)
+        {
+            CollectHudRects();
+            Vector2 shift = Vector2.zero;
+            for (int pass = 0; pass < 6; pass++)
+            {
+                Rect mine = LabelStackRect(screen + shift);
+                Vector2 step = Vector2.zero;
+                for (int i = 0; i < HudRects.Count; i++)
+                {
+                    Rect hud = HudRects[i];
+                    float w = Mathf.Min(mine.xMax, hud.xMax) - Mathf.Max(mine.xMin, hud.xMin);
+                    float h = Mathf.Min(mine.yMax, hud.yMax) - Mathf.Max(mine.yMin, hud.yMin);
+                    if (w <= 0.5f || h <= 0.5f) continue;
+                    hud.xMin -= HudGap;
+                    hud.yMin -= HudGap;
+                    hud.xMax += HudGap;
+                    hud.yMax += HudGap;
+                    step += ExitHud(mine, hud);
+                    mine = LabelStackRect(screen + shift + step);
+                }
+                if (step.sqrMagnitude < 0.25f) break;
+                shift += step;
+            }
+
+            if (shift.magnitude > MaxHudShift)
+                shift = shift.normalized * MaxHudShift;
+            return ClampLabel(screen + shift);
+        }
+
+        Vector2 ExitHud(Rect mine, Rect hud)
+        {
+            bool topBand = hud.center.y > Screen.height * 0.55f;
+            bool bottomBand = hud.center.y < Screen.height * 0.28f;
+            if (topBand)
+                return new Vector2(0f, hud.yMin - mine.yMax);
+            if (bottomBand)
+                return new Vector2(0f, hud.yMax - mine.yMin);
+            float left = hud.xMin - mine.xMax;
+            float right = hud.xMax - mine.xMin;
+            float down = hud.yMin - mine.yMax;
+            float up = hud.yMax - mine.yMin;
+            float vertical = Mathf.Abs(down) <= Mathf.Abs(up) ? down : up;
+            float side = Mathf.Abs(left) <= Mathf.Abs(right) ? left : right;
+            return Mathf.Abs(side) < Mathf.Abs(vertical) ? new Vector2(side, 0f) : new Vector2(0f, vertical);
+        }
+
         Vector2 ClampLabel(Vector2 screen)
         {
             Rect safe = Screen.safeArea;
-            float scale = 1f;
-            var canvas = WorldLabelsCanvas.Instance != null ? WorldLabelsCanvas.Instance.Canvas : null;
-            if (canvas != null)
-                scale = Mathf.Max(0.01f, canvas.scaleFactor);
+            float scale = LabelScale();
 
-            float textW = _label != null ? Mathf.Max(barWidth, _label.preferredWidth) : barWidth;
+            float textW = GlyphWidth();
             float halfW = (textW * 0.5f + 2f) * scale;
+            float maxHalf = Mathf.Max(32f, (safe.width - 16f) * 0.5f);
+            if (halfW > maxHalf) halfW = maxHalf;
             float nameH = _label != null ? Mathf.Max(16f, _label.preferredHeight) : 16f;
             bool icon = false;
             if (_statusIcons != null)
@@ -394,16 +610,21 @@ namespace GameplayPrototype
             labelRt.anchorMin = labelRt.anchorMax = new Vector2(0.5f, 1f);
             labelRt.pivot = new Vector2(0.5f, 1f);
             labelRt.anchoredPosition = Vector2.zero;
-            labelRt.sizeDelta = new Vector2(180f, 16f);
+            labelRt.sizeDelta = new Vector2(220f, 20f);
             _label = labelGo.AddComponent<Text>();
             _label.font = canvas.PixelFont;
-            _label.fontSize = 13;
+            _label.fontSize = UiKit.Fs(16);
+            canvas.PixelFont.RequestCharactersInTexture(
+                "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789. ",
+                16, FontStyle.Normal);
             _label.alignment = TextAnchor.MiddleCenter;
             _label.color = Color.white;
             _label.horizontalOverflow = HorizontalWrapMode.Overflow;
             _label.verticalOverflow = VerticalWrapMode.Overflow;
             _label.raycastTarget = false;
             WorldLabelsCanvas.ApplyPixelOutline(_label, Color.black);
+            // Enemy name in the current language ("Goblin Archer Lv.3" -> "Goblin Cung Thủ Lv.3").
+            LocText.Attach(_label);
             _statusIcons = new Image[4];
             for (int i = 0; i < _statusIcons.Length; i++)
                 _statusIcons[i] = MakeStatusIcon("Status_" + i, 0f);
@@ -483,7 +704,11 @@ namespace GameplayPrototype
         void SetLabelText(string text)
         {
             if (_label != null)
+            {
                 _label.text = text ?? "";
+                bool elite = _label.text.IndexOf("Elite", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                _label.color = elite ? new Color(0xE0 / 255f, 0x48 / 255f, 0x48 / 255f, 1f) : Color.white;
+            }
         }
 
         void OnChanged(Health h)

@@ -108,6 +108,40 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 9ce110cfc469b114e94dae98a4f13edf, type: 3}
   - name: UI_Divider_Line
     sprite: {fileID: 21300000, guid: 273e2303cd3cfd84095fa99edaeadfe7, type: 3}
+  - name: UI_Dungeon_Board_GoblinCamp
+    sprite: {fileID: 21300000, guid: d7831c7f16404a9baa65c9499e8cda20, type: 3}
+  - name: UI_Dungeon_Fog_GoblinCamp_Stage2
+    sprite: {fileID: 21300000, guid: b9ea12d0f667464eb47de48b52f50f3a, type: 3}
+  - name: UI_Dungeon_Fog_GoblinCamp_Stage3
+    sprite: {fileID: 21300000, guid: 831a15d358184a43b43475451e23ae20, type: 3}
+  - name: UI_Dungeon_Fog_GoblinCamp_Stage4
+    sprite: {fileID: 21300000, guid: d7d5a53695ec42e6ad576c81a6cbc97d, type: 3}
+  - name: UI_Dungeon_Fog_GoblinCamp_Stage5
+    sprite: {fileID: 21300000, guid: e3d989b467a44a01a7ef877ab705f5df, type: 3}
+  - name: UI_Dungeon_GuardStrip
+    sprite: {fileID: 21300000, guid: b6e359571e7f41c183c908079a427a12, type: 3}
+  - name: UI_Dungeon_Guard_Portrait
+    sprite: {fileID: 21300000, guid: e9d53bcdd8cb4a96b4983c594198c09b, type: 3}
+  - name: UI_Dungeon_MapType_Field
+    sprite: {fileID: 21300000, guid: 968006c68a604511b809af9bd109022a, type: 3}
+  - name: UI_Dungeon_MapType_Ledge
+    sprite: {fileID: 21300000, guid: 6d4f97f61e674705891a07803fd1df1b, type: 3}
+  - name: UI_Dungeon_MapType_Maze
+    sprite: {fileID: 21300000, guid: 30b4e3d875c440f5ace670e53e1466e0, type: 3}
+  - name: UI_Dungeon_MapType_Winding
+    sprite: {fileID: 21300000, guid: 83885a400f9e4267a5eb69b787e734f7, type: 3}
+  - name: UI_Dungeon_Pin_Boss
+    sprite: {fileID: 21300000, guid: 3d2bf828f0ea4953a22076190ef59d85, type: 3}
+  - name: UI_Dungeon_Pin_Boss_Locked
+    sprite: {fileID: 21300000, guid: 506041434c974df6a314deadf4a66ae3, type: 3}
+  - name: UI_Dungeon_RewardSlot
+    sprite: {fileID: 21300000, guid: d654f5c15d7243439daab6dc1b49bbad, type: 3}
+  - name: UI_Dungeon_Tab
+    sprite: {fileID: 21300000, guid: c77f12136a254008aef888e67bc9adac, type: 3}
+  - name: UI_Dungeon_Tab_Locked
+    sprite: {fileID: 21300000, guid: f4b4cc1b84c749d1989c580692749551, type: 3}
+  - name: UI_Dungeon_Tab_Selected
+    sprite: {fileID: 21300000, guid: f5c418af716a41f489c5120f0f97b4cd, type: 3}
   - name: UI_EnemyBar_Frame
     sprite: {fileID: 21300000, guid: e8f99cbbd6f83354d99f8416c27496d0, type: 3}
   - name: UI_Equip_Armor_Ghost
@@ -260,6 +294,28 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 53630790564da854aa04f59d137408e7, type: 3}
   - name: UI_ListRow_Selected
     sprite: {fileID: 21300000, guid: 9a370a0f68e18c44096ecbca34535ed6, type: 3}
+  - name: UI_Map_Boss
+    sprite: {fileID: 21300000, guid: 9aebce5e245c4f6b887f751c478cb4bd, type: 3}
+  - name: UI_Map_Chest
+    sprite: {fileID: 21300000, guid: 27a0ee0351854582b6160a687b037025, type: 3}
+  - name: UI_Map_EdgePlate
+    sprite: {fileID: 21300000, guid: 84dcdb51c6b9448f85b84054f667e355, type: 3}
+  - name: UI_Map_EdgeTip
+    sprite: {fileID: 21300000, guid: d96861e834e4441ca79345b5ca7dc406, type: 3}
+  - name: UI_Map_Exit
+    sprite: {fileID: 21300000, guid: f3909a3ace7f44208cfc47e3ad0679dd, type: 3}
+  - name: UI_Map_Flag
+    sprite: {fileID: 21300000, guid: e9b46050650441779edd8247e993b3e6, type: 3}
+  - name: UI_Map_Frame
+    sprite: {fileID: 21300000, guid: 412363eb96d643e09895431c39d02f51, type: 3}
+  - name: UI_Map_Hero
+    sprite: {fileID: 21300000, guid: 846cc567a9074ee2bcc39e303c99ff45, type: 3}
+  - name: UI_Map_NPC
+    sprite: {fileID: 21300000, guid: a668d769865b425dbb4080fc6b5d0334, type: 3}
+  - name: UI_Map_Quest
+    sprite: {fileID: 21300000, guid: b729e84ace754f9b8a5f3b110dfaabd6, type: 3}
+  - name: UI_Map_Resource
+    sprite: {fileID: 21300000, guid: 5ebc27bf493d4742aa169d6d758037b0, type: 3}
   - name: UI_Mask_Circle32
     sprite: {fileID: 21300000, guid: 788ee8d154176584591a6543d46b0e62, type: 3}
   - name: UI_Minimap_Back

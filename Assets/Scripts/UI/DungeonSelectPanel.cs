@@ -44,6 +44,12 @@ namespace GameplayPrototype
         Image[] _rewardIcon;
         Text[] _rewardText;
         Button _travel;
+        // Việc 4: daily entries and the ticket button.
+        Text _entries;
+        Button _ticket;
+        Image _key;
+        Image _caveBg;
+        Text _caveText, _caveEntries;
         int _dungeon;
         int _sel;
 
@@ -192,6 +198,7 @@ namespace GameplayPrototype
                 _tabLabel[i] = label;
             }
             CloseButton(root);
+            BuildCave(root);
 
             var frame = Sprite(root, "BoardFrame", "UI_Panel_Inset", true);
             Corner(frame.rectTransform, 16f, 40f, 412f, 312f);
@@ -225,6 +232,7 @@ namespace GameplayPrototype
                 halo.raycastTarget = false;
                 var icon = Sprite(host, "Icon", i == 4 ? "UI_Dungeon_Pin_Boss" : "UI_WorldMap_Pin_Unlocked", false);
                 Stretch(icon.rectTransform);
+                icon.raycastTarget = true;
                 var check = Sprite(host, "Check", "UI_WorldMap_Pin_Check", false);
                 var crt = check.rectTransform;
                 crt.anchorMin = crt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -295,11 +303,13 @@ namespace GameplayPrototype
             }
             var div3 = Sprite(side.rectTransform, "Div3", "UI_Divider_Line", true);
             Corner(div3.rectTransform, 10f, 174f, 168f, 2f);
-            _unlock = Label(side.rectTransform, "Unlock", "", 10f, 178f, 168f, 16f, Green, 8, TextAnchor.UpperLeft);
+            _unlock = Label(side.rectTransform, "Unlock", "", 10f, 178f, 112f, 16f, Green, 8, TextAnchor.UpperLeft);
+            _entries = Label(side.rectTransform, "Entries", "", 122f, 178f, 56f, 16f, Gold, 8, TextAnchor.UpperRight);
             var travel = Sprite(side.rectTransform, "Travel", "UI_Button_Positive_Normal", true);
             Corner(travel.rectTransform, 10f, 192f, 168f, 22f);
             _travelText = Outline(Label(travel.rectTransform, "Label", "DỊCH CHUYỂN", 0f, 2f, 146f, 18f, White, 8, TextAnchor.MiddleCenter));
             var key = Sprite(travel.rectTransform, "Key", "UI_KeyCap", false);
+            _key = key;
             Corner(key.rectTransform, 146f, 3f, 16f, 16f);
             Label(key.rectTransform, "E", "E", 0f, 2f, 16f, 12f, Ink, 8, TextAnchor.UpperCenter);
             _travel = travel.gameObject.AddComponent<Button>();
@@ -309,6 +319,15 @@ namespace GameplayPrototype
             colors.disabledColor = Color.white;
             _travel.colors = colors;
             _travel.onClick.AddListener(Go);
+            var ticket = Sprite(side.rectTransform, "UseTicket", "UI_Button_Secondary_Normal", true);
+            Corner(ticket.rectTransform, 94f, 192f, 84f, 22f);
+            Outline(Label(ticket.rectTransform, "Label", "DÙNG VÉ (+1)", 0f, 2f, 84f, 18f, White, 8, TextAnchor.MiddleCenter));
+            _ticket = ticket.gameObject.AddComponent<Button>();
+            _ticket.transition = Selectable.Transition.None;
+            _ticket.targetGraphic = ticket;
+            ticket.raycastTarget = true;
+            _ticket.onClick.AddListener(UseTicket);
+            ticket.gameObject.SetActive(false);
 
             foreach (var line in new[] { _status, _kind, _level, _waves, _goal, _record, _unlock }) OneLine(line);
 
@@ -435,6 +454,8 @@ namespace GameplayPrototype
             _travel.interactable = !stageLocked;
             _travelText.text = stageLocked ? "BỊ KHOÁ" : stageCleared ? "VÀO LẠI" : "DỊCH CHUYỂN";
             _travelText.color = stageLocked ? Mute : White;
+            PaintEntries(stageLocked);
+            PaintCave();
             PaintLinks();
         }
 
@@ -442,6 +463,7 @@ namespace GameplayPrototype
         {
             int stage = _sel + 1;
             if (!DungeonProgress.StageUnlocked(_dungeon, stage)) return;
+            if (!EntryRules.TrySpend(EntryRules.Place(_dungeon))) { Apply(false); return; }
             int dungeon = _dungeon;
             var flow = LevelFlow.Instance;
             var cfg = DungeonCatalog.BuildRun(dungeon, stage);
@@ -449,6 +471,72 @@ namespace GameplayPrototype
             Close();
             DungeonRun.Arm(dungeon, stage);
             flow.StartLevel(cfg, true);
+        }
+
+        /// <summary>Việc 4: "LƯỢT n/3"; out of entries greys the travel button ("HẾT LƯỢT") and offers "DÙNG VÉ (+1)" when a ticket is in the bag.</summary>
+        void PaintEntries(bool stageLocked)
+        {
+            string place = EntryRules.Place(_dungeon);
+            int left = EntryRules.Left(place);
+            _entries.text = EntryRules.Line(place);
+            _entries.color = left > 0 ? Gold : Hex(0xE04848);
+            bool empty = !stageLocked && left <= 0;
+            bool canTicket = empty && EntryRules.Tickets > 0;
+            if (empty)
+            {
+                _travel.interactable = false;
+                _travelText.text = "HẾT LƯỢT";
+                _travelText.color = Mute;
+            }
+            _travel.targetGraphic.color = empty ? new Color(0.55f, 0.55f, 0.58f, 1f) : Color.white;
+            _ticket.gameObject.SetActive(canTicket);
+            Corner((RectTransform)_travel.transform, 10f, 192f, canTicket ? 80f : 168f, 22f);
+            Corner(_travelText.rectTransform, 0f, 2f, canTicket ? 80f : 146f, 18f);
+            _key.gameObject.SetActive(!canTicket);
+        }
+
+        /// <summary>Việc 4: training cave button right of the dungeon tabs; "LƯỢT n/2", ticket when out, grey when out with none.</summary>
+        void BuildCave(RectTransform root)
+        {
+            _caveBg = Sprite(root, "Cave", "UI_Button_Positive_Normal", true);
+            Corner(_caveBg.rectTransform, 433f, 19f, 120f, 18f);
+            _caveBg.raycastTarget = true;
+            _caveText = Outline(Label(_caveBg.rectTransform, "Label", "HANG LUYỆN CÔNG", 0f, 1f, 120f, 16f, White, 8, TextAnchor.MiddleCenter));
+            var btn = _caveBg.gameObject.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.targetGraphic = _caveBg;
+            btn.onClick.AddListener(GoCave);
+            _caveEntries = Label(root, "CaveEntries", "", 556f, 20f, 58f, 16f, Gold, 8, TextAnchor.MiddleLeft);
+        }
+
+        void PaintCave()
+        {
+            int left = EntryRules.Left(EntryRules.CaveId);
+            _caveEntries.text = EntryRules.Line(EntryRules.CaveId);
+            _caveEntries.color = left > 0 ? Gold : Hex(0xE04848);
+            bool ticket = left <= 0 && EntryRules.Tickets > 0;
+            _caveText.text = left > 0 ? "HANG LUYỆN CÔNG" : ticket ? "DÙNG VÉ (+1)" : "HẾT LƯỢT";
+            _caveText.color = left > 0 || ticket ? White : Mute;
+            var sprite = UiKit.Get(left > 0 ? "UI_Button_Positive_Normal" : "UI_Button_Secondary_Normal");
+            if (sprite != null) _caveBg.sprite = sprite;
+            _caveBg.color = left > 0 || ticket ? Color.white : new Color(0.55f, 0.55f, 0.58f, 1f);
+        }
+
+        void GoCave()
+        {
+            if (EntryRules.Left(EntryRules.CaveId) <= 0)
+            {
+                if (EntryRules.UseTicket(EntryRules.CaveId)) PaintCave();
+                return;
+            }
+            if (!CaveRun.Start()) { PaintCave(); return; }
+            Close();
+            WorldNavigator.Instance?.EnterCave();
+        }
+
+        void UseTicket()
+        {
+            if (EntryRules.UseTicket(EntryRules.Place(_dungeon))) Apply(false);
         }
 
         static void CloseButton(RectTransform root)

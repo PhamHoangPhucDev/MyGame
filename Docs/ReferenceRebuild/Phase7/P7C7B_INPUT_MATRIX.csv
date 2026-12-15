@@ -1,0 +1,19 @@
+id,input,expected,actual,method,evidence,result
+B01,exe files,Exe data folder UnityPlayer.dll and level0 exist,All four paths exist,FILE_CHECK,Builds/Level1_Playtest_Windows,PASS
+B02,player window,Main menu visible in the exe,Exe was not started,NO_DESKTOP_CONTROL,No Player.log and no screenshot,BLOCKED
+B03,F1,Aren selected,Not sent,REAL_KEY,none,BLOCKED
+B04,F2,Brom selected,Not sent this phase. 7C.7A queue set isPressed and class stayed Aren,REAL_KEY,P7C7A report section 4,BLOCKED
+B05,F3,Lyra selected,Not sent this phase,REAL_KEY,none,BLOCKED
+B06,F4,Selene selected,Not sent,REAL_KEY,none,BLOCKED
+B07,F5,Vex selected,Not sent,REAL_KEY,none,BLOCKED
+B08,WASD,Hero moves,Not sent,REAL_KEY,none,BLOCKED
+B09,R,Basic attack hits a mob,Not sent,REAL_KEY,none,BLOCKED
+B10,Space,Basic attack hits a mob,Not sent,REAL_KEY,none,BLOCKED
+B11,1,Skill 1 when the kit allows it,Not sent,REAL_KEY,none,BLOCKED
+B12,2,Skill 2 when the kit allows it,Not sent,REAL_KEY,none,BLOCKED
+B13,3,Skill 3 when the kit allows it,Not sent,REAL_KEY,none,BLOCKED
+B14,4,Skill 4 when the kit allows it,Not sent,REAL_KEY,none,BLOCKED
+B15,5,Skill 5 when the kit allows it,Not sent,REAL_KEY,none,BLOCKED
+B16,Wave 1 to Victory,Four waves then Level Complete from real hits,Not played,REAL_PLAY,none,NOT TESTED
+B17,Game Over Retry,Death from mobs then one hero and a reset wave,Not played,REAL_PLAY,none,NOT TESTED
+B18,Save,Victory writes the player registry without touching the editor save,Player key does not exist yet. Editor prefs unchanged,FILE_CHECK,editor_prefs.reg,NOT TESTED

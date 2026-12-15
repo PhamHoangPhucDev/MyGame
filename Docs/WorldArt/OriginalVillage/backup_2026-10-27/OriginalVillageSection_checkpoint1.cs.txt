@@ -1,0 +1,208 @@
+using UnityEngine;
+
+namespace GameplayPrototype
+{
+    /// <summary>
+    /// Owner-checkpoint preview: one Village street section (Mira's apothecary + cobble street)
+    /// in the style locked in Docs/WorldArt/OriginalVillage. It sits west of the old hub and
+    /// only moves Mira to her shop door. Set Enabled = false to get the old hub back unchanged.
+    /// </summary>
+    public static class OriginalVillageSection
+    {
+        public static readonly bool Enabled = true;
+
+        // Hub-local area of the section (world units = tiles).
+        // MinY reaches below the old hub (-7) so the portrait camera can scroll with the hero,
+        // as it does in the reference; the extra rows are inferred street continuation.
+        public const int MinX = -22, MaxX = -8, MinY = -11, MaxY = 8;
+        const float ShopX = -15f, ShopY = 2f;        // shop pivot (bottom centre)
+        const int ChannelX = -17;                    // cobble path to the door
+        const int ForecourtMinX = -19, ForecourtMaxX = -11;
+        const int GroundOrder = -9000, CurbOrder = -8900, ShadowOrder = -8800;
+
+        public static ZoneLayout Extend(ZoneLayout hub)
+        {
+            if (!Enabled) return hub;
+            hub.boundsMin = new Vector2(hub.origin.x + MinX, hub.origin.y + MinY);
+            return hub;
+        }
+
+        public static void Apply(Transform hub)
+        {
+            if (!Enabled || hub == null) return;
+            ClearOld(hub);
+            var root = new GameObject("OriginalVillageSection").transform;
+            root.SetParent(hub, false);
+
+            var art = Resources.Load<OriginalVillageArt>("World/OriginalVillage/OriginalVillageArt");
+            Sprite grass = art != null ? art.grass : null;
+            var cobA = S("OV_Cobble_A"); var cobB = S("OV_Cobble_B");
+            var slabA = S("OV_Slab_A"); var slabB = S("OV_Slab_B");
+            var curbTop = S("OV_Curb_Top"); var curbL = S("OV_Curb_Left"); var curbR = S("OV_Curb_Right");
+            var split = new Sprite[4];
+            for (int q = 0; q < 4; q++) split[q] = S("OV_Split_" + q);
+
+            var ground = new GameObject("Ground").transform;
+            ground.SetParent(root, false);
+            for (int cy = MinY; cy < MaxY; cy++)
+            for (int cx = MinX; cx < MaxX; cx++)
+            {
+                int qx = Mod(cx, 2), qy = 1 - Mod(cy, 2);
+                Sprite tile;
+                Rect? sub = null;
+                int diag = cx + cy;
+                if (cy >= 2 || (cy >= 0 && (cx < ForecourtMinX || cx >= ForecourtMaxX)))
+                    tile = grass;
+                else if (cy >= 0 && cx != ChannelX)
+                    tile = Hash(cx, cy) % 4 == 0 ? slabB : slabA;
+                else if (diag <= -27)
+                    tile = Hash(cx, cy) % 4 == 0 ? slabB : slabA;
+                else if (diag == -26)
+                    tile = split[qx + 2 * qy];
+                else
+                {
+                    bool nearDiag = diag <= -23;
+                    var cob = (!nearDiag && Hash(cx >> 1, cy >> 1) % 3 == 0) ? cobB : cobA;
+                    tile = cob;
+                    sub = new Rect(qx * 16, qy == 0 ? 16 : 0, 16, 16);
+                }
+                if (tile == null) continue;
+                if (sub.HasValue) tile = Quadrant(tile, sub.Value);
+                Stamp(ground, tile, cx, cy, GroundOrder);
+            }
+
+            // curbs: top edge of the street under the raised forecourt, both sides of the door path
+            for (int cx = ForecourtMinX; cx < ForecourtMaxX; cx++)
+                if (cx != ChannelX) Stamp(ground, curbTop, cx, -1, CurbOrder);
+            Stamp(ground, curbL, ChannelX, 0, CurbOrder); Stamp(ground, curbL, ChannelX, 1, CurbOrder);
+            Stamp(ground, curbR, ChannelX, 0, CurbOrder); Stamp(ground, curbR, ChannelX, 1, CurbOrder);
+
+            // shop
+            var shop = Prop(root, "Shop_Apothecary", new Vector2(ShopX, ShopY), S("OV_Shop_Apothecary"), 0);
+            var box = shop.AddComponent<BoxCollider2D>();
+            box.size = new Vector2(6.6f, 1.0f);
+            box.offset = new Vector2(0f, 0.5f);
+            Prop(root, "Sign_Apothecary", new Vector2(-18.85f, 2.75f), S("OV_Sign_Apothecary"), 80);
+
+            // forecourt wares
+            Solid(Prop(root, "Table_Wares", new Vector2(-18.1f, 0.35f), S("OV_Table_Wares"), 0), 2.0f, 0.4f);
+            Solid(Prop(root, "Crate_Herbs", new Vector2(-14.2f, 0.4f), S("OV_Crate_Herbs"), 0), 1.1f, 0.4f);
+            Solid(Prop(root, "Barrel", new Vector2(-12.3f, 0.45f), S("OV_Barrel"), 0), 0.7f, 0.4f);
+
+            // trees (existing GAME01 forest tree) with ground shadows
+            if (art != null && art.tree != null)
+            {
+                Tree(root, new Vector2(-20.6f, 3.2f), art.tree, S("OV_Shadow_Tree"));
+                Tree(root, new Vector2(-9.4f, 3.8f), art.tree, S("OV_Shadow_Tree"));
+            }
+
+            Walls(root);
+            MoveMira(hub);
+        }
+
+        // Remove the old hub dressing that overlaps the section (old art stays in its files).
+        static void ClearOld(Transform hub)
+        {
+            var oldGround = hub.Find("VillageGround");
+            if (oldGround != null)
+                for (int i = oldGround.childCount - 1; i >= 0; i--)
+                {
+                    var c = oldGround.GetChild(i);
+                    if (c.localPosition.x < MaxX + 0.5f) Object.Destroy(c.gameObject);
+                }
+            for (int i = hub.childCount - 1; i >= 0; i--)
+            {
+                var c = hub.GetChild(i);
+                if (c.name.StartsWith("VillageTree") && c.localPosition.x < MaxX + 0.5f) Object.Destroy(c.gameObject);
+            }
+        }
+
+        static void MoveMira(Transform hub)
+        {
+            var mira = hub.Find("npc_shop");
+            if (mira == null) return;
+            mira.localPosition = new Vector3(ChannelX + 0.5f, -0.35f, 0f);
+        }
+
+        static void Walls(Transform root)
+        {
+            var go = new GameObject("SectionEdge");
+            go.transform.SetParent(root, false);
+            var edge = go.AddComponent<EdgeCollider2D>();
+            // west and north rim of the section; the east side stays open to the old hub
+            edge.points = new[]
+            {
+                new Vector2(MaxX, MinY), new Vector2(MinX, MinY),
+                new Vector2(MinX, MaxY - 1f), new Vector2(MaxX, MaxY - 1f)
+            };
+        }
+
+        static GameObject Prop(Transform root, string name, Vector2 feet, Sprite sprite, int baseOrder)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = feet;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            go.AddComponent<SpriteSorter>().baseOrder = baseOrder;
+            return go;
+        }
+
+        static void Solid(GameObject go, float w, float h)
+        {
+            var box = go.AddComponent<BoxCollider2D>();
+            box.size = new Vector2(w, h);
+            box.offset = new Vector2(0f, h * 0.5f);
+        }
+
+        static void Tree(Transform root, Vector2 feet, Sprite tree, Sprite shadow)
+        {
+            if (shadow != null)
+            {
+                var sh = new GameObject("TreeShadow");
+                sh.transform.SetParent(root, false);
+                sh.transform.localPosition = feet + new Vector2(0f, 0.15f);
+                var ssr = sh.AddComponent<SpriteRenderer>();
+                ssr.sprite = shadow;
+                ssr.sortingOrder = ShadowOrder;
+            }
+            var go = new GameObject("VillageStreetTree");
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = feet;
+            go.AddComponent<SpriteRenderer>().sprite = tree;
+            go.AddComponent<SpriteSorter>();
+            go.AddComponent<TreeCanopyOcclusion>();
+            go.AddComponent<BoxCollider2D>();
+            go.AddComponent<TreeForestCFoot>();
+        }
+
+        static void Stamp(Transform parent, Sprite sprite, int x, int y, int order)
+        {
+            if (sprite == null) return;
+            var go = new GameObject(sprite.name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(x + 0.5f, y + 0.5f, 0f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sortingOrder = order;
+        }
+
+        static readonly System.Collections.Generic.Dictionary<string, Sprite> _quads = new System.Collections.Generic.Dictionary<string, Sprite>();
+
+        // 16x16 window of a 32x32 cobble tile, so the 2x2 tile repeats with no seams.
+        static Sprite Quadrant(Sprite tile, Rect r)
+        {
+            string key = tile.name + r.x + "_" + r.y;
+            if (_quads.TryGetValue(key, out var s) && s != null) return s;
+            var src = tile.rect;
+            s = Sprite.Create(tile.texture, new Rect(src.x + r.x, src.y + r.y, 16, 16), new Vector2(0.5f, 0.5f), 16f, 0, SpriteMeshType.FullRect);
+            s.name = key;
+            _quads[key] = s;
+            return s;
+        }
+
+        static Sprite S(string name) => Resources.Load<Sprite>("World/OriginalVillage/" + name);
+        static int Mod(int a, int m) => ((a % m) + m) % m;
+        static int Hash(int x, int y) { unchecked { int h = x * 73856093 ^ y * 19349663; return (h ^ (h >> 13)) & 0x7fffffff; } }
+    }
+}

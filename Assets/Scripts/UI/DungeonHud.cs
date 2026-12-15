@@ -96,6 +96,11 @@ namespace GameplayPrototype
             // Minimap frame (553,38) 80×80, draw area 68×68 at offset (6,6).
             var frame = UiKit.Panel(root, "MiniFrame", "UI_Minimap_Frame");
             UiKit.Place(frame, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-7f, -38f), new Vector2(80f, 80f));
+            // Việc 4: tap the minimap for the whole-stage map.
+            frame.raycastTarget = true;
+            var tap = frame.gameObject.AddComponent<Button>();
+            tap.transition = Selectable.Transition.None;
+            tap.onClick.AddListener(DungeonMapPanel.Open);
             _mapArea = UiKit.Rect(frame.transform, "Area");
             UiKit.Place(_mapArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(MapPx, MapPx));
             _mapArea.gameObject.AddComponent<RectMask2D>();
@@ -318,8 +323,6 @@ namespace GameplayPrototype
                 {
                     var world = hero + new Vector2((px - half) / (float)PxPerTile, (py - half) / (float)PxPerTile);
                     Color32 c = Outside(world) && !maze ? outside : Blocked(world) ? wall : floor;
-                    if (maze && !DungeonFenceMaze.WasSeen(DungeonFenceMaze.TileAt(world)))
-                        c = Color32.Lerp(c, outside, 0.85f);
                     // Subtle checker so walking reads on a flat floor.
                     if (((px >> 1) + (py >> 1) & 1) == 0 && c.Equals(floor)) c = Color32.Lerp(c, wall, 0.12f);
                     _pix[py * MapPx + px] = c;
@@ -358,14 +361,18 @@ namespace GameplayPrototype
             if (_cfg.mapLayoutId == "FenceMaze")
             {
                 foreach (var chest in FindObjectsByType<DungeonMazeChest>(FindObjectsSortMode.None))
-                    if (!chest.Used) Put(ref n, (Vector2)chest.transform.position - hero, "UI_Minimap_Marker_Chest", 6f, false);
+                    if (!chest.Used)
+                        Put(ref n, (Vector2)chest.transform.position - hero, "UI_Minimap_Marker_Chest", 6f, false);
                 var dead = DungeonFenceMaze.DeadEnds;
 
                 if (dead != null)
                     foreach (var tile in dead)
-                        if (DungeonFenceMaze.WasSeen(tile))
-                            Put(ref n, (Vector2)DungeonFenceMaze.CellWorld(tile) - hero, null, 6f, false, One("Stage2", "Stage2_MiniMap_DeadEnd"));
+                        Put(ref n, (Vector2)DungeonFenceMaze.CellWorld(tile) - hero, null, 6f, false, One("Stage2", "Stage2_MiniMap_DeadEnd"));
             }
+            // Việc 4: traps on the minimap, drawn with their own sprites.
+            if (DungeonMapPanel.ShowTraps)
+                foreach (var t in DungeonTraps.All)
+                    Put(ref n, t.pos - hero, null, 6f, false, DungeonMapPanel.TrapIcon(t.kind));
             if (_cfg.objectiveType == LevelObjectiveType.ClearWavesThenReachExit)
                 Put(ref n, _cfg.exitPosition - hero, "UI_Minimap_Marker_Gate", 7f, true);
             for (int i = n; i < _marks.Count; i++) _marks[i].enabled = false;

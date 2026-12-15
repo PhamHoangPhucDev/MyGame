@@ -16,6 +16,7 @@ namespace GameplayPrototype
         float _baseTaken = 1f;
         float _buffTaken = 1f;
         float _extraTaken = 1f;
+        float _petTaken = 1f;
         float _damageTakenMultiplier = 1f;
         int _shield;
         float _shieldTimer;
@@ -39,6 +40,12 @@ namespace GameplayPrototype
         public event Action<Health> ShieldBroke;
 
         public int LastDamageApplied { get; private set; }
+        /// <summary>Equipment/Gem DEF. Standard hits become round(dmg*100/(100+DEF)) before other reductions.</summary>
+        public int Defense { get; set; }
+        /// <summary>Pet DEF buff, a fraction added on top of gear DEF. Gear writes Defense; this stays.</summary>
+        public float PetDefenseBonus { get; set; }
+        public float EffectiveDefense => Defense * (1f + PetDefenseBonus);
+        public float DamageTakenMultiplier => _damageTakenMultiplier;
         public bool DodgeArmed => _dodgeNext;
         public int ShieldPoints => _shield;
         public bool Reflecting => _reflectTimer > 0f && _reflectFraction > 0f;
@@ -101,6 +108,52 @@ namespace GameplayPrototype
             RecomputeTaken();
         }
 
+        /// <summary>Pet damage-taken layer. Guard keeps using SetDamageTakenMultiplier.</summary>
+        public void SetPetDamageTaken(float multiplier)
+        {
+            _petTaken = Mathf.Clamp(multiplier, 0f, 2f);
+            RecomputeTaken();
+        }
+
+        /// <summary>Sets HP inside 1..Max. Never revives a dead body.</summary>
+        public void SetCurrent(int hp)
+        {
+            if (IsDead) return;
+            _hp = Mathf.Clamp(hp, 1, maxHp);
+            Changed?.Invoke(this);
+        }
+
+        /// <summary>
+        /// Environment damage (Lava). Ignores DEF, Guard, dodge, i-frames and damage-taken multipliers;
+        /// only a true absorption shield soaks it. Zero HP takes the normal death path.
+        /// </summary>
+        public bool TakeEnvironmentDamage(int amount)
+        {
+            if (IsDead || amount <= 0) return false;
+            int applied = amount;
+            if (_shield > 0)
+            {
+                int used = Mathf.Min(_shield, applied);
+                _shield -= used;
+                applied -= used;
+                ShieldHit?.Invoke(this, used);
+                if (_shield <= 0) ShieldBroke?.Invoke(this);
+            }
+            LastDamageApplied = applied;
+            if (applied <= 0)
+            {
+                Changed?.Invoke(this);
+                return true;
+            }
+            _hp = Mathf.Max(0, _hp - applied);
+            _flashTimer = 0.12f;
+            Changed?.Invoke(this);
+            Damaged?.Invoke(this, applied, transform.position);
+            if (_hp <= 0) Die();
+            else GameAudio.Play(IsHero ? Sfx.HeroHurt : Sfx.EnemyHurt);
+            return true;
+        }
+
         public void ArmDodge() => _dodgeNext = true;
 
         public void GrantInvulnerability(float seconds)
@@ -121,7 +174,7 @@ namespace GameplayPrototype
             _reflectTimer = seconds;
         }
 
-        void RecomputeTaken() => _damageTakenMultiplier = _baseTaken * _buffTaken * _extraTaken;
+        void RecomputeTaken() => _damageTakenMultiplier = _baseTaken * _buffTaken * _extraTaken * _petTaken;
 
         public bool IsInvulnerable => _invulnTimer > 0f;
 
@@ -206,6 +259,9 @@ namespace GameplayPrototype
                 return false;
             }
 
+            float defense = EffectiveDefense;
+            if (defense > 0f)
+                amount = Mathf.Max(1, (int)System.Math.Round(amount * 100d / (100d + defense), System.MidpointRounding.AwayFromZero));
             int applied = Mathf.Max(1, Mathf.RoundToInt(amount * _damageTakenMultiplier));
             if (_damageTakenMultiplier <= 0.001f)
                 applied = 0;

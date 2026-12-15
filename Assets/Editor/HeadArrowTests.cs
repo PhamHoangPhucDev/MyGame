@@ -14,6 +14,7 @@ namespace GameplayPrototype
             DeadEnemyClears();
             TapPrefersCloser();
             EnemyTapAllowedOutsideWorld();
+            PressRules();
             return "PASS";
         }
 
@@ -92,6 +93,16 @@ namespace GameplayPrototype
             Check(!TapTarget.EnemyInputOff(false, false, false, false), "plain play: monster taps on");
             Check(TapTarget.EnemyInputOff(true, false, false, false), "build mode: off");
             Check(TapTarget.EnemyInputOff(false, false, false, true), "paused: off");
+        }
+
+        static void PressRules()
+        {
+            Check(SkillHotbarUI.PressFor(true, true, false, false, false) == SkillHotbarUI.RPress.Approach, "NPC far: walk there");
+            Check(SkillHotbarUI.PressFor(true, true, true, false, false) == SkillHotbarUI.RPress.Interact, "NPC in reach: talk");
+            Check(SkillHotbarUI.PressFor(true, false, false, false, false) == SkillHotbarUI.RPress.Interact, "confirm/farm/offer: use");
+            Check(SkillHotbarUI.PressFor(false, false, false, true, false) == SkillHotbarUI.RPress.Approach, "monster far: walk there");
+            Check(SkillHotbarUI.PressFor(false, false, false, true, true) == SkillHotbarUI.RPress.Attack, "monster in reach: attack");
+            Check(SkillHotbarUI.PressFor(false, false, false, false, false) == SkillHotbarUI.RPress.Attack, "nothing: attack");
         }
 
         static void PreferChosenOnlyInRadius()

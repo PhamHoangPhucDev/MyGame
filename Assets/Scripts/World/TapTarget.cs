@@ -16,7 +16,7 @@ namespace GameplayPrototype
 
         static TapTarget _one;
         static WorldInteractable _selected;
-        static bool _walking, _arrived, _tookOver;
+        static bool _walking, _arrived, _tookOver, _act;
 
         bool _down, _downOverUi;
         float _downAt;
@@ -64,7 +64,7 @@ namespace GameplayPrototype
             _enemy = null;
             _offerFrame = -10;
             _offerIcon = null;
-            _walking = _arrived = _tookOver = false;
+            _walking = _arrived = _tookOver = _act = false;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -81,7 +81,7 @@ namespace GameplayPrototype
             if (_walking) AutoWalk.Stop();
             _selected = t;
             _enemy = null;
-            _walking = _arrived = _tookOver = false;
+            _walking = _arrived = _tookOver = _act = false;
         }
 
         /// <summary>Marks a monster or boss; any NPC selection (and its walk) is dropped.</summary>
@@ -90,7 +90,7 @@ namespace GameplayPrototype
             if (_walking && AutoWalk.Active) AutoWalk.Stop();
             _selected = null;
             _enemy = h;
-            _walking = _arrived = _tookOver = false;
+            _walking = _arrived = _tookOver = _act = false;
         }
 
         public static void Clear()
@@ -98,7 +98,7 @@ namespace GameplayPrototype
             if (_walking && AutoWalk.Active) AutoWalk.Stop();
             _selected = null;
             _enemy = null;
-            _walking = _arrived = _tookOver = false;
+            _walking = _arrived = _tookOver = _act = false;
         }
 
         /// <summary>Drops a target that was destroyed, switched off, or (a monster) killed.</summary>
@@ -156,7 +156,7 @@ namespace GameplayPrototype
 
         /// <param name="alive">The target is still on and the hero is alive.</param>
         public static bool ShouldDrop(bool alive, bool arrived, float dist, float radius, bool playerTookOver)
-            => !alive || playerTookOver || (arrived && dist > 2f * radius);
+            => !alive || (arrived && dist > 2f * radius);  // a stick take-over only cancels the walk
 
         // ------------------------------------------------------------------ frame
 
@@ -252,8 +252,8 @@ namespace GameplayPrototype
             if (enemy != null && EnemyWins(npcDist, enemyDist)) { SelectEnemy(enemy); return; }
             if (t == null) { Clear(); return; }
             Select(t);
-            if (t.InRange(hero.position)) { _arrived = true; return; }
-            _walking = AutoWalk.GoLocal(t.transform.position, t.Radius * 0.8f, t.GetComponentsInChildren<Collider2D>());
+            // Tap only selects; the R button walks there (Approach).
+            if (t.InRange(hero.position)) _arrived = true;
         }
 
         /// <summary>A tap on the drawn body (a head well above the feet) picks that interactable first.</summary>
@@ -293,17 +293,63 @@ namespace GameplayPrototype
             return any;
         }
 
+        /// <summary>The selected monster is close enough for the attack to aim at it.</summary>
+        public static bool EnemyInReach
+        {
+            get
+            {
+                var hero = Hero();
+                if (_enemy == null || hero == null) return false;
+                var combat = hero.GetComponent<PlayerCombat>();
+                float reach = combat != null ? combat.AimReach : 1.8f;
+                float d = Mathf.Min(Vector2.Distance(hero.position, CombatTargeting.BodyPoint(_enemy)), Vector2.Distance(hero.position, _enemy.transform.position));
+                return d <= reach;
+            }
+        }
+
+        /// <summary>R pressed with a far selection: walk there, then act once on arrival. True when a walk started.</summary>
+        public static bool Approach()
+        {
+            var hero = Hero();
+            if (hero == null) return false;
+            if (_selected != null)
+            {
+                if (_selected.InRange(hero.position)) return false;
+                _walking = AutoWalk.GoLocal(_selected.transform.position, _selected.Radius * 0.8f, _selected.GetComponentsInChildren<Collider2D>());
+            }
+            else if (_enemy != null)
+            {
+                var combat = hero.GetComponent<PlayerCombat>();
+                float reach = combat != null ? combat.AimReach : 1.8f;
+                _walking = AutoWalk.GoLocal(_enemy.transform.position, reach * 0.8f, _enemy.GetComponentsInChildren<Collider2D>());
+            }
+            else return false;
+            _act = _walking;
+            _tookOver = false;
+            return _walking;
+        }
+
+        /// <summary>The walk R started reached its goal: talk to the NPC, or swing once at the monster.</summary>
+        static void ActOnArrive(Transform hero)
+        {
+            if (_selected != null) { MobileTouch.SetInteractHeld(true); MobileTouch.SetInteractHeld(false); return; }
+            if (_enemy != null && hero != null) hero.GetComponent<PlayerCombat>()?.TryCast(SkillId.Sword);
+        }
+
         static void TickWalk()
         {
-            if (_selected == null) return;
             var hero = Hero();
-            var health = hero != null ? hero.GetComponent<Health>() : null;
-            bool alive = hero != null && (health == null || !health.IsDead);
             if (_walking && !AutoWalk.Active)
             {
                 _walking = false;
-                if (AutoWalk.LastStop == "player") _tookOver = true;
+                string stop = AutoWalk.LastStop;
+                if (_act && stop == "arrived") ActOnArrive(hero);
+                _act = false;
+                if (stop == "player") _tookOver = true;
             }
+            if (_selected == null) return;
+            var health = hero != null ? hero.GetComponent<Health>() : null;
+            bool alive = hero != null && (health == null || !health.IsDead);
             float dist = hero != null ? Vector2.Distance(hero.position, _selected.transform.position) : 0f;
             if (hero != null && _selected.InRange(hero.position)) _arrived = true;
             if (ShouldDrop(alive, _arrived, dist, _selected.Radius, _tookOver)) Clear();

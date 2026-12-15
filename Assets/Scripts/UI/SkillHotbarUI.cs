@@ -364,8 +364,18 @@ namespace GameplayPrototype
         public enum RMode { Attack, Use }
 
         /// <summary>The R button acts (talk, pick up, confirm, sow...) instead of attacking only when one of these holds.</summary>
+        /// <summary>An NPC selected anywhere turns R into "go and use" (tap only selects; R walks there).</summary>
         public static RMode ModeFor(bool confirmPending, bool farmActive, bool hasTarget, bool inReach, bool offered = false)
-            => confirmPending || farmActive || offered || (hasTarget && inReach) ? RMode.Use : RMode.Attack;
+            => confirmPending || farmActive || offered || hasTarget ? RMode.Use : RMode.Attack;
+
+        public enum RPress { Attack, Interact, Approach }
+
+        /// <summary>What one R press does: use now, walk to the selection first, or swing.</summary>
+        public static RPress PressFor(bool useMode, bool npcSelected, bool npcInReach, bool enemySelected, bool enemyInReach)
+        {
+            if (useMode) return npcSelected && !npcInReach ? RPress.Approach : RPress.Interact;
+            return enemySelected && !enemyInReach ? RPress.Approach : RPress.Attack;
+        }
 
         /// <summary>Icon for what interacting with <paramref name="t"/> does. UI-only guess from its components.</summary>
         public static string ActionIcon(WorldInteractable t)
@@ -394,7 +404,7 @@ namespace GameplayPrototype
             if (pending) return "UI_Icon_Confirm";
             // Farm mode owns E (sow / water / harvest on the aimed cell).
             if (farm) return string.IsNullOrEmpty(FarmMode.InteractIcon) ? "@IC_Sow" : FarmMode.InteractIcon;
-            return inReach ? ActionIcon(TapTarget.Selected) : offered;
+            return TapTarget.Selected != null ? ActionIcon(TapTarget.Selected) : offered;
         }
 
         bool _rUse, _rHeld;
@@ -429,7 +439,11 @@ namespace GameplayPrototype
 
         void RDown()
         {
-            if (_rUse) { _rHeld = true; MobileTouch.SetInteractHeld(true); return; }
+            switch (PressFor(_rUse, TapTarget.Selected != null, TapTarget.InReach, TapTarget.SelectedEnemy != null, TapTarget.EnemyInReach))
+            {
+                case RPress.Interact: _rHeld = true; MobileTouch.SetInteractHeld(true); return;
+                case RPress.Approach: TapTarget.Approach(); return;
+            }
             combat?.SetSwordHeld(true);
             combat?.TryCast(SkillId.Sword);
         }

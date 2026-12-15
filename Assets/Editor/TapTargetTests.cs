@@ -21,7 +21,7 @@ namespace GameplayPrototype
             DestroyedTargetClears();
             TapOverUiIgnored();
             ModeAttackByDefault();
-            ModeAttackUntilInRange();
+            ModeUseWhenSelectedFar();
             ModeUseInRange();
             ModeUseForConfirmAndFarm();
             ActionIconTalk();
@@ -36,8 +36,8 @@ namespace GameplayPrototype
         static void ModeAttackByDefault()
             => Check(SkillHotbarUI.ModeFor(false, false, false, false) == SkillHotbarUI.RMode.Attack, "nothing selected: attack");
 
-        static void ModeAttackUntilInRange()
-            => Check(SkillHotbarUI.ModeFor(false, false, true, false) == SkillHotbarUI.RMode.Attack, "selected but far: attack");
+        static void ModeUseWhenSelectedFar()
+            => Check(SkillHotbarUI.ModeFor(false, false, true, false) == SkillHotbarUI.RMode.Use, "selected but far: R means go and use");
 
         static void ModeUseInRange()
             => Check(SkillHotbarUI.ModeFor(false, false, true, true) == SkillHotbarUI.RMode.Use, "selected and in reach: use");
@@ -130,7 +130,7 @@ namespace GameplayPrototype
             Check(TapTarget.ShouldDrop(false, false, 0f, 1.15f, false), "gone target drops");
             Check(TapTarget.ShouldDrop(true, true, 2.4f, 1.15f, false), "walked away past 2x radius drops");
             Check(!TapTarget.ShouldDrop(true, true, 2.2f, 1.15f, false), "inside 2x radius keeps");
-            Check(TapTarget.ShouldDrop(true, false, 5f, 1.15f, true), "player takes over the walk drops");
+            Check(!TapTarget.ShouldDrop(true, false, 5f, 1.15f, true), "stick takes over the walk: selection stays");
             Check(!TapTarget.ShouldDrop(true, false, 5f, 1.15f, false), "still walking keeps");
         }
 

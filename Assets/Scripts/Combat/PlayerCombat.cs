@@ -199,6 +199,8 @@ namespace GameplayPrototype
             baseSeconds * (1f + SkillTree.Percent(_kit, SkillTree.SlotOf(_kit, def), NodeEffect.Duration) / 100f);
 
         float AutoTargetRadius => _kit != null ? _kit.combo.autoTargetRadius : slashAutoTargetRadius;
+        /// <summary>How close the hero must be for an attack to aim at a target (TapTarget walks this close).</summary>
+        public float AimReach => AutoTargetRadius;
 
         /// <summary>Combo step of the swing in flight (0..n-1). EquipmentVisual picks per-step poses/VFX. -1 when idle/skills.</summary>
         public int CurrentComboStep => _pendingStep;

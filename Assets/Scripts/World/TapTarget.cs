@@ -61,6 +61,9 @@ namespace GameplayPrototype
         {
             _one = null;
             _selected = null;
+            _enemy = null;
+            _offerFrame = -10;
+            _offerIcon = null;
             _walking = _arrived = _tookOver = false;
         }
 
@@ -77,6 +80,16 @@ namespace GameplayPrototype
         {
             if (_walking) AutoWalk.Stop();
             _selected = t;
+            _enemy = null;
+            _walking = _arrived = _tookOver = false;
+        }
+
+        /// <summary>Marks a monster or boss; any NPC selection (and its walk) is dropped.</summary>
+        public static void SelectEnemy(Health h)
+        {
+            if (_walking && AutoWalk.Active) AutoWalk.Stop();
+            _selected = null;
+            _enemy = h;
             _walking = _arrived = _tookOver = false;
         }
 
@@ -84,13 +97,15 @@ namespace GameplayPrototype
         {
             if (_walking && AutoWalk.Active) AutoWalk.Stop();
             _selected = null;
+            _enemy = null;
             _walking = _arrived = _tookOver = false;
         }
 
-        /// <summary>Drops a target that was destroyed or switched off.</summary>
+        /// <summary>Drops a target that was destroyed, switched off, or (a monster) killed.</summary>
         public static void Validate()
         {
             if (_selected == null || !_selected.isActiveAndEnabled) { if (!ReferenceEquals(_selected, null)) Clear(); }
+            if (!ReferenceEquals(_enemy, null) && (_enemy == null || !_enemy.isActiveAndEnabled || _enemy.IsDead)) _enemy = null;
         }
 
         // ------------------------------------------------------------------ pure rules
@@ -114,6 +129,31 @@ namespace GameplayPrototype
             return best;
         }
 
+        /// <summary>Monster under a tap: its drawn body (+0.2) contains the point; nearest body centre wins.</summary>
+        public static Health PickEnemy(Vector2 world, IList<EnemyController> all, out float dist)
+        {
+            EnemyController best = null;
+            dist = float.MaxValue;
+            for (int i = 0; i < all.Count; i++)
+            {
+                var e = all[i];
+                if (e == null || !e.isActiveAndEnabled || !TryBounds(e, out var b)) continue;
+                b.Expand(0.2f);
+                if (!b.Contains(new Vector3(world.x, world.y, b.center.z))) continue;
+                float d = Vector2.Distance(b.center, world);
+                if (d < dist) { dist = d; best = e; }
+            }
+            if (best == null) return null;
+            var h = best.GetComponent<Health>();
+            return h != null ? h : best.GetComponentInParent<Health>();
+        }
+
+        /// <summary>One tap on both an NPC and a monster: the closer drawn body wins.</summary>
+        public static bool EnemyWins(float npcDist, float enemyDist) => enemyDist < npcDist;
+
+        /// <summary>Monster taps work everywhere gameplay runs (campaign levels too), except these.</summary>
+        public static bool EnemyInputOff(bool buildOpen, bool farm, bool typing, bool paused) => buildOpen || farm || typing || paused;
+
         /// <param name="alive">The target is still on and the hero is alive.</param>
         public static bool ShouldDrop(bool alive, bool arrived, float dist, float radius, bool playerTookOver)
             => !alive || playerTookOver || (arrived && dist > 2f * radius);
@@ -136,7 +176,8 @@ namespace GameplayPrototype
 
         void ReadTap()
         {
-            if (InputOff()) { _down = false; return; }
+            bool npcOff = InputOff();
+            if (npcOff && EnemyInputOff(BuildMode.IsOpen, HomeFarm.Active, PlayerChat.Typing, Time.timeScale == 0f)) { _down = false; return; }
             bool held;
             Vector2 pos;
             int id = -1;
@@ -157,7 +198,7 @@ namespace GameplayPrototype
             if (!_down || held) return;
             _down = false;
             if (AcceptTap(TapOverUi(_downOverUi, UiAt(_downPos)), Time.unscaledTime - _downAt, (_lastPos - _downPos).magnitude))
-                OnTap(_lastPos);
+                OnTap(_lastPos, npcOff);
         }
 
         /// <summary>A tap counts as on the UI when either end of it lands on a raycast UI element.</summary>
@@ -189,14 +230,26 @@ namespace GameplayPrototype
             _downPos = _lastPos = pos;
         }
 
-        static void OnTap(Vector2 screen)
+        static void OnTap(Vector2 screen, bool npcOff = false)
         {
             var cam = Camera.main;
             var hero = Hero();
             if (cam == null || hero == null) return;
             Vector2 world = cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -cam.transform.position.z));
-            var all = Object.FindObjectsByType<WorldInteractable>(FindObjectsSortMode.None);
-            var t = PickBySprite(world, all) ?? PickAt(world, all);
+            WorldInteractable t = null;
+            float npcDist = float.MaxValue;
+            if (!npcOff)
+            {
+                var all = Object.FindObjectsByType<WorldInteractable>(FindObjectsSortMode.None);
+                t = PickBySprite(world, all, out npcDist);
+                if (t == null)
+                {
+                    t = PickAt(world, all);
+                    if (t != null) npcDist = Vector2.Distance(t.transform.position, world);
+                }
+            }
+            var enemy = PickEnemy(world, Object.FindObjectsByType<EnemyController>(FindObjectsSortMode.None), out float enemyDist);
+            if (enemy != null && EnemyWins(npcDist, enemyDist)) { SelectEnemy(enemy); return; }
             if (t == null) { Clear(); return; }
             Select(t);
             if (t.InRange(hero.position)) { _arrived = true; return; }
@@ -204,10 +257,11 @@ namespace GameplayPrototype
         }
 
         /// <summary>A tap on the drawn body (a head well above the feet) picks that interactable first.</summary>
-        static WorldInteractable PickBySprite(Vector2 world, IList<WorldInteractable> all)
+        static WorldInteractable PickBySprite(Vector2 world, IList<WorldInteractable> all, out float dist)
         {
             WorldInteractable best = null;
             float bestD = float.MaxValue;
+            dist = float.MaxValue;
             for (int i = 0; i < all.Count; i++)
             {
                 var t = all[i];
@@ -218,10 +272,11 @@ namespace GameplayPrototype
                 float d = ((Vector2)b.center - world).sqrMagnitude;
                 if (d < bestD) { bestD = d; best = t; }
             }
+            if (best != null) dist = Mathf.Sqrt(bestD);
             return best;
         }
 
-        static bool TryBounds(WorldInteractable t, out Bounds b)
+        static bool TryBounds(Component t, out Bounds b)
         {
             b = default;
             bool any = false;
@@ -264,11 +319,13 @@ namespace GameplayPrototype
                 _arrow.sprite = Resources.Load<Sprite>("UI/Interact/IC_TargetArrow");
                 _arrow.sortingOrder = 5000;
             }
-            bool on = _selected != null && _arrow.sprite != null;
+            Component target = _selected != null ? _selected : (_enemy != null ? _enemy : null);
+            bool on = target != null && _arrow.sprite != null;
             _arrow.enabled = on;
             if (!on) return;
-            float top = TryBounds(_selected, out var b) ? b.max.y : _selected.transform.position.y + 1.2f;
-            float x = TryBounds(_selected, out b) ? b.center.x : _selected.transform.position.x;
+            bool hasB = TryBounds(target, out var b);
+            float top = hasB ? b.max.y : target.transform.position.y + 1.2f;
+            float x = hasB ? b.center.x : target.transform.position.x;
             float bob = 0.1f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f);
             _arrow.transform.position = new Vector3(x, top + 0.15f + _arrow.bounds.extents.y + bob, 0f);
         }

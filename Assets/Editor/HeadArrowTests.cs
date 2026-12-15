@@ -9,12 +9,89 @@ namespace GameplayPrototype
         public static string Run()
         {
             PreferChosenOnlyInRadius();
+            PickEnemyBySprite();
+            SelectionsAreExclusive();
+            DeadEnemyClears();
+            TapPrefersCloser();
+            EnemyTapAllowedOutsideWorld();
             return "PASS";
         }
 
         static void Check(bool ok, string what)
         {
             if (!ok) throw new System.Exception("HeadArrowTests FAIL: " + what);
+        }
+
+        static Sprite Square(int px, string name)
+        {
+            var tex = new Texture2D(px, px) { name = name, filterMode = FilterMode.Point };
+            return Sprite.Create(tex, new Rect(0, 0, px, px), new Vector2(0.5f, 0f), 16f);
+        }
+
+        static GameObject MakeEnemy(Vector2 pos)
+        {
+            var go = new GameObject("TestEnemy");
+            go.transform.position = pos;
+            go.AddComponent<SpriteRenderer>().sprite = Square(16, "TestEnemy");
+            go.AddComponent<EnemyController>();
+            return go;
+        }
+
+        static void PickEnemyBySprite()
+        {
+            var a = MakeEnemy(new Vector2(0f, 0f));
+            var b = MakeEnemy(new Vector2(3f, 0f));
+            try
+            {
+                var all = new List<EnemyController> { a.GetComponent<EnemyController>(), b.GetComponent<EnemyController>() };
+                var hit = TapTarget.PickEnemy(new Vector2(0.1f, 0.3f), all, out float d);
+                Check(hit == all[0].GetComponent<Health>() && d < 0.5f, "tap on the first enemy's body picks it");
+                Check(TapTarget.PickEnemy(new Vector2(10f, 10f), all, out _) == null, "tap far away picks nothing");
+            }
+            finally { Object.DestroyImmediate(a); Object.DestroyImmediate(b); }
+        }
+
+        static void SelectionsAreExclusive()
+        {
+            var npcGo = new GameObject("TestNpc");
+            var enemy = MakeEnemy(new Vector2(5f, 0f));
+            try
+            {
+                var npc = npcGo.AddComponent<WorldInteractable>();
+                var h = enemy.GetComponent<Health>();
+                TapTarget.Select(npc);
+                TapTarget.SelectEnemy(h);
+                Check(TapTarget.Selected == null && TapTarget.SelectedEnemy == h, "picking a monster drops the NPC");
+                TapTarget.Select(npc);
+                Check(TapTarget.SelectedEnemy == null, "picking an NPC drops the monster");
+                TapTarget.SelectEnemy(h);
+                TapTarget.Clear();
+                Check(TapTarget.Selected == null && TapTarget.SelectedEnemy == null, "clear drops both");
+            }
+            finally { TapTarget.Clear(); Object.DestroyImmediate(npcGo); Object.DestroyImmediate(enemy); }
+        }
+
+        static void DeadEnemyClears()
+        {
+            var enemy = MakeEnemy(Vector2.zero);
+            TapTarget.SelectEnemy(enemy.GetComponent<Health>());
+            Object.DestroyImmediate(enemy);
+            TapTarget.Validate();
+            Check(TapTarget.SelectedEnemy == null && ReferenceEquals(TapTarget.SelectedEnemy, null), "destroyed monster clears the selection");
+        }
+
+        static void TapPrefersCloser()
+        {
+            Check(TapTarget.EnemyWins(1f, 0.5f), "monster closer: monster");
+            Check(!TapTarget.EnemyWins(0.4f, 0.5f), "NPC closer: NPC");
+            Check(TapTarget.EnemyWins(float.MaxValue, 0.5f), "no NPC: monster");
+        }
+
+        static void EnemyTapAllowedOutsideWorld()
+        {
+            Check(!TapTarget.EnemyInputOff(false, false, false, false), "plain play: monster taps on");
+            Check(TapTarget.EnemyInputOff(true, false, false, false), "build mode: off");
+            Check(TapTarget.EnemyInputOff(false, false, false, true), "paused: off");
         }
 
         static void PreferChosenOnlyInRadius()

@@ -69,7 +69,7 @@ namespace GameplayPrototype
             _enemy = null;
             _offerFrame = -10;
             _liftedLabel = null;
-            _liftedUi = null;
+            _markedUi = null;
             _offerIcon = null;
             _walking = _arrived = _tookOver = _act = false;
         }
@@ -88,14 +88,17 @@ namespace GameplayPrototype
 
         static Transform _liftedLabel;
         static float _labelY;
-        static EnemyWorldUI _liftedUi;
+        static EnemyWorldUI _markedUi;
+
+        /// <summary>The arrow marks NPCs only; a selected monster shows its HP bar instead.</summary>
+        public static bool ArrowShown(bool npcSelected, bool enemySelected) => npcSelected;
 
         static void Unlift()
         {
             if (_liftedLabel != null) _liftedLabel.localPosition = new Vector3(_liftedLabel.localPosition.x, _labelY, _liftedLabel.localPosition.z);
-            if (_liftedUi != null) _liftedUi.SelectLift = 0f;
+            if (_markedUi != null) _markedUi.Marked = false;
             _liftedLabel = null;
-            _liftedUi = null;
+            _markedUi = null;
         }
 
         static void Lift(Component target)
@@ -112,7 +115,8 @@ namespace GameplayPrototype
             }
             var ui = target.GetComponentInParent<EnemyWorldUI>();
             if (ui == null) ui = target.GetComponentInChildren<EnemyWorldUI>();
-            if (ui != null) { ui.SelectLift = NameLift; _liftedUi = ui; }
+            // A monster gets no arrow: its HP bar stays up as the mark.
+            if (ui != null) { ui.Marked = true; _markedUi = ui; }
         }
 
         /// <summary>The name's unlifted spot (arrow goes here), or false when the target has no name.</summary>
@@ -120,7 +124,6 @@ namespace GameplayPrototype
         {
             spot = default;
             if (_liftedLabel != null) { spot = _liftedLabel.position - new Vector3(0f, NameLift, 0f); return true; }
-            if (_liftedUi != null) { spot = _liftedUi.NameWorld; return true; }
             return false;
         }
 
@@ -421,8 +424,8 @@ namespace GameplayPrototype
                 _arrow.sprite = Resources.Load<Sprite>("UI/Interact/IC_TargetArrow");
                 _arrow.sortingOrder = 5000;
             }
-            Component target = _selected != null ? _selected : (_enemy != null ? _enemy : null);
-            bool on = target != null && _arrow.sprite != null;
+            Component target = _selected;
+            bool on = ArrowShown(_selected != null, _enemy != null) && _arrow.sprite != null;
             _arrow.enabled = on;
             if (!on) return;
             // Like the reference: a still arrow under the name, which was lifted to make room.

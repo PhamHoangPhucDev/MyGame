@@ -44,3 +44,7 @@ Ngày: 2026-12-15. Tiếp nối `2026-12-15-tap-target-action-button-design.md`.
 - Bấm R khi đã trong tầm: làm hành động ngay.
 - Có NPC được chọn: nút R hiện mặt NPC ngay cả khi còn xa (vì R lúc này nghĩa là "đi tới nói chuyện"). Có quái được chọn: R vẫn là icon đánh.
 - Phím R trên bàn phím giữ như cũ (đánh tại chỗ); chạy tới chỉ qua nút R trên màn hình (quyết định của người làm).
+
+## Thay đổi 2026-12-15 (lần 2): quái dùng thanh máu thay mũi tên
+- NPC: mũi tên cyan 9x6 theo ảnh mẫu, nằm dưới tên (tên nâng lên khi chọn).
+- Quái/boss được chọn: **không có mũi tên**; thanh máu của nó hiện liên tục làm dấu chọn. Boss dùng thanh máu HUD trên màn hình giữ nguyên.

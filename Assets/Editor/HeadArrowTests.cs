@@ -20,6 +20,7 @@ namespace GameplayPrototype
             CropMakesSprite();
             ApproachSurvivesHitsAndChases();
             NameLiftsWhileSelected();
+            MonsterGetsHpBarNotArrow();
             return "PASS";
         }
 
@@ -161,11 +162,21 @@ namespace GameplayPrototype
                 Check(Mathf.Approximately(label.localPosition.y, 1.1f + TapTarget.NameLift), "selected NPC: name lifted for the arrow");
                 TapTarget.SelectEnemy(enemy.GetComponent<Health>());
                 Check(Mathf.Approximately(label.localPosition.y, 1.1f), "NPC dropped: name back in place");
-                Check(Mathf.Approximately(ui.SelectLift, TapTarget.NameLift), "selected monster: name lifted");
+                Check(ui.Marked, "selected monster: its HP bar is marked to show");
                 TapTarget.Clear();
-                Check(ui.SelectLift == 0f, "cleared: monster name back");
+                Check(!ui.Marked, "cleared: HP bar back to normal");
             }
             finally { TapTarget.Clear(); Object.DestroyImmediate(npcGo); Object.DestroyImmediate(enemy); }
+        }
+
+        static void MonsterGetsHpBarNotArrow()
+        {
+            Check(TapTarget.ArrowShown(true, false), "NPC: arrow");
+            Check(!TapTarget.ArrowShown(false, true), "monster: no arrow");
+            Check(EnemyWorldUI.HpBarShown(false, false, true, false), "marked monster: HP bar shows");
+            Check(!EnemyWorldUI.HpBarShown(false, false, false, false), "unmarked, not hit: hidden");
+            Check(EnemyWorldUI.HpBarShown(false, false, false, true), "just hit: shows");
+            Check(!EnemyWorldUI.HpBarShown(true, false, true, true), "screen boss keeps its top HUD bar instead");
         }
 
         static void PreferChosenOnlyInRadius()

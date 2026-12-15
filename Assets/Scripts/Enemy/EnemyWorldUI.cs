@@ -75,11 +75,13 @@ namespace GameplayPrototype
 
         public Vector2 ScreenAnchor { get; private set; }
 
-        /// <summary>Raise of the name block while TapTarget marks this monster (its arrow takes the old spot).</summary>
-        public float SelectLift;
+        /// <summary>TapTarget picked this monster: its HP bar stays up as the selection mark (no arrow).</summary>
+        public bool Marked;
 
-        /// <summary>World point the name sits on when not lifted (TapTarget puts its arrow here).</summary>
-        public Vector3 NameWorld { get; private set; }
+        /// <summary>World HP bar visibility: screen bosses use the top HUD bar; bosses always; others when marked or just hit.</summary>
+        public static bool HpBarShown(bool screenBoss, bool always, bool marked, bool recentHit)
+            => !screenBoss && (always || marked || recentHit);
+
         public bool IsOnScreen { get; private set; }
         public RectTransform Root => _root;
         public Vector2 LayoutNudge => _layoutNudge;
@@ -349,8 +351,7 @@ namespace GameplayPrototype
             if (_boss != null)
                 heightBoost += 0.35f;
 
-            NameWorld = transform.position + new Vector3(worldOffset.x, heightBoost, 0f);
-            Vector3 world = NameWorld + new Vector3(0f, SelectLift, 0f);
+            Vector3 world = transform.position + new Vector3(worldOffset.x, heightBoost, 0f);
             Vector2 screen = WorldLabelsCanvas.WorldToSnappedScreen(world);
             ScreenAnchor = screen;
             _desiredY = screen.y;
@@ -752,7 +753,7 @@ namespace GameplayPrototype
                 SetHpBarVisible(true);
                 return;
             }
-            SetHpBarVisible(_hpVisibleUntil > Time.time);
+            SetHpBarVisible(HpBarShown(_screenBoss, false, Marked, _hpVisibleUntil > Time.time));
         }
 
         void SetHpBarVisible(bool visible)

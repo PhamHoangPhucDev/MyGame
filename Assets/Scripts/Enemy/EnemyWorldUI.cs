@@ -340,6 +340,56 @@ namespace GameplayPrototype
             }
         }
 
+        /// <summary>Gap (world units) between a monster's visible head and its name block's centre.</summary>
+        public const float LabelPad = 0.32f;
+
+        /// <summary>Name block height above the feet: just over the visible head, never below the old floor.</summary>
+        public static float LabelHeight(float visibleTop, float scaleY) => Mathf.Max(0.75f, visibleTop * scaleY + LabelPad);
+
+        static readonly System.Collections.Generic.Dictionary<int, float> VisibleTops = new();
+
+        /// <summary>
+        /// Height (units, from the sprite pivot) of the highest non-clear pixel row. Monster frames carry
+        /// empty rows above the head, so the frame top floats the name. Works on non-readable sheets via a GPU copy.
+        /// Returns -1 when nothing can be read.
+        /// </summary>
+        public static float VisibleTop(Sprite s)
+        {
+            if (s == null || s.texture == null) return -1f;
+            int id = s.GetInstanceID();
+            if (VisibleTops.TryGetValue(id, out float cached)) return cached;
+            float top = -1f;
+            var tex = s.texture;
+            Rect r = s.textureRect;
+            int w = Mathf.Max(1, Mathf.RoundToInt(r.width)), h = Mathf.Max(1, Mathf.RoundToInt(r.height));
+            var rt = RenderTexture.GetTemporary(tex.width, tex.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            var prev = RenderTexture.active;
+            Texture2D read = null;
+            try
+            {
+                Graphics.Blit(tex, rt);
+                RenderTexture.active = rt;
+                read = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                read.ReadPixels(new Rect(r.x, r.y, w, h), 0, 0);
+                read.Apply(false);
+                var px = read.GetPixels32();
+                for (int y = h - 1; y >= 0 && top < 0f; y--)
+                    for (int x = 0; x < w; x++)
+                        if (px[y * w + x].a > 25) { top = (y + 1 - s.pivot.y) / s.pixelsPerUnit; break; }
+            }
+            catch (System.Exception) { top = -1f; }
+            finally
+            {
+                RenderTexture.active = prev;
+                RenderTexture.ReleaseTemporary(rt);
+                if (read != null) { if (Application.isPlaying) Object.Destroy(read); else Object.DestroyImmediate(read); }
+            }
+            VisibleTops[id] = top;
+            return top;
+        }
+
+        float _visTop = float.NaN;
+
         void RefreshAnchor()
         {
             float heightBoost = 0.95f;
@@ -347,7 +397,12 @@ namespace GameplayPrototype
             if (_screenBoss && sr != null && sr.sprite != null)
                 heightBoost = (sr.bounds.max.y - transform.position.y) + 0.55f;
             else if (sr != null && sr.sprite != null)
-                heightBoost = Mathf.Max(0.75f, sr.bounds.size.y * 0.55f + 0.35f);
+            {
+                if (float.IsNaN(_visTop)) _visTop = VisibleTop(sr.sprite);
+                heightBoost = _visTop > 0f
+                    ? LabelHeight(_visTop, sr.transform.lossyScale.y) + (sr.transform.position.y - transform.position.y)
+                    : Mathf.Max(0.75f, sr.bounds.size.y * 0.55f + 0.35f);
+            }
             if (_boss != null)
                 heightBoost += 0.35f;
 

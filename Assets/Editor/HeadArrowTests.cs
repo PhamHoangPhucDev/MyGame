@@ -21,6 +21,7 @@ namespace GameplayPrototype
             ApproachSurvivesHitsAndChases();
             NameLiftsWhileSelected();
             MonsterGetsHpBarNotArrow();
+            LabelSitsOnVisibleTop();
             return "PASS";
         }
 
@@ -177,6 +178,23 @@ namespace GameplayPrototype
             Check(!EnemyWorldUI.HpBarShown(false, false, false, false), "unmarked, not hit: hidden");
             Check(EnemyWorldUI.HpBarShown(false, false, false, true), "just hit: shows");
             Check(!EnemyWorldUI.HpBarShown(true, false, true, true), "screen boss keeps its top HUD bar instead");
+        }
+
+        static void LabelSitsOnVisibleTop()
+        {
+            // 32x32 frame, art only in the bottom 20 rows, pivot at the feet: visible top = 20/16 u.
+            var tex = new Texture2D(32, 32, TextureFormat.RGBA32, false);
+            var px = new Color32[32 * 32];
+            for (int y = 0; y < 20; y++) for (int x = 8; x < 24; x++) px[y * 32 + x] = new Color32(200, 50, 50, 255);
+            tex.SetPixels32(px); tex.Apply(false, true); // not readable, like the monster sheets
+            var s = Sprite.Create(tex, new Rect(0, 0, 32, 32), new Vector2(0.5f, 0f), 16f);
+            try
+            {
+                Check(Mathf.Abs(EnemyWorldUI.VisibleTop(s) - 1.25f) < 0.01f, "visible top from the art, not the frame");
+                Check(Mathf.Approximately(EnemyWorldUI.LabelHeight(1.25f, 1f), 1.25f + EnemyWorldUI.LabelPad), "label just above the head");
+                Check(Mathf.Approximately(EnemyWorldUI.LabelHeight(0.1f, 1f), 0.75f), "tiny mob keeps the old floor");
+            }
+            finally { Object.DestroyImmediate(s); Object.DestroyImmediate(tex); }
         }
 
         static void PreferChosenOnlyInRadius()

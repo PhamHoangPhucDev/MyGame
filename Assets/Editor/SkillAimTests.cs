@@ -19,6 +19,7 @@ namespace GameplayPrototype
         {
             ReachByShape();
             LiveKitsReachAtLeastR();
+            PickOrder();
             return "PASS";
         }
 
@@ -28,6 +29,34 @@ namespace GameplayPrototype
         }
 
         static bool Approx(float a, float b) => Mathf.Abs(a - b) < 0.001f;
+
+        static Health Mob(float x)
+        {
+            var go = new GameObject("TestMob");
+            go.transform.position = new Vector3(x, 0f, 0f);
+            var h = go.AddComponent<Health>();
+            h.Configure(100);
+            return h;
+        }
+
+        static void PickOrder()
+        {
+            var chosen = Mob(3f); var sticky = Mob(1f); var nearest = Mob(1.2f); var far = Mob(6f); var dead = new GameObject("DeadMob").AddComponent<Health>(); // never configured: hp 0
+            try
+            {
+                Vector2 hero = Vector2.zero;
+                Check(CombatTargeting.PickSkillTarget(chosen, sticky, nearest, hero, 4f) == chosen, "chosen in reach wins");
+                Check(CombatTargeting.PickSkillTarget(far, sticky, nearest, hero, 4f) == sticky, "chosen out of reach: sticky");
+                Check(CombatTargeting.PickSkillTarget(null, dead, nearest, hero, 4f) == nearest, "dead sticky: nearest");
+                Check(CombatTargeting.PickSkillTarget(dead, null, nearest, hero, 4f) == nearest, "dead chosen skipped");
+                Check(CombatTargeting.PickSkillTarget(null, null, null, hero, 4f) == null, "nobody: keep facing");
+                Check(CombatTargeting.PickSkillTarget(null, far, null, hero, 4f) == null, "sticky out of reach ignored");
+            }
+            finally
+            {
+                foreach (var h in new[] { chosen, sticky, nearest, far, dead }) Object.DestroyImmediate(h.gameObject);
+            }
+        }
 
         static void ReachByShape()
         {

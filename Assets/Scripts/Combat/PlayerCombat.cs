@@ -456,6 +456,7 @@ namespace GameplayPrototype
                 _activeSkill = id;
                 if (IsStealthed && BreaksStealth(def.behaviour))
                     EndStealth();
+                AimSkill(def);
                 if (!RunBehaviour(def))
                     return false;
                 StartCooldown(id);
@@ -478,6 +479,31 @@ namespace GameplayPrototype
             StartCooldown(id);
             return true;
         }
+
+        // Attack skills turn to the same target R would hit (tapped monster first), within the skill's reach.
+        Health _skillTarget;
+        Vector2? _skillAimPoint;
+
+        void AimSkill(SkillDef d)
+        {
+            _skillTarget = null;
+            _skillAimPoint = null;
+            if (d == null || !CombatTargeting.IsAttackSkill(d.behaviour)) return;
+            Vector2 pos = transform.position;
+            float reach = CombatTargeting.SkillReach(d);
+            var nearest = CombatTargeting.FindNearestEnemy(pos, reach, enemyMask);
+            var t = CombatTargeting.PickSkillTarget(TapTarget.SelectedEnemy, _stickyTarget, nearest, pos, reach);
+            if (t == null) return;
+            Vector2 to = (Vector2)t.transform.position - pos;
+            if (to.sqrMagnitude > 0.0001f) _facing = to.normalized;
+            _stickyTarget = t;
+            _skillTarget = t;
+            _skillAimPoint = t.transform.position;
+        }
+
+        Health SkillTargetOr(float radius) => _skillTarget != null && !_skillTarget.IsDead
+            ? _skillTarget
+            : CombatTargeting.FindNearestEnemy(transform.position, radius, enemyMask);
 
         bool RunBehaviour(SkillDef def)
         {
@@ -699,7 +725,7 @@ namespace GameplayPrototype
         // Vex 2: blink behind the nearest enemy in range; the next R hit deals x multiplier. No target = not cast.
         bool PerformShadowStep(SkillDef d)
         {
-            var target = CombatTargeting.FindNearestEnemy(transform.position, d.range, enemyMask);
+            var target = SkillTargetOr(d.range);
             if (target == null) return false;
             Vector2 from = transform.position, tp = target.transform.position;
             Vector2 dir = (tp - from).sqrMagnitude > 0.0001f ? (tp - from).normalized : _facing;
@@ -813,7 +839,7 @@ namespace GameplayPrototype
         // Vex C: blink next to the target and strike it; x multiplier when its HP ratio is below threshold.
         bool PerformExecute(SkillDef d)
         {
-            var target = CombatTargeting.FindNearestEnemy(transform.position, d.range, enemyMask);
+            var target = SkillTargetOr(d.range);
             if (target == null) return false;
             Vector2 from = transform.position, tp = target.transform.position;
             Vector2 dir = (tp - from).sqrMagnitude > 0.0001f ? (tp - from).normalized : _facing;

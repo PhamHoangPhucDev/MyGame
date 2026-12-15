@@ -59,6 +59,18 @@ namespace GameplayPrototype
         /// <summary>The tapped monster wins the aim only while it is alive and inside the attack's reach.</summary>
         public static bool PreferChosen(bool chosenAlive, float chosenDist, float radius) => chosenAlive && chosenDist <= radius;
 
+        /// <summary>
+        /// Who an attack skill turns to: the tapped monster, then R's sticky target, then the nearest one,
+        /// each only while alive and inside the skill's reach. Null keeps the current facing.
+        /// </summary>
+        public static Health PickSkillTarget(Health chosen, Health sticky, Health nearest, Vector2 hero, float reach)
+        {
+            foreach (var h in new[] { chosen, sticky, nearest })
+                if (h != null && !h.IsDead && Vector2.Distance(hero, h.transform.position) <= reach)
+                    return h;
+            return null;
+        }
+
         /// <summary>Skills that hit monsters, so they auto-aim like R. Guards, blinks and buffs keep the facing.</summary>
         public static bool IsAttackSkill(SkillBehaviour b)
         {

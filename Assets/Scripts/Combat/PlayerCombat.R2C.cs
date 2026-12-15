@@ -193,7 +193,7 @@ namespace GameplayPrototype
         void BeginArrowRain(SkillDef d)
         {
             Vector2 dir = _facing.sqrMagnitude > 0.01f ? _facing.normalized : Vector2.down;
-            Vector2 center = (Vector2)transform.position + dir * 4f;
+            Vector2 center = _skillAimPoint ?? (Vector2)transform.position + dir * 4f;
             StartCoroutine(RainRoutine(d, center));
         }
 
@@ -334,7 +334,7 @@ namespace GameplayPrototype
 
         void BeginRuneZone(SkillDef d)
         {
-            var target = CombatTargeting.FindNearestEnemy(transform.position, d.range > 0.1f ? d.range : 5.5f, enemyMask);
+            var target = SkillTargetOr(d.range > 0.1f ? d.range : 5.5f);
             Vector2 dir = _facing.sqrMagnitude > 0.01f ? _facing.normalized : Vector2.down;
             Vector2 center = target != null ? (Vector2)target.transform.position : (Vector2)transform.position + dir * 3f;
             if (d.vfxFrames != null && d.vfxFrames.Length > 0)
@@ -396,7 +396,9 @@ namespace GameplayPrototype
         {
             float zone = d.radius > 0.1f ? d.radius : 3f;
             Vector2 center;
-            if (!TryDensestEnemyPoint(8f, zone, out center))
+            if (_skillAimPoint.HasValue && _skillTarget != null && _skillTarget == TapTarget.SelectedEnemy)
+                center = _skillAimPoint.Value; // the tapped monster beats the densest spot
+            else if (!TryDensestEnemyPoint(8f, zone, out center))
             {
                 Vector2 dir = _facing.sqrMagnitude > 0.01f ? _facing.normalized : Vector2.down;
                 center = (Vector2)transform.position + dir * 4f;

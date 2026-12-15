@@ -15,6 +15,9 @@ namespace GameplayPrototype
             TapPrefersCloser();
             EnemyTapAllowedOutsideWorld();
             PressRules();
+            HeadRectTopCentre();
+            CharacterNames();
+            CropMakesSprite();
             return "PASS";
         }
 
@@ -103,6 +106,32 @@ namespace GameplayPrototype
             Check(SkillHotbarUI.PressFor(false, false, false, true, false) == SkillHotbarUI.RPress.Approach, "monster far: walk there");
             Check(SkillHotbarUI.PressFor(false, false, false, true, true) == SkillHotbarUI.RPress.Attack, "monster in reach: attack");
             Check(SkillHotbarUI.PressFor(false, false, false, false, false) == SkillHotbarUI.RPress.Attack, "nothing: attack");
+        }
+
+        static void HeadRectTopCentre()
+            => Check(NpcHead.HeadRect(new Rect(32, 0, 32, 32)) == new Rect(40, 18, 16, 14), "head is the top-centre of the frame");
+
+        static void CharacterNames()
+        {
+            Check(NpcHead.IsCharacter("OV_Npc_Bram"), "NPC texture counts");
+            Check(!NpcHead.IsCharacter("OV_Sign_Smithy"), "sign does not");
+        }
+
+        static void CropMakesSprite()
+        {
+            var go = new GameObject("TestNpc");
+            try
+            {
+                var t = go.AddComponent<WorldInteractable>();
+                t.DisplayName = "TestNpcHead";
+                var body = new GameObject("Body");
+                body.transform.SetParent(go.transform, false);
+                body.AddComponent<SpriteRenderer>().sprite = Square(32, "OV_Npc_Test");
+                var head = NpcHead.For(t);
+                Check(head != null && head.rect == new Rect(8, 18, 16, 14), "cropped face from the NPC sprite");
+                Check(ReferenceEquals(NpcHead.For(t), head), "face is cached");
+            }
+            finally { Object.DestroyImmediate(go); }
         }
 
         static void PreferChosenOnlyInRadius()

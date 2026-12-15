@@ -428,12 +428,17 @@ namespace GameplayPrototype
                 _rHeld = false;
                 _rUse = use;
                 _rIconName = null;
-                if (!use) ApplyClassIcons();
+                if (!use) { AttackSlot.icon.preserveAspect = false; ApplyClassIcons(); }
             }
-            if (!use || icon == _rIconName) return;
-            _rIconName = icon;
+            if (!use) return;
+            // Talking to a character: show that NPC's own face instead of the generic bubble.
+            Sprite face = icon == "UI_Icon_Talk" ? NpcHead.For(TapTarget.Selected) : null;
+            string key = face != null ? "head:" + face.name : icon;
+            if (key == _rIconName) return;
+            _rIconName = key;
             var s = AttackSlot;
-            var sprite = icon[0] == '@' ? Resources.Load<Sprite>("UI/Interact/" + icon.Substring(1)) : UiKit.Get(icon);
+            var sprite = face != null ? face : icon[0] == '@' ? Resources.Load<Sprite>("UI/Interact/" + icon.Substring(1)) : UiKit.Get(icon);
+            s.icon.preserveAspect = face != null;
             if (sprite != null) s.icon.sprite = sprite;
         }
 

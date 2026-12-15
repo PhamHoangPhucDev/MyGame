@@ -59,6 +59,55 @@ namespace GameplayPrototype
         /// <summary>The tapped monster wins the aim only while it is alive and inside the attack's reach.</summary>
         public static bool PreferChosen(bool chosenAlive, float chosenDist, float radius) => chosenAlive && chosenDist <= radius;
 
+        /// <summary>Skills that hit monsters, so they auto-aim like R. Guards, blinks and buffs keep the facing.</summary>
+        public static bool IsAttackSkill(SkillBehaviour b)
+        {
+            switch (b)
+            {
+                case SkillBehaviour.None:
+                case SkillBehaviour.Guard:
+                case SkillBehaviour.Stealth:
+                case SkillBehaviour.Taunt:
+                case SkillBehaviour.IronWall:
+                case SkillBehaviour.LeapBack:
+                case SkillBehaviour.WindStep:
+                case SkillBehaviour.Blink:
+                case SkillBehaviour.ManaShield:
+                    return false;
+                default:
+                    return true;
+            }
+        }
+
+        /// <summary>How far from the hero a skill can hit, by its shape (units).</summary>
+        public static float SkillReach(SkillDef d)
+        {
+            if (d == null) return 0f;
+            switch (d.behaviour)
+            {
+                case SkillBehaviour.BurstAhead:
+                case SkillBehaviour.ShieldBash:
+                    return d.range + d.radius;
+                case SkillBehaviour.DashStrike:
+                case SkillBehaviour.Charge:
+                    return d.speed * d.duration + d.radius;      // both dash at speed for duration
+                case SkillBehaviour.ShieldCharge:
+                    return d.dashDistance + d.radius;            // covers dashDistance over its duration
+                case SkillBehaviour.Whirlwind:
+                case SkillBehaviour.GroundSlam:
+                case SkillBehaviour.CrescentStrike:
+                    return d.radius;
+                case SkillBehaviour.Quake:
+                    return d.radius + Mathf.Max(0, d.count - 1);
+                case SkillBehaviour.ArrowRain:
+                    return d.range > 0f ? d.range : 4f;
+                case SkillBehaviour.MeteorShower:
+                    return d.range > 0f ? d.range : 8f;          // BeginMeteor searches 8 u for the densest spot
+                default:
+                    return d.range;
+            }
+        }
+
         public static Health LockedOrNearest(Health sticky, Vector2 from, float radius, LayerMask mask)
         {
             if (sticky != null && !sticky.IsDead)

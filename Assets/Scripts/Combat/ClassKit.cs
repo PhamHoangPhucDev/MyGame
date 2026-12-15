@@ -222,7 +222,7 @@ namespace GameplayPrototype
             slot2 = new SkillDef { displayName = "Buoc Bong", behaviour = SkillBehaviour.ShadowStep, cooldown = 6f, range = 5f, radius = 0.7f, multiplier = 2f, vfxFrames = smoke, vfxFps = 14f, popupColor = blood };
             slot3 = new SkillDef { displayName = "Phi Dao", behaviour = SkillBehaviour.ProjectileFan, cooldown = 5f, count = 3, spreadDeg = 30f, speed = 11f, range = 6f, damage = 14, knockback = 1.2f,
                                    bleedDamage = 2, bleedTick = 0.5f, bleedDuration = 2f, projectilePoses = knives, hitstop = 0.04f, shakeAmp = 0f, shakeDur = 0f, popupColor = blood };
-            slot4 = new SkillDef { displayName = "Vu Dieu Luoi Dao", behaviour = SkillBehaviour.Whirlwind, cooldown = 8f, count = 6, interval = 0.1f, radius = 1.6f, damage = 9, knockback = 1.5f,
+            slot4 = new SkillDef { displayName = "Vu Dieu Luoi Dao", behaviour = SkillBehaviour.Whirlwind, cooldown = 8f, count = 6, interval = 0.1f, radius = 1.9f, damage = 9, knockback = 1.5f,
                                    useTint = true, tintColor = crimson, hitstop = 0.04f, shakeAmp = 0.04f, shakeDur = 0.05f, popupColor = blood };
             slotV = new SkillDef { displayName = "Bom Khoi", behaviour = SkillBehaviour.Stealth, cooldown = 12f, duration = 2f, alpha = 0.35f, vfxFrames = smoke, vfxFps = 10f, popupColor = Color.white };
             slotC = new SkillDef { displayName = "Doat Menh", behaviour = SkillBehaviour.Execute, cooldown = 12f, range = 4f, damage = 35, threshold = 0.3f, multiplier = 3f, knockback = 3f,
@@ -333,7 +333,7 @@ namespace GameplayPrototype
             };
             slot2 = new SkillDef { displayName = "Ten Quat", behaviour = SkillBehaviour.ProjectileFan, cooldown = 5f, count = 5, spreadDeg = 60f, damage = 16, speed = 14f, range = 6f, knockback = 1.2f, projectilePoses = arrows, vfxFrames = fan, vfxFps = 1f / 0.06f, hitstop = 0.035f, shakeAmp = 0f, popupColor = leafGreen };
             slot3 = new SkillDef { displayName = "Nhay Lui", behaviour = SkillBehaviour.LeapBack, cooldown = 6f, radius = 1.5f, duration = 2f, dashDistance = 3f, vfxFrames = leaf, projectilePoses = vine, vfxFps = 1f / 0.06f, popupColor = leafGreen };
-            slot4 = new SkillDef { displayName = "Mua Ten", behaviour = SkillBehaviour.ArrowRain, cooldown = 8f, radius = 2f, count = 6, interval = 0.2f, damage = 10, vfxFrames = rainZone, projectilePoses = rainArrow, vfxFps = 1f / 0.15f, popupColor = leafGreen };
+            slot4 = new SkillDef { displayName = "Mua Ten", behaviour = SkillBehaviour.ArrowRain, cooldown = 8f, radius = 2f, range = 6f, count = 6, interval = 0.2f, damage = 10, vfxFrames = rainZone, projectilePoses = rainArrow, vfxFps = 1f / 0.15f, popupColor = leafGreen };
             slotV = new SkillDef { displayName = "Buoc Gio", behaviour = SkillBehaviour.WindStep, cooldown = 9f, duration = 3f, vfxFrames = aura, projectilePoses = puff, vfxFps = 1f / 0.08f, popupColor = leafGreen };
             slotC = new SkillDef { displayName = "Ten Xuyen Rung", behaviour = SkillBehaviour.PierceBeam, cooldown = 11f, damage = 45, knockback = 2f, range = 9f, radius = 0.5f, vfxFrames = beam, hitstop = 0.05f, shakeAmp = 0.10f, shakeDur = 0.10f, popupColor = leafGreen };
         }

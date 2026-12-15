@@ -166,7 +166,7 @@ MonoBehaviour:
     behaviour: 3
     cooldown: 8
     damage: 9
-    radius: 1.6
+    radius: 1.9
     range: 0
     knockback: 1.5
     speed: 0

@@ -19,6 +19,9 @@ namespace GameplayPrototype
         PlayerMovement _move;
         Health _health;
         bool _hit;
+        float _reach = GoalReach;
+        bool _local;
+        WorldZone _zone;
 
         public static bool Active => _one != null && _one.enabled;
         public static string LastStop { get; private set; } = "";
@@ -127,15 +130,46 @@ namespace GameplayPrototype
                 WorldNavigator.Instance?.Flash("KHÔNG CÓ ĐƯỜNG");
                 return false;
             }
+            var points = new List<Vector2>();
+            for (int i = 1; i < path.Count; i++) points.Add(CampMap.CellToWorld(path[i].x, path[i].y));
+            Ensure().Begin(hero, points, world, GoalReach, false);
+            AreaTrack.PlaceFlag(CampMap.LiveId, world);
+            return true;
+        }
+
+        /// <summary>
+        /// Walks to a world point anywhere (village, home, maps) along A* over a temporary grid built from solid
+        /// colliders; stops once within <paramref name="stopRadius"/> of the goal. False (and a flash) with no path.
+        /// </summary>
+        public static bool GoLocal(Vector2 goal, float stopRadius, Collider2D[] ignore)
+        {
+            Stop();
+            var hero = GameObject.FindGameObjectWithTag("Player");
+            if (hero == null) return false;
+            Vector2 from = hero.transform.position;
+            var grid = LocalWalkGrid.Build(from, goal, LocalWalkGrid.PhysicsBlocker(ignore, 0.5f));
+            if (!grid.WorldToCell(from, out var a) || !grid.WorldToCell(goal, out var z)) return false;
+            var path = FindPath(grid.blocked, grid.nx, grid.ny, a, z);
+            if (path == null)
+            {
+                WorldNavigator.Instance?.Flash("KHÔNG CÓ ĐƯỜNG");
+                return false;
+            }
+            var points = new List<Vector2>();
+            for (int i = 1; i < path.Count; i++) points.Add(grid.CellToWorld(path[i]));
+            Ensure().Begin(hero, points, goal, Mathf.Max(0.1f, stopRadius), true);
+            return true;
+        }
+
+        static AutoWalk Ensure()
+        {
             if (_one == null)
             {
                 var go = new GameObject("AutoWalk");
                 DontDestroyOnLoad(go);
                 _one = go.AddComponent<AutoWalk>();
             }
-            _one.Begin(hero, path, world);
-            AreaTrack.PlaceFlag(CampMap.LiveId, world);
-            return true;
+            return _one;
         }
 
         public static void Stop()
@@ -143,14 +177,17 @@ namespace GameplayPrototype
             if (_one != null && _one.enabled) _one.End();
         }
 
-        void Begin(GameObject hero, List<Vector2Int> path, Vector2 world)
+        void Begin(GameObject hero, List<Vector2> points, Vector2 world, float reach, bool local)
         {
             _move = hero.GetComponent<PlayerMovement>();
             _health = hero.GetComponent<Health>();
             _points.Clear();
-            for (int i = 1; i < path.Count; i++) _points.Add(CampMap.CellToWorld(path[i].x, path[i].y));
+            _points.AddRange(points);
             _next = 0;
             _goal = world;
+            _reach = reach;
+            _local = local;
+            _zone = WorldNavigator.Instance != null ? WorldNavigator.Instance.Current : WorldZone.None;
             _mapId = CampMap.LiveId;
             _lastDir = Vector2.zero;
             _stuckFrom = hero.transform.position;
@@ -175,7 +212,7 @@ namespace GameplayPrototype
 
         void Update()
         {
-            string why = _move == null ? "no hero" : _hit ? "hit" : !CampMap.IsOn || CampMap.LiveId != _mapId ? "map" : _health != null && _health.IsDead ? "dead" : PlayerTookOver() ? "player" : null;
+            string why = _move == null ? "no hero" : _hit ? "hit" : MapChanged() ? "map" : _health != null && _health.IsDead ? "dead" : PlayerTookOver() ? "player" : null;
             if (why != null)
             {
                 LastStop = why;
@@ -183,7 +220,7 @@ namespace GameplayPrototype
                 return;
             }
             Vector2 at = _move.transform.position;
-            if (Vector2.Distance(at, _goal) < GoalReach) { LastStop = "arrived"; End(); return; }
+            if (Vector2.Distance(at, _goal) < _reach) { LastStop = "arrived"; End(); return; }
             while (_next < _points.Count && Vector2.Distance(at, _points[_next]) < StepReach) _next++;
             Vector2 aim = _next < _points.Count ? _points[_next] : _goal;
             _lastDir = (aim - at).normalized;
@@ -191,6 +228,14 @@ namespace GameplayPrototype
 
             if (Vector2.Distance(at, _stuckFrom) >= StuckMove) { _stuckFrom = at; _stuckAt = Time.time; }
             else if (Time.time - _stuckAt > StuckTime) { LastStop = "stuck at " + at; End(); }
+        }
+
+        // The outdoor walk needs the same live map; a local walk needs the same zone (village, home, map).
+        bool MapChanged()
+        {
+            if (!_local) return !CampMap.IsOn || CampMap.LiveId != _mapId;
+            var nav = WorldNavigator.Instance;
+            return nav == null || nav.Current != _zone || (CampMap.IsOn && CampMap.LiveId != _mapId);
         }
 
         // A key, or the touch pad writing its own input over ours, hands control back.

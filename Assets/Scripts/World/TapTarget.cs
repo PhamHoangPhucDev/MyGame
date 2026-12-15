@@ -68,6 +68,8 @@ namespace GameplayPrototype
             _selected = null;
             _enemy = null;
             _offerFrame = -10;
+            _liftedLabel = null;
+            _liftedUi = null;
             _offerIcon = null;
             _walking = _arrived = _tookOver = _act = false;
         }
@@ -81,12 +83,54 @@ namespace GameplayPrototype
             _one = go.AddComponent<TapTarget>();
         }
 
+        /// <summary>How far the selected target's name rises; the arrow sits in the name's old spot.</summary>
+        public const float NameLift = 0.6f;
+
+        static Transform _liftedLabel;
+        static float _labelY;
+        static EnemyWorldUI _liftedUi;
+
+        static void Unlift()
+        {
+            if (_liftedLabel != null) _liftedLabel.localPosition = new Vector3(_liftedLabel.localPosition.x, _labelY, _liftedLabel.localPosition.z);
+            if (_liftedUi != null) _liftedUi.SelectLift = 0f;
+            _liftedLabel = null;
+            _liftedUi = null;
+        }
+
+        static void Lift(Component target)
+        {
+            Unlift();
+            if (target == null) return;
+            var label = target.transform.Find("Label");
+            if (label != null)
+            {
+                _liftedLabel = label;
+                _labelY = label.localPosition.y;
+                label.localPosition = new Vector3(label.localPosition.x, _labelY + NameLift, label.localPosition.z);
+                return;
+            }
+            var ui = target.GetComponentInParent<EnemyWorldUI>();
+            if (ui == null) ui = target.GetComponentInChildren<EnemyWorldUI>();
+            if (ui != null) { ui.SelectLift = NameLift; _liftedUi = ui; }
+        }
+
+        /// <summary>The name's unlifted spot (arrow goes here), or false when the target has no name.</summary>
+        static bool NameSpot(out Vector3 spot)
+        {
+            spot = default;
+            if (_liftedLabel != null) { spot = _liftedLabel.position - new Vector3(0f, NameLift, 0f); return true; }
+            if (_liftedUi != null) { spot = _liftedUi.NameWorld; return true; }
+            return false;
+        }
+
         public static void Select(WorldInteractable t)
         {
             if (_walking) AutoWalk.Stop();
             _selected = t;
             _enemy = null;
             _walking = _arrived = _tookOver = _act = false;
+            Lift(t);
         }
 
         /// <summary>Marks a monster or boss; any NPC selection (and its walk) is dropped.</summary>
@@ -96,6 +140,7 @@ namespace GameplayPrototype
             _selected = null;
             _enemy = h;
             _walking = _arrived = _tookOver = _act = false;
+            Lift(h);
         }
 
         public static void Clear()
@@ -104,13 +149,14 @@ namespace GameplayPrototype
             _selected = null;
             _enemy = null;
             _walking = _arrived = _tookOver = _act = false;
+            Unlift();
         }
 
         /// <summary>Drops a target that was destroyed, switched off, or (a monster) killed.</summary>
         public static void Validate()
         {
             if (_selected == null || !_selected.isActiveAndEnabled) { if (!ReferenceEquals(_selected, null)) Clear(); }
-            if (!ReferenceEquals(_enemy, null) && (_enemy == null || !_enemy.isActiveAndEnabled || _enemy.IsDead)) _enemy = null;
+            if (!ReferenceEquals(_enemy, null) && (_enemy == null || !_enemy.isActiveAndEnabled || _enemy.IsDead)) { _enemy = null; Unlift(); }
         }
 
         // ------------------------------------------------------------------ pure rules
@@ -379,11 +425,12 @@ namespace GameplayPrototype
             bool on = target != null && _arrow.sprite != null;
             _arrow.enabled = on;
             if (!on) return;
+            // Like the reference: a still arrow under the name, which was lifted to make room.
+            if (NameSpot(out var spot)) { _arrow.transform.position = new Vector3(spot.x, spot.y, 0f); return; }
             bool hasB = TryBounds(target, out var b);
             float top = hasB ? b.max.y : target.transform.position.y + 1.2f;
             float x = hasB ? b.center.x : target.transform.position.x;
-            float bob = 0.1f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f);
-            _arrow.transform.position = new Vector3(x, top + 0.15f + _arrow.bounds.extents.y + bob, 0f);
+            _arrow.transform.position = new Vector3(x, top + 0.1f + _arrow.bounds.extents.y, 0f);
         }
 
         static Transform Hero()

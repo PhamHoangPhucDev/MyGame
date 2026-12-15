@@ -74,6 +74,12 @@ namespace GameplayPrototype
         }
 
         public Vector2 ScreenAnchor { get; private set; }
+
+        /// <summary>Raise of the name block while TapTarget marks this monster (its arrow takes the old spot).</summary>
+        public float SelectLift;
+
+        /// <summary>World point the name sits on when not lifted (TapTarget puts its arrow here).</summary>
+        public Vector3 NameWorld { get; private set; }
         public bool IsOnScreen { get; private set; }
         public RectTransform Root => _root;
         public Vector2 LayoutNudge => _layoutNudge;
@@ -343,7 +349,8 @@ namespace GameplayPrototype
             if (_boss != null)
                 heightBoost += 0.35f;
 
-            Vector3 world = transform.position + new Vector3(worldOffset.x, heightBoost, 0f);
+            NameWorld = transform.position + new Vector3(worldOffset.x, heightBoost, 0f);
+            Vector3 world = NameWorld + new Vector3(0f, SelectLift, 0f);
             Vector2 screen = WorldLabelsCanvas.WorldToSnappedScreen(world);
             ScreenAnchor = screen;
             _desiredY = screen.y;

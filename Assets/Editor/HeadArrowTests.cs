@@ -19,6 +19,7 @@ namespace GameplayPrototype
             CharacterNames();
             CropMakesSprite();
             ApproachSurvivesHitsAndChases();
+            NameLiftsWhileSelected();
             return "PASS";
         }
 
@@ -143,6 +144,28 @@ namespace GameplayPrototype
             Check(TapTarget.ChaseAgain(false, 0), "monster stepped back: chase");
             Check(!TapTarget.ChaseAgain(true, 0), "in reach: swing, no chase");
             Check(!TapTarget.ChaseAgain(false, 3), "gave up after 3 chases");
+        }
+
+        static void NameLiftsWhileSelected()
+        {
+            var npcGo = new GameObject("TestNpc");
+            var label = new GameObject("Label").transform;
+            label.SetParent(npcGo.transform, false);
+            label.localPosition = new Vector3(0f, 1.1f, 0f);
+            var enemy = MakeEnemy(new Vector2(5f, 0f));
+            var ui = enemy.AddComponent<EnemyWorldUI>();
+            try
+            {
+                var npc = npcGo.AddComponent<WorldInteractable>();
+                TapTarget.Select(npc);
+                Check(Mathf.Approximately(label.localPosition.y, 1.1f + TapTarget.NameLift), "selected NPC: name lifted for the arrow");
+                TapTarget.SelectEnemy(enemy.GetComponent<Health>());
+                Check(Mathf.Approximately(label.localPosition.y, 1.1f), "NPC dropped: name back in place");
+                Check(Mathf.Approximately(ui.SelectLift, TapTarget.NameLift), "selected monster: name lifted");
+                TapTarget.Clear();
+                Check(ui.SelectLift == 0f, "cleared: monster name back");
+            }
+            finally { TapTarget.Clear(); Object.DestroyImmediate(npcGo); Object.DestroyImmediate(enemy); }
         }
 
         static void PreferChosenOnlyInRadius()

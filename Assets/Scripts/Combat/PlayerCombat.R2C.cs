@@ -8,6 +8,7 @@ namespace GameplayPrototype
     {
         void FireKitArrow(ComboStep step, int damage)
         {
+            ApplyChosen();
             var poses = _kit != null && _kit.combo != null ? _kit.combo.projectilePoses : null;
             var hits = _kit != null && _kit.combo != null ? _kit.combo.projectileHit : null;
             Vector2 hint = _slashFacing.sqrMagnitude > 0.01f ? _slashFacing : _facing;

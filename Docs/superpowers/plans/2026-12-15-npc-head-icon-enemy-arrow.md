@@ -107,6 +107,20 @@
 - [ ] **Step 4: Run.** Expected: `PASS | PASS | PASS`.
 - [ ] **Step 5: Commit** "Tap a monster or boss to mark it with the arrow."
 
+### Task 2b: Tap only selects; R walks to the target, then acts once
+
+**Files:** Modify `Assets/Scripts/World/TapTarget.cs`, `Assets/Scripts/UI/SkillHotbarUI.cs`, `Assets/Scripts/Combat/PlayerCombat.cs` (expose reach), `Assets/Editor/TapTargetTests.cs`, `Assets/Editor/HeadArrowTests.cs`.
+
+**Interfaces:**
+- Produces: `public enum SkillHotbarUI.RPress { Attack, Interact, Approach }`; `public static RPress SkillHotbarUI.PressFor(bool useMode, bool npcSelected, bool npcInReach, bool enemySelected, bool enemyInReach)`; `public static bool TapTarget.Approach()` (walk to the current selection; true when a walk started); `public float PlayerCombat.AimReach` (= AutoTargetRadius); `public static bool TapTarget.EnemyInReach`.
+- Changes: `ModeFor` returns Use whenever an NPC is selected (in reach or not); `OnTap` selects only (no `GoLocal`).
+
+- [ ] **Step 1: Failing tests.** `PressRules` (HeadArrowTests): `PressFor(true,true,false,false,false)==Approach`; `PressFor(true,true,true,false,false)==Interact`; `PressFor(true,false,false,false,false)==Interact` (confirm/farm/offer); `PressFor(false,false,false,true,false)==Approach`; `PressFor(false,false,false,true,true)==Attack`; `PressFor(false,false,false,false,false)==Attack`. Update `TapTargetTests.ModeAttackUntilInRange` → `ModeUseWhenSelectedFar`: `ModeFor(false,false,true,false)==Use`.
+- [ ] **Step 2: Run.** Expected: CS0117 `PressFor` / `RPress`.
+- [ ] **Step 3: Implement.** `RDown` switches on `PressFor`: Interact → existing hold path; Approach → `TapTarget.Approach()`; Attack → sword. `Approach` uses `GoLocal(npc, Radius*0.8, its colliders)` or `GoLocal(enemy, AimReach*0.8, its colliders)` and sets `_actOnArrive`. On arrival (`TickWalk`): NPC → `MobileTouch.SetInteractHeld(true); SetInteractHeld(false);` (one press, consumed by WorldNavigator); enemy → `combat.TryCast(SkillId.Sword)` once. A joystick take-over cancels the walk and the pending act but keeps the selection. `RIcon` shows `ActionIcon(Selected)` whenever an NPC is selected.
+- [ ] **Step 4: Run.** Expected: all PASS.
+- [ ] **Step 5: Commit** "Tap only selects; R walks to the target and acts on arrival."
+
 ### Task 3: NPC face on the R button
 
 **Files:**

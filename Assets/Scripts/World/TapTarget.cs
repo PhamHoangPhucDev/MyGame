@@ -25,6 +25,11 @@ namespace GameplayPrototype
 
         public static WorldInteractable Selected => _selected;
 
+        static Health _enemy;
+
+        /// <summary>The monster or boss the player tapped; the arrow marks it and R hits it first.</summary>
+        public static Health SelectedEnemy => _enemy;
+
         static int _offerFrame = -10;
         static string _offerIcon;
 

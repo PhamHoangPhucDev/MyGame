@@ -592,8 +592,19 @@ namespace GameplayPrototype
             _slashDelay = s != null && s.impactDelay > 0.001f ? s.impactDelay : c.impactDelay;
         }
 
+        /// <summary>A monster the player tapped (TapTarget) takes the aim while it is within reach.</summary>
+        void ApplyChosen()
+        {
+            var chosen = TapTarget.SelectedEnemy;
+            if (chosen == null) return;
+            Vector2 from = transform.position;
+            float d = Mathf.Min(Vector2.Distance(from, CombatTargeting.BodyPoint(chosen)), Vector2.Distance(from, chosen.transform.position));
+            if (CombatTargeting.PreferChosen(!chosen.IsDead, d, AutoTargetRadius)) _stickyTarget = chosen;
+        }
+
         void AimSlash()
         {
+            ApplyChosen();
             // Keep sticky target while it stays alive and in range so facing does not flicker.
             if (_stickyTarget != null && !_stickyTarget.IsDead)
             {

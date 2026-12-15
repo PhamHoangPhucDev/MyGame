@@ -56,6 +56,9 @@ namespace GameplayPrototype
         }
 
         /// <summary>Keep the locked target while it is alive and in range. Otherwise the nearest body in range.</summary>
+        /// <summary>The tapped monster wins the aim only while it is alive and inside the attack's reach.</summary>
+        public static bool PreferChosen(bool chosenAlive, float chosenDist, float radius) => chosenAlive && chosenDist <= radius;
+
         public static Health LockedOrNearest(Health sticky, Vector2 from, float radius, LayerMask mask)
         {
             if (sticky != null && !sticky.IsDead)

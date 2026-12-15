@@ -37,3 +37,10 @@ Ngày: 2026-12-15. Tiếp nối `2026-12-15-tap-target-action-button-design.md`.
 - Vùng cắt đầu (tỷ lệ phần trên/giữa sprite) — chỉnh bằng ảnh chụp trong Play Mode cho 6 NPC.
 - Cách nhận biết "có sprite nhân vật" ở mục tiêu nói chuyện.
 - Ưu tiên khi một cú chạm trúng cả NPC lẫn quái: chọn cái có sprite gần điểm chạm nhất.
+
+## Thay đổi 2026-12-15 (anh yêu cầu giữa lúc làm): chạm chỉ để chọn, bấm R mới chạy
+- Chạm NPC hoặc quái **chỉ chọn** (mũi tên), hero đứng yên. Thay cho hành vi cũ "chạm NPC là tự đi".
+- Bấm R khi mục tiêu ngoài tầm: hero chạy tới (dùng lưới tạm như cũ). Tới nơi thì tự làm hành động **một lần**: nói chuyện với NPC, hoặc ra một đòn với quái (quyết định của người làm).
+- Bấm R khi đã trong tầm: làm hành động ngay.
+- Có NPC được chọn: nút R hiện mặt NPC ngay cả khi còn xa (vì R lúc này nghĩa là "đi tới nói chuyện"). Có quái được chọn: R vẫn là icon đánh.
+- Phím R trên bàn phím giữ như cũ (đánh tại chỗ); chạy tới chỉ qua nút R trên màn hình (quyết định của người làm).

@@ -99,7 +99,11 @@ namespace GameplayPrototype
             float d = EdgeDistance(_hero.position);
             if (_spec.kind == SecretKind.Crack)
             {
-                if (d <= SmashRange && SmashPressed()) Reveal();
+                if (d <= SmashRange)
+                {
+                    TapTarget.OfferUse("@IC_Harvest");
+                    if (SmashPressed()) Reveal();
+                }
             }
             else if (d <= (_solid != null ? TouchRange : WalkInRange)) Reveal();
         }

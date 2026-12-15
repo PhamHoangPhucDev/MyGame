@@ -63,6 +63,7 @@ namespace GameplayPrototype
             bool near = Vector2.Distance(_hero.position, transform.position) <= Range;
             if (near && !_near && !Opened) WorldNavigator.Instance?.Flash(Hint());
             _near = near;
+            if (near && !Opened) TapTarget.OfferUse("@IC_Door");
             if (near && UsePressed()) Use();
         }
 

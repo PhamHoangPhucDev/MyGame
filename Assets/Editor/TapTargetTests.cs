@@ -25,6 +25,7 @@ namespace GameplayPrototype
             ModeUseInRange();
             ModeUseForConfirmAndFarm();
             ActionIconTalk();
+            ModeUseForExternal();
             return "PASS";
         }
 
@@ -43,6 +44,13 @@ namespace GameplayPrototype
         {
             Check(SkillHotbarUI.ModeFor(true, false, false, false) == SkillHotbarUI.RMode.Use, "pending spend confirm: use");
             Check(SkillHotbarUI.ModeFor(false, true, false, false) == SkillHotbarUI.RMode.Use, "farm mode: use");
+        }
+
+        static void ModeUseForExternal()
+        {
+            Check(SkillHotbarUI.ModeFor(false, false, false, false, true) == SkillHotbarUI.RMode.Use, "a chest offering use: use");
+            TapTarget.OfferUse("@IC_Door");
+            Check(TapTarget.Offered == "@IC_Door", "offer is readable the same frame");
         }
 
         static void ActionIconTalk()

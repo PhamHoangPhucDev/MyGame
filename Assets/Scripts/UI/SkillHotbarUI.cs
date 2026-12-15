@@ -342,6 +342,10 @@ namespace GameplayPrototype
             _mobile.transform.SetParent(_safeRoot, false);
             // Fill the safe area so corner anchors on the buttons mean the screen corners.
             UiKit.Fill(_mobile.AddComponent<RectTransform>());
+            // Empty anchor where the old round use button sat; PlayerChat docks its chat button here.
+            var dock = UiKit.Rect(_mobile.transform, "ChatDock");
+            UiKit.Place(dock, new Vector2(1f, 0f), new Vector2(1f, 0f), Touch ? new Vector2(-146f, 12f) : new Vector2(-56f, 12f), Touch ? new Vector2(38f, 38f) : new Vector2(30f, 30f))
+                .Portrait(UiLayout.Spec.At(new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-146f, 12f), new Vector2(38f, 38f)));
             // No floating XAY button: build mode opens from the XAY DUNG button on the housing plate.
             _eraseBtn = MakeAction("EraseButton", "XOA", MobileActionButton.Kind.Erase, new Vector2(-120f, 114f), new Vector2(48f, 32f));
             _mobile.SetActive(UiKit.IsMobile);
@@ -360,8 +364,8 @@ namespace GameplayPrototype
         public enum RMode { Attack, Use }
 
         /// <summary>The R button acts (talk, pick up, confirm, sow...) instead of attacking only when one of these holds.</summary>
-        public static RMode ModeFor(bool confirmPending, bool farmActive, bool hasTarget, bool inReach)
-            => confirmPending || farmActive || (hasTarget && inReach) ? RMode.Use : RMode.Attack;
+        public static RMode ModeFor(bool confirmPending, bool farmActive, bool hasTarget, bool inReach, bool offered = false)
+            => confirmPending || farmActive || offered || (hasTarget && inReach) ? RMode.Use : RMode.Attack;
 
         /// <summary>Icon for what interacting with <paramref name="t"/> does. UI-only guess from its components.</summary>
         public static string ActionIcon(WorldInteractable t)
@@ -384,11 +388,13 @@ namespace GameplayPrototype
         static string RIcon()
         {
             bool pending = SpendConfirm.Pending, farm = HomeFarm.Active;
-            if (ModeFor(pending, farm, TapTarget.Selected != null, TapTarget.InReach) == RMode.Attack) return null;
+            string offered = TapTarget.Offered;
+            bool inReach = TapTarget.InReach;
+            if (ModeFor(pending, farm, TapTarget.Selected != null, inReach, offered != null) == RMode.Attack) return null;
             if (pending) return "UI_Icon_Confirm";
             // Farm mode owns E (sow / water / harvest on the aimed cell).
             if (farm) return string.IsNullOrEmpty(FarmMode.InteractIcon) ? "@IC_Sow" : FarmMode.InteractIcon;
-            return ActionIcon(TapTarget.Selected);
+            return inReach ? ActionIcon(TapTarget.Selected) : offered;
         }
 
         bool _rUse, _rHeld;

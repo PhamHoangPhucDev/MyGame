@@ -311,19 +311,19 @@ namespace GameplayPrototype
             {
                 var hotbar = FindFirstObjectByType<SkillHotbarUI>(FindObjectsInactive.Include);
                 var use = hotbar != null
-                    ? hotbar.transform.Find("CombatCanvas/SafeArea/MobileActions/UseButton")
+                    ? hotbar.transform.Find("CombatCanvas/SafeArea/MobileActions/ChatDock")
                     : null;
                 _useRt = use as RectTransform;
                 if (_useRt == null) return;
                 _openBtn.transform.SetParent(_useRt.parent, false);
             }
+            // The round use button is gone (R takes its job); the chat button sits in its old spot.
             var rt = (RectTransform)_openBtn.transform;
             rt.anchorMin = _useRt.anchorMin;
             rt.anchorMax = _useRt.anchorMax;
             rt.pivot = _useRt.pivot;
             rt.sizeDelta = _useRt.sizeDelta;
-            float gap = 6f * UiKit.Px;
-            rt.anchoredPosition = _useRt.anchoredPosition + new Vector2(-(_useRt.sizeDelta.x + gap), 0f);
+            rt.anchoredPosition = _useRt.anchoredPosition;
         }
 
         void LiftBar()

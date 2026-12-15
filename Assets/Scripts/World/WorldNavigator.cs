@@ -164,7 +164,8 @@ namespace GameplayPrototype
                 WorldMapPanel.Travel();
                 return;
             }
-            bool touchUse = MobileTouch.ConsumeInteract();
+            // A chest or rock offering its own use (TapTarget.OfferUse) reads the touch press itself.
+            bool touchUse = TapTarget.Offered == null && MobileTouch.ConsumeInteract();
             bool use = (kb != null && kb.eKey.wasPressedThisFrame) || touchUse;
             if (use && SpendConfirm.Pending)
                 SpendConfirm.Accept();

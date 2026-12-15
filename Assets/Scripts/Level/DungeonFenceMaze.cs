@@ -490,6 +490,7 @@ namespace GameplayPrototype
             if (_used) return;
             var player = GameObject.FindGameObjectWithTag("Player");
             if (player == null || Vector2.Distance(player.transform.position, transform.position) > 1.1f) return;
+            TapTarget.OfferUse("@IC_Door");
             bool key = MobileTouch.ConsumeInteract();
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb != null && kb.eKey.wasPressedThisFrame) key = true;

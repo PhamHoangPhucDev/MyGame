@@ -25,6 +25,22 @@ namespace GameplayPrototype
 
         public static WorldInteractable Selected => _selected;
 
+        static int _offerFrame = -10;
+        static string _offerIcon;
+
+        /// <summary>
+        /// Called every frame by things the hero uses by standing next to them without a world target
+        /// (explore chests, cracked rocks, maze chests): the R button turns into this action meanwhile.
+        /// </summary>
+        public static void OfferUse(string icon)
+        {
+            _offerFrame = Time.frameCount;
+            _offerIcon = icon;
+        }
+
+        /// <summary>The icon offered this frame or the last one; null when nothing offers.</summary>
+        public static string Offered => Time.frameCount - _offerFrame <= 1 ? _offerIcon : null;
+
         public static bool InReach
         {
             get

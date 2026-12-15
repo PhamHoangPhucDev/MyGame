@@ -10,8 +10,10 @@ namespace GameplayPrototype
     /// </summary>
     public static class NpcHead
     {
-        const float WidthShare = 0.5f;
-        const float HeightShare = 0.45f;
+        // Tuned on the village 32px NPC sheets: ~10 empty rows above the hair, a 14x12 head-and-shoulders bust.
+        const float WidthShare = 0.4375f;
+        const float HeightShare = 0.375f;
+        const float TopGapShare = 0.3125f;
 
         static readonly Dictionary<string, Sprite> _cache = new Dictionary<string, Sprite>();
 
@@ -23,7 +25,8 @@ namespace GameplayPrototype
         {
             float w = Mathf.Round(sprite.width * WidthShare);
             float h = Mathf.Round(sprite.height * HeightShare);
-            return new Rect(sprite.x + Mathf.Round((sprite.width - w) * 0.5f), sprite.y + sprite.height - h, w, h);
+            float gap = Mathf.Round(sprite.height * TopGapShare);
+            return new Rect(sprite.x + Mathf.Round((sprite.width - w) * 0.5f), sprite.y + sprite.height - gap - h, w, h);
         }
 
         /// <summary>Only character sheets get a cropped face; signs and boards keep the talk icon.</summary>

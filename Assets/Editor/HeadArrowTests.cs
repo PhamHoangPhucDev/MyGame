@@ -18,6 +18,7 @@ namespace GameplayPrototype
             HeadRectTopCentre();
             CharacterNames();
             CropMakesSprite();
+            ApproachSurvivesHitsAndChases();
             return "PASS";
         }
 
@@ -109,7 +110,7 @@ namespace GameplayPrototype
         }
 
         static void HeadRectTopCentre()
-            => Check(NpcHead.HeadRect(new Rect(32, 0, 32, 32)) == new Rect(40, 18, 16, 14), "head is the top-centre of the frame");
+            => Check(NpcHead.HeadRect(new Rect(32, 0, 32, 32)) == new Rect(41, 10, 14, 12), "head sits under the empty top rows of the 32px frame");
 
         static void CharacterNames()
         {
@@ -128,10 +129,20 @@ namespace GameplayPrototype
                 body.transform.SetParent(go.transform, false);
                 body.AddComponent<SpriteRenderer>().sprite = Square(32, "OV_Npc_Test");
                 var head = NpcHead.For(t);
-                Check(head != null && head.rect == new Rect(8, 18, 16, 14), "cropped face from the NPC sprite");
+                Check(head != null && head.rect == new Rect(9, 10, 14, 12), "cropped face from the NPC sprite");
                 Check(ReferenceEquals(NpcHead.For(t), head), "face is cached");
             }
             finally { Object.DestroyImmediate(go); }
+        }
+
+        static void ApproachSurvivesHitsAndChases()
+        {
+            Check(AutoWalk.StopsOnHit(true, false), "map walk: a hit stops it");
+            Check(!AutoWalk.StopsOnHit(true, true), "walking at a monster: hits do not stop it");
+            Check(!AutoWalk.StopsOnHit(false, false), "no hit: keeps walking");
+            Check(TapTarget.ChaseAgain(false, 0), "monster stepped back: chase");
+            Check(!TapTarget.ChaseAgain(true, 0), "in reach: swing, no chase");
+            Check(!TapTarget.ChaseAgain(false, 3), "gave up after 3 chases");
         }
 
         static void PreferChosenOnlyInRadius()

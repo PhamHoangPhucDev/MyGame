@@ -17,6 +17,11 @@ namespace GameplayPrototype
         static TapTarget _one;
         static WorldInteractable _selected;
         static bool _walking, _arrived, _tookOver, _act;
+        static int _chases;
+        const int MaxChases = 3;
+
+        /// <summary>The monster moved off while the hero walked (archers step back): walk again, a few times.</summary>
+        public static bool ChaseAgain(bool inReach, int chases) => !inReach && chases < MaxChases;
 
         bool _down, _downOverUi;
         float _downAt;
@@ -321,10 +326,11 @@ namespace GameplayPrototype
             {
                 var combat = hero.GetComponent<PlayerCombat>();
                 float reach = combat != null ? combat.AimReach : 1.8f;
-                _walking = AutoWalk.GoLocal(_enemy.transform.position, reach * 0.8f, _enemy.GetComponentsInChildren<Collider2D>());
+                _walking = AutoWalk.GoLocal(_enemy.transform.position, reach * 0.8f, _enemy.GetComponentsInChildren<Collider2D>(), true);
             }
             else return false;
             _act = _walking;
+            _chases = 0;
             _tookOver = false;
             return _walking;
         }
@@ -333,7 +339,9 @@ namespace GameplayPrototype
         static void ActOnArrive(Transform hero)
         {
             if (_selected != null) { MobileTouch.SetInteractHeld(true); MobileTouch.SetInteractHeld(false); return; }
-            if (_enemy != null && hero != null) hero.GetComponent<PlayerCombat>()?.TryCast(SkillId.Sword);
+            if (_enemy == null || hero == null) return;
+            if (ChaseAgain(EnemyInReach, _chases)) { int next = _chases + 1; Approach(); _chases = next; return; }
+            hero.GetComponent<PlayerCombat>()?.TryCast(SkillId.Sword);
         }
 
         static void TickWalk()
@@ -343,8 +351,10 @@ namespace GameplayPrototype
             {
                 _walking = false;
                 string stop = AutoWalk.LastStop;
-                if (_act && stop == "arrived") ActOnArrive(hero);
+                bool act = _act;
                 _act = false;
+                if (act && stop == "arrived") ActOnArrive(hero);
+                // (ActOnArrive may start a chase walk, which sets _act again)
                 if (stop == "player") _tookOver = true;
             }
             if (_selected == null) return;

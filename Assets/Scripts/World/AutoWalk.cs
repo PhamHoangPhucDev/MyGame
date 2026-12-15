@@ -20,7 +20,10 @@ namespace GameplayPrototype
         Health _health;
         bool _hit;
         float _reach = GoalReach;
-        bool _local;
+        bool _local, _keepOnHit;
+
+        /// <summary>Map travel stops when the hero is hit; a walk at a monster (R approach) keeps going.</summary>
+        public static bool StopsOnHit(bool hit, bool keepOnHit) => hit && !keepOnHit;
         WorldZone _zone;
 
         public static bool Active => _one != null && _one.enabled;
@@ -141,7 +144,7 @@ namespace GameplayPrototype
         /// Walks to a world point anywhere (village, home, maps) along A* over a temporary grid built from solid
         /// colliders; stops once within <paramref name="stopRadius"/> of the goal. False (and a flash) with no path.
         /// </summary>
-        public static bool GoLocal(Vector2 goal, float stopRadius, Collider2D[] ignore)
+        public static bool GoLocal(Vector2 goal, float stopRadius, Collider2D[] ignore, bool keepOnHit = false)
         {
             Stop();
             var hero = GameObject.FindGameObjectWithTag("Player");
@@ -158,6 +161,7 @@ namespace GameplayPrototype
             var points = new List<Vector2>();
             for (int i = 1; i < path.Count; i++) points.Add(grid.CellToWorld(path[i]));
             Ensure().Begin(hero, points, goal, Mathf.Max(0.1f, stopRadius), true);
+            _one._keepOnHit = keepOnHit;
             return true;
         }
 
@@ -187,6 +191,7 @@ namespace GameplayPrototype
             _goal = world;
             _reach = reach;
             _local = local;
+            _keepOnHit = false;
             _zone = WorldNavigator.Instance != null ? WorldNavigator.Instance.Current : WorldZone.None;
             _mapId = CampMap.LiveId;
             _lastDir = Vector2.zero;
@@ -212,7 +217,7 @@ namespace GameplayPrototype
 
         void Update()
         {
-            string why = _move == null ? "no hero" : _hit ? "hit" : MapChanged() ? "map" : _health != null && _health.IsDead ? "dead" : PlayerTookOver() ? "player" : null;
+            string why = _move == null ? "no hero" : StopsOnHit(_hit, _keepOnHit) ? "hit" : MapChanged() ? "map" : _health != null && _health.IsDead ? "dead" : PlayerTookOver() ? "player" : null;
             if (why != null)
             {
                 LastStop = why;

@@ -645,7 +645,9 @@ namespace GameplayPrototype
             health.Configure(bossHp, true);
 
             var boss = go.AddComponent<BossWarlordController>();
-            boss.Configure(this, BossWarlordController.BossDisplayName, bossHp);
+            string bossName = BossWarlordController.BossDisplayName;
+            if (DungeonScaling.Active) bossName = WithLevel(bossName, DungeonScaling.Current);
+            boss.Configure(this, bossName, bossHp);
             if (DungeonScaling.Active) boss.Scale(DungeonScaling.Mul(DungeonScaling.Current));
 
             go.AddComponent<EnemyWorldUI>();
@@ -704,6 +706,10 @@ namespace GameplayPrototype
             }
         }
 
+        /// <summary>Swaps a trailing "Lv.N" for the given level.</summary>
+        static string WithLevel(string label, int lv)
+            => System.Text.RegularExpressions.Regex.Replace(label ?? "", @" Lv\.\d+$", "") + " Lv." + lv;
+
         GameObject CreateEnemy(Vector2 pos, EnemyKind kind, string label, int hp, float speed,
             float aggro, float range, int damage, float cooldown, Sprite sprite, Color tint, Vector2 colliderSize)
         {
@@ -714,7 +720,7 @@ namespace GameplayPrototype
                 float mul = DungeonScaling.Mul(lv);
                 hp = Mathf.RoundToInt(hp * mul);
                 damage = Mathf.RoundToInt(damage * mul);
-                label = System.Text.RegularExpressions.Regex.Replace(label ?? "", @" Lv\.\d+$", "") + " Lv." + lv;
+                label = WithLevel(label, lv);
             }
             if (_enemyRoot == null)
                 _enemyRoot = new GameObject("Enemies").transform;
